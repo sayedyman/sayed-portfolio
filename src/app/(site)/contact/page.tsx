@@ -199,26 +199,6 @@ function ContactContent({ serviceParam }: { serviceParam: string }) {
             <div>
               <h3 className="text-xs font-semibold tracking-widest text-muted-foreground uppercase mb-8">Contact Details</h3>
               <div className="flex flex-col gap-8">
-                <a href="mailto:sayedelghanam123@gmail.com" className="group flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-full border border-border/50 flex items-center justify-center bg-secondary/20 group-hover:bg-primary group-hover:border-primary transition-colors">
-                    <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary-foreground transition-colors" />
-                  </div>
-                  <div className="pt-1">
-                    <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1">Email</div>
-                    <div className="text-lg font-medium group-hover:text-accent-text transition-colors">sayedelghanam123@gmail.com</div>
-                  </div>
-                </a>
-                
-                <a href="https://wa.me/201099204491" target="_blank" rel="noopener noreferrer" className="group flex items-start gap-4">
-                  <div className="w-12 h-12 rounded-full border border-border/50 flex items-center justify-center bg-secondary/20 group-hover:bg-primary group-hover:border-primary transition-colors">
-                    <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary-foreground transition-colors" />
-                  </div>
-                  <div className="pt-1">
-                    <div className="text-xs text-muted-foreground uppercase tracking-widest mb-1">WhatsApp</div>
-                    <div className="text-lg font-medium group-hover:text-accent-text transition-colors">+20 109 920 4491</div>
-                  </div>
-                </a>
-
                 <a href="https://www.linkedin.com/in/sayed-ayman/" target="_blank" rel="noopener noreferrer" className="group flex items-start gap-4">
                   <div className="w-12 h-12 rounded-full border border-border/50 flex items-center justify-center bg-secondary/20 group-hover:bg-primary group-hover:border-primary transition-colors">
                     <ArrowUpRight className="w-5 h-5 text-muted-foreground group-hover:text-primary-foreground transition-colors" />
