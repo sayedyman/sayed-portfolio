@@ -29,7 +29,7 @@ const customComponents: PortableTextComponents = {
       </h4>
     ),
     normal: ({ children }) => (
-      <p dir="auto" className="text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] mb-8 md:mb-10 font-sans tracking-[0.01em]">
+      <p dir="auto" className="text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] mb-5 md:mb-6 font-sans tracking-[0.01em]">
         {children}
       </p>
     ),
