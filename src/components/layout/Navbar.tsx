@@ -58,6 +58,7 @@ const navLinks = [
   { name: "Work", href: "/#work", id: "work" },
   { name: "Services", href: "/#services", id: "services" },
   { name: "About", href: "/#about", id: "about" },
+  { name: "Articles", href: "/articles", id: "articles" },
   { name: "Certificates", href: "/certificates", id: "certificates" },
 ];
 
@@ -77,6 +78,9 @@ export function Navbar() {
   const isLinkActive = (link: (typeof navLinks)[number]) => {
     if (link.href === "/certificates") {
       return pathname === "/certificates" || pathname.startsWith("/certificates/");
+    }
+    if (link.href === "/articles") {
+      return pathname === "/articles" || pathname.startsWith("/articles/");
     }
     if (link.href === "/contact") {
       return pathname === "/contact";
