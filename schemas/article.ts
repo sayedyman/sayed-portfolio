@@ -115,10 +115,21 @@ export const article = defineType({
 
     defineField({
       name: 'coverImage',
-      title: 'Cover Image',
+      title: 'Cover Image (Inside Article)',
       type: 'image',
       group: 'media',
-      description: 'Optional. If missing, the article will gracefully render a text-only header.',
+      description: 'Article page cover, shown inside the article. 21:9 — displays 1024 x 439 on desktop (4:3 on mobile). Upload 2100 x 900 or larger. If missing, the article will gracefully render a text-only header.',
+      options: {
+        hotspot: true,
+      },
+    }),
+
+    defineField({
+      name: 'cardImage',
+      title: 'Card Image (Outside / Lists)',
+      type: 'image',
+      group: 'media',
+      description: 'Article card cover, shown outside the article (articles list and homepage). 4:3 on desktop (16:9 on smaller screens) — displays about 553 x 415 on the homepage grid at a 1280px screen. Upload 1200 x 900 or larger. If empty, the inside cover image is used instead.',
       options: {
         hotspot: true,
       },

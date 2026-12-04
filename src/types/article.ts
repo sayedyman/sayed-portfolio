@@ -10,6 +10,7 @@ export type SanityArticle = {
   publishedAt?: string
   excerpt?: string
   coverImage?: SanityImage | null
+  cardImage?: SanityImage | null
   category?: string
   tags?: string[]
   featured?: boolean

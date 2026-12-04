@@ -33,17 +33,19 @@ export function JournalSection({ articles }: JournalSectionProps) {
             </div>
           </div>
           <div className="col-span-4 md:col-span-8 lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16">
-            {articles?.slice(0, 2).map((article, index) => (
+            {articles?.slice(0, 2).map((article, index) => {
+              const cardSource = article.cardImage ?? article.coverImage
+              return (
               <Link
                 key={article.slug?.current}
                 href={`/articles/${article.slug?.current}`}
                 className={`group block ${index === 1 ? "md:mt-24" : ""}`}
                 >
                 <div className="relative aspect-[16/9] md:aspect-[4/3] bg-secondary/30 rounded-xl overflow-hidden mb-6">
-                  {article.coverImage ? (
+                  {cardSource ? (
                   <Image
-                    src={urlFor(article.coverImage).url()}
-                  alt={article.coverImage?.alt || article.title}
+                    src={urlFor(cardSource).url()}
+                  alt={cardSource?.alt || article.title}
                   fill
                   className="object-cover"
                 />
@@ -74,7 +76,8 @@ export function JournalSection({ articles }: JournalSectionProps) {
                 </p>
               </div>
           </Link>
-        ))}
+              )
+            })}
           </div>
           <div className="col-span-4 mt-12 md:hidden">
             <div className="w-full flex">
