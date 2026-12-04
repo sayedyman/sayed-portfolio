@@ -9,34 +9,34 @@ import type { PortableTextBlock } from '@portabletext/types'
 const customComponents: PortableTextComponents = {
   block: {
     h1: ({ children }) => (
-      <h2 className="text-[clamp(2.5rem,6vw,4rem)] font-heading font-medium tracking-tighter mt-16 mb-8 text-foreground leading-[1.05]">
+      <h2 dir="auto" className="text-[clamp(2.5rem,6vw,4rem)] font-heading font-medium tracking-tighter mt-16 mb-8 text-foreground leading-[1.05]">
         {children}
       </h2>
     ),
     h2: ({ children }) => (
-      <h2 className="text-[clamp(2rem,4vw,2.75rem)] font-heading font-medium tracking-tight mt-16 md:mt-20 mb-6 text-foreground leading-[1.1]">
+      <h2 dir="auto" className="text-[clamp(2rem,4vw,2.75rem)] font-heading font-medium tracking-tight mt-16 md:mt-20 mb-6 text-foreground leading-[1.1]">
         {children}
       </h2>
     ),
     h3: ({ children }) => (
-      <h3 className="text-[clamp(1.5rem,3vw,2rem)] font-heading font-medium tracking-tight mt-12 md:mt-16 mb-4 text-foreground leading-[1.2]">
+      <h3 dir="auto" className="text-[clamp(1.5rem,3vw,2rem)] font-heading font-medium tracking-tight mt-12 md:mt-16 mb-4 text-foreground leading-[1.2]">
         {children}
       </h3>
     ),
     h4: ({ children }) => (
-      <h4 className="text-xl md:text-2xl font-heading font-medium tracking-tight mt-10 mb-4 text-foreground leading-[1.3]">
+      <h4 dir="auto" className="text-xl md:text-2xl font-heading font-medium tracking-tight mt-10 mb-4 text-foreground leading-[1.3]">
         {children}
       </h4>
     ),
     normal: ({ children }) => (
-      <p className="text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] mb-8 md:mb-10 font-sans tracking-[0.01em]">
+      <p dir="auto" className="text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] mb-8 md:mb-10 font-sans tracking-[0.01em]">
         {children}
       </p>
     ),
     blockquote: ({ children }) => (
-      <blockquote className="relative border-l-4 border-primary pl-6 md:pl-8 my-12 md:my-16 text-[1.375rem] md:text-[1.75rem] italic font-editorial text-foreground/90 bg-primary/5 py-8 pr-6 rounded-r-md leading-relaxed tracking-tight overflow-hidden">
+      <blockquote dir="auto" className="relative border-s-4 border-primary ps-6 md:ps-8 my-12 md:my-16 text-[1.375rem] md:text-[1.75rem] italic font-editorial text-foreground/90 bg-primary/5 py-8 pe-6 rounded-e-md leading-relaxed tracking-tight overflow-hidden">
         {/* Subtle decorative quote mark in background */}
-        <span className="absolute -top-4 -left-2 text-[8rem] text-accent-text/10 font-serif leading-none select-none pointer-events-none" aria-hidden="true">
+        <span className="absolute -top-4 -start-2 text-[8rem] text-accent-text/10 font-serif leading-none select-none pointer-events-none" aria-hidden="true">
           &quot;
         </span>
         <div className="relative z-10">
@@ -52,20 +52,20 @@ const customComponents: PortableTextComponents = {
       </ul>
     ),
     number: ({ children }) => (
-      <ol className="list-decimal list-outside my-8 md:my-10 ml-6 md:ml-8 space-y-4 font-editorial text-[1.125rem] text-muted-foreground/80 marker:text-accent-text/70">
+      <ol className="list-decimal list-outside my-8 md:my-10 ms-6 md:ms-8 space-y-4 font-editorial text-[1.125rem] text-muted-foreground/80 marker:text-accent-text/70">
         {children}
       </ol>
     ),
   },
   listItem: {
     bullet: ({ children }) => (
-      <li className="relative pl-6 md:pl-8 text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] font-sans tracking-[0.01em]">
-        <span className="absolute left-1 md:left-2 top-[0.6875em] w-1.5 h-1.5 rounded-full bg-primary/70" aria-hidden="true" />
+      <li dir="auto" className="relative ps-6 md:ps-8 text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] font-sans tracking-[0.01em]">
+        <span className="absolute start-1 md:start-2 top-[0.6875em] w-1.5 h-1.5 rounded-full bg-primary/70" aria-hidden="true" />
         <span>{children}</span>
       </li>
     ),
     number: ({ children }) => (
-      <li className="pl-2 text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] font-sans tracking-[0.01em]">
+      <li dir="auto" className="ps-2 text-[1.0625rem] md:text-lg text-muted-foreground leading-[1.85] font-sans tracking-[0.01em]">
         <span>{children}</span>
       </li>
     ),
