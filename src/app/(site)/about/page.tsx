@@ -2,6 +2,7 @@
 
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
+import { ABOUT_FAQ } from "@/config/faq";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
@@ -247,6 +248,24 @@ export default function AboutPage() {
                   </div>
                   <p className="text-muted-foreground/90">{award.desc}</p>
                 </motion.div>
+              ))}
+            </div>
+          </Grid>
+        </Container>
+      </section>
+      {/* 8. FAQ */}
+      <section className="relative py-24 border-t border-black/5 dark:border-white/5">
+        <Container>
+          <Grid>
+            <div className="col-span-4 md:col-span-8 lg:col-span-12 mb-12">
+              <h2 className="text-sm tracking-widest text-muted-foreground uppercase">/ FAQ</h2>
+            </div>
+            <div className="col-span-4 md:col-span-8 lg:col-span-12 flex flex-col gap-10 max-w-3xl">
+              {ABOUT_FAQ.map((item, index) => (
+                <div key={index}>
+                  <h3 className="text-2xl font-heading font-medium text-foreground mb-3">{item.question}</h3>
+                  <p className="text-muted-foreground leading-relaxed">{item.answer}</p>
+                </div>
               ))}
             </div>
           </Grid>

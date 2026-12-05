@@ -1,0 +1,31 @@
+# Sayed Elghanam — UI/UX Designer & Design Engineer
+
+> Sayed Ayman Elghanam is a UI/UX Designer and Design Engineer based in Damanhour, Egypt. He designs websites, landing pages, and web apps, with a focus on SaaS companies, startups, digital agencies, and businesses.
+
+## About
+
+- [Home](https://sayedportfolio.online/)
+- [About](https://sayedportfolio.online/about): Background in sociology (BA, Damanhour University, graduated 2026). UI/UX Designer and Team Leader at DEPI (Digital Egypt Pioneers Initiative), Nov 2025–Jul 2026, leading a team of four designers.
+- [Work](https://sayedportfolio.online/projects): Selected work and UX case studies.
+- [Articles](https://sayedportfolio.online/articles): Design articles and case studies.
+- [Certificates](https://sayedportfolio.online/certificates)
+- [Contact](https://sayedportfolio.online/contact)
+
+## Services
+
+- Website design
+- Landing page design
+- App design
+- UX audit: usability reviews, website and web app design reviews, and UX and business analysis
+- Design work is delivered in Figma. Code and programming implementation is not currently a service.
+
+## Featured case study
+
+- [Rethinking NASAQ's Landing Page](https://sayedportfolio.online/articles/rethinking-nasaq-s-landing-page): Reworking the landing page of NASAQ, a SaaS that turns merchant chat messages into organized orders. Baseline (27 Nov–3 Dec 2026): 31 visitors and 5 waitlist signups.
+
+## Profiles
+
+- [LinkedIn](https://www.linkedin.com/in/sayed-ayman/)
+- [Behance](https://www.behance.net/sayedelghanam1)
+- [GitHub](https://github.com/sayedyman)
+- [YouTube](https://www.youtube.com/@SayedUi-Ux)

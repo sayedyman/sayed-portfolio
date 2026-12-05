@@ -1,5 +1,7 @@
 import { Metadata } from 'next';
 import { SITE_URL } from '@/config/site';
+import { ABOUT_FAQ } from '@/config/faq';
+import { JsonLd } from '@/components/seo/JsonLd';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -26,5 +28,24 @@ export default function AboutLayout({
 }: {
   children: React.ReactNode
 }) {
-  return children;
+  return (
+    <>
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "FAQPage",
+          "@id": `${SITE_URL}/about#faq`,
+          "mainEntity": ABOUT_FAQ.map((item) => ({
+            "@type": "Question",
+            "name": item.question,
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": item.answer,
+            },
+          })),
+        }}
+      />
+      {children}
+    </>
+  );
 }
