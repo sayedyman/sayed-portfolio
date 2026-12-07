@@ -12,6 +12,7 @@ import { Logo } from "@/components/ui/Logo";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { ArrowUpRight } from "lucide-react";
 import { localeSwitch } from "@/lib/locale-switch";
+import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
 
 const menuVariants = {
   closed: {
@@ -72,6 +73,7 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const lenis = useLenis();
+  const { startTransition } = useLocaleTransition();
   const { activeId, setManualActiveId } = useActiveSection([
     "home",
     "work",
@@ -82,7 +84,7 @@ export function Navbar() {
 
   // Same path in the other locale, keeping any query string and hash.
   const targetLocaleUrl = () => {
-    const nextLocale = locale === "ar" ? "en" : "ar";
+    const nextLocale: "ar" | "en" = locale === "ar" ? "en" : "ar";
     const suffix =
       typeof window === "undefined"
         ? ""
@@ -104,6 +106,10 @@ export function Navbar() {
     localeSwitch.justSwitched = true;
     prefetchLocale();
     const { nextLocale, url } = targetLocaleUrl();
+    // Show the "Preparing the experience..." overlay in the TARGET
+    // language; it fades out when the new locale's page loads, revealing
+    // the new language as it disappears.
+    startTransition(nextLocale);
     router.replace(url, { locale: nextLocale });
   };
 

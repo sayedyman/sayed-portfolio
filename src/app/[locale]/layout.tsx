@@ -7,6 +7,7 @@ import { cookies } from "next/headers";
 import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { ThemeCookieSync } from "@/components/ThemeCookieSync";
+import { LocaleTransitionEnd } from "@/components/LocaleTransitionEnd";
 import { SITE_URL } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -153,6 +154,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
             <ThemeCookieSync />
+            <LocaleTransitionEnd />
             {children}
           </ThemeProvider>
           <Analytics />
