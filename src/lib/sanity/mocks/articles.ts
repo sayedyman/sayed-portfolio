@@ -12,11 +12,13 @@ export const mockAllArticles: SanityArticle[] = [
       }
     },
     "excerpt": "Do you think artificial intelligence will replace us in 2026 ? And what is the future for designers?",
+    "excerptAr": "[MOCK i18n placeholder] هل تعتقد أن الذكاء الاصطناعي سيحل محلنا في 2026؟ وما مستقبل المصممين؟",
     "featured": true,
     "featuredOrder": 1,
     "isEssay": true,
     "publishedAt": "2026-05-16T23:05:00.000Z",
     "readingTime": 9,
+    "readingTimeAr": 9,
     "slug": {
       "_type": "slug",
       "current": "will-ai-replace-ux-designers-in-2026"
@@ -29,7 +31,8 @@ export const mockAllArticles: SanityArticle[] = [
       "Technology ",
       "Productivity"
     ],
-    "title": "Will AI Replace UX Designers in 2026?"
+    "title": "Will AI Replace UX Designers in 2026?",
+    "titleAr": "[MOCK i18n placeholder] هل سيحل الذكاء الاصطناعي محل مصممي تجربة المستخدم في 2026؟"
   }
 ]
 
@@ -1968,6 +1971,36 @@ export const mockArticleDetails: SanityArticleDetail[] = [
         "style": "normal"
       }
     ],
+    "bodyAr": [
+      {
+        "_key": "mock-ar-h3",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "mock-ar-h3-span",
+            "_type": "span",
+            "marks": [],
+            "text": "[MOCK i18n placeholder] هل سيحل الذكاء الاصطناعي محل مصممي تجربة المستخدم؟ أم أننا ندخل عصرًا يختفي فيه «المصمم التقليدي»؟"
+          }
+        ],
+        "markDefs": [],
+        "style": "h3"
+      },
+      {
+        "_key": "mock-ar-normal",
+        "_type": "block",
+        "children": [
+          {
+            "_key": "mock-ar-normal-span",
+            "_type": "span",
+            "marks": [],
+            "text": "[MOCK i18n placeholder] كثيرون خائفون الآن. وأنا أفهم السبب. افتح لينكدإن أو يوتيوب أو تيك توك خمس دقائق وستجد من يقول: «بنيت منتجًا كاملًا في عشر دقائق بالذكاء الاصطناعي». ثم يقول آخر: «لن نحتاج مصممي واجهات وتجربة مستخدم بعد الآن»."
+          }
+        ],
+        "markDefs": [],
+        "style": "normal"
+      }
+    ],
     "category": "AI & Design ",
     "coverImage": {
       "_type": "image",
@@ -1977,13 +2010,17 @@ export const mockArticleDetails: SanityArticleDetail[] = [
       }
     },
     "excerpt": "Do you think artificial intelligence will replace us in 2026 ? And what is the future for designers?",
+    "excerptAr": "[MOCK i18n placeholder] هل تعتقد أن الذكاء الاصطناعي سيحل محلنا في 2026؟ وما مستقبل المصممين؟",
     "featured": true,
     "featuredOrder": 1,
     "isEssay": true,
     "publishedAt": "2026-05-16T23:05:00.000Z",
     "readingTime": 9,
+    "readingTimeAr": 9,
     "seoDescription": "Explore whether AI will replace UI/UX designers, how the design industry is changing, and why human thinking still matters in the AI era.",
+    "seoDescriptionAr": "[MOCK i18n placeholder] اكتشف ما إذا كان الذكاء الاصطناعي سيحل محل مصممي واجهات وتجربة المستخدم، وكيف يتغير مجال التصميم، ولماذا يظل التفكير البشري مهمًا في عصر الذكاء الاصطناعي.",
     "seoTitle": "Will AI Replace UX Designers in 2026 ? | The Future of Creativity & Human Work",
+    "seoTitleAr": "[MOCK i18n placeholder] هل سيحل الذكاء الاصطناعي محل مصممي تجربة المستخدم في 2026؟ | مستقبل الإبداع والعمل البشري",
     "slug": {
       "_type": "slug",
       "current": "will-ai-replace-ux-designers-in-2026"
@@ -1996,7 +2033,8 @@ export const mockArticleDetails: SanityArticleDetail[] = [
       "Technology ",
       "Productivity"
     ],
-    "title": "Will AI Replace UX Designers in 2026?"
+    "title": "Will AI Replace UX Designers in 2026?",
+    "titleAr": "[MOCK i18n placeholder] هل سيحل الذكاء الاصطناعي محل مصممي تجربة المستخدم في 2026؟"
   }
 ]
 

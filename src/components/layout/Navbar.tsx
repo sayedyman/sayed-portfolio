@@ -1,8 +1,8 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { useTranslations, useLocale } from "next-intl";
+import { Link, usePathname, useRouter } from "@/i18n/navigation";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -55,14 +55,17 @@ const linkVariants = {
 
 
 const navLinks = [
-  { name: "Work", href: "/#work", id: "work" },
-  { name: "Services", href: "/#services", id: "services" },
-  { name: "About", href: "/#about", id: "about" },
-  { name: "Articles", href: "/#journal", id: "journal" },
-  { name: "Certificates", href: "/certificates", id: "certificates" },
-];
+  { key: "work", href: "/#work", id: "work" },
+  { key: "services", href: "/#services", id: "services" },
+  { key: "about", href: "/#about", id: "about" },
+  { key: "articles", href: "/#journal", id: "journal" },
+  { key: "certificates", href: "/certificates", id: "certificates" },
+] as const;
 
 export function Navbar() {
+  const t = useTranslations("nav");
+  const locale = useLocale();
+  const router = useRouter();
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
@@ -76,12 +79,19 @@ export function Navbar() {
     "journal",
   ]);
 
+  // Same path in the other locale, keeping any query string and hash.
+  const switchLocale = () => {
+    const nextLocale = locale === "ar" ? "en" : "ar";
+    const suffix =
+      typeof window === "undefined"
+        ? ""
+        : window.location.search + window.location.hash;
+    router.replace(`${pathname}${suffix}`, { locale: nextLocale });
+  };
+
   const isLinkActive = (link: (typeof navLinks)[number]) => {
     if (link.href === "/certificates") {
       return pathname === "/certificates" || pathname.startsWith("/certificates/");
-    }
-    if (link.href === "/contact") {
-      return pathname === "/contact";
     }
     if (link.href.startsWith("/#")) {
       return pathname === "/" && activeId === link.id;
@@ -132,20 +142,28 @@ export function Navbar() {
     const href = e.currentTarget.getAttribute("href");
     if (!href) return;
 
-    if (href === "/" && pathname === "/") {
-      e.preventDefault();
-      if (lenis) {
-        lenis.start();
-        lenis.scrollTo(0, { offset: 0, duration: 1.5 });
-      } else {
-        window.scrollTo({ top: 0, behavior: "smooth" });
+    // The rendered href carries the locale prefix ("/ar/#work"), so parse the
+    // hash out of it instead of matching the "/#" prefix, and use the
+    // locale-stripped pathname for the same-page check.
+    const hashIndex = href.indexOf("#");
+    const isHome = pathname === "/";
+
+    if (hashIndex === -1) {
+      if (isHome) {
+        e.preventDefault();
+        if (lenis) {
+          lenis.start();
+          lenis.scrollTo(0, { offset: 0, duration: 1.5 });
+        } else {
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        }
       }
       return;
     }
 
-    if (href.startsWith("/#") && pathname === "/") {
+    const target = href.slice(hashIndex);
+    if (isHome) {
       e.preventDefault();
-      const target = href.replace("/", "");
       if (lenis) {
         lenis.start();
         lenis.scrollTo(target, { offset: -80, duration: 1.5 });
@@ -172,6 +190,8 @@ export function Navbar() {
     }, 150);
   };
 
+  const menuButtonLabel = isOpen ? t("menuClose") : t("menuOpen");
+
   return (
     <>
       <motion.header 
@@ -186,37 +206,44 @@ export function Navbar() {
               ? "mt-3 sm:mt-5 max-w-4xl bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6" 
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
-            <Link href="/" onClick={handleScroll} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ml-2 md:ml-4 flex items-center justify-start group">
+            <Link href="/" onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
               <Logo 
                 className="h-full w-auto max-w-full text-foreground group-hover:scale-[1.03] group-hover:opacity-90 touch-active transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-md"
                 preserveAspectRatio="xMinYMid meet"
               />
             </Link>
 
-            <nav className="hidden md:flex items-center gap-6 dark:mix-blend-difference absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <nav className="hidden lg:flex items-center gap-6 dark:mix-blend-difference absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
               {navLinks.map((link) => {
                 const active = isLinkActive(link);
                 return (
                   <Link 
-                    key={link.name}
+                    key={link.key}
                     href={link.href} 
                     onClick={(e) => {
                       handleScroll(e);
-                      if (link.href === "/") setManualActiveId("home");
-                      else if (link.href.startsWith("/#")) setManualActiveId(link.id);
+                      if (link.href.startsWith("/#")) setManualActiveId(link.id);
                     }} 
                     className={`text-sm transition-all duration-300 touch-active hover:opacity-70 ${
                       active ? "text-primary font-bold" : "font-medium"
                     }`}
                   >
-                    {link.name}
+                    {t(link.key)}
                   </Link>
                 );
               })}
             </nav>
 
             {/* Desktop CTA Only */}
-            <div className="hidden md:flex items-center gap-4">
+            <div className="hidden lg:flex items-center gap-4">
+              <button
+                type="button"
+                onClick={switchLocale}
+                aria-label={`${t("switchLanguage")}: ${t("otherLanguage")}`}
+                className="text-sm font-medium px-3 py-2 rounded-full border border-border/50 hover:border-primary/50 transition-colors"
+              >
+                {t("otherLanguage")}
+              </button>
               <ThemeToggle />
               <Link href="/contact" passHref className="cursor-pointer">
                 <motion.div
@@ -233,13 +260,13 @@ export function Navbar() {
                     variant="secondary" 
                     className="cursor-pointer relative py-2.5 px-6 text-sm animate-idle-shimmer group overflow-hidden border border-border/50 hover:border-transparent transition-colors duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:shadow-[0_0_20px_rgba(255,229,0,0.15)] [&>span]:static"
                   >
-                    <span className="absolute inset-0 w-full h-full bg-primary origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+                    <span className="absolute inset-0 w-full h-full bg-primary origin-start scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
                     <span className="relative flex flex-col items-start justify-start h-[20px] w-full">
                       <span className="leading-none mt-[3px] group-hover:-translate-y-[8px] transition-transform duration-300 ease-out group-hover:text-black">
-                        Hire Me
+                        {t("hireMe")}
                       </span>
                       <span className="opacity-0 group-hover:opacity-100 group-hover:-translate-y-[8px] transition-all duration-300 ease-out text-black mt-1">
-                        <ArrowUpRight className="w-4 h-4 stroke-[2]" />
+                        <ArrowUpRight className="w-4 h-4 stroke-[2] rtl:-scale-x-100" />
                       </span>
                     </span>
                   </MagneticButton>
@@ -248,10 +275,12 @@ export function Navbar() {
             </div>
 
             {/* Mobile Hamburger Trigger Dial */}
-              <div className="flex md:hidden items-center z-50">
+              <div className="flex lg:hidden items-center z-50">
                 <MagneticButton 
                   variant="secondary" 
                   onClick={() => setIsOpen(!isOpen)}
+                  ariaLabel={menuButtonLabel}
+                  ariaExpanded={isOpen}
                   className="w-11 h-11 p-0 rounded-full flex items-center justify-center animate-idle-shimmer"
                 >
                   <div className="relative w-5 h-5 flex items-center justify-center">
@@ -280,7 +309,7 @@ export function Navbar() {
       {/* Cinematic Fullscreen Mobile Drawer */}
         <AnimatePresence>
           {isOpen && (
-            <motion.div
+            <motion.nav
               variants={menuVariants}
               initial="closed"
               animate="open"
@@ -292,43 +321,52 @@ export function Navbar() {
                 className="absolute inset-0 z-0 bg-transparent"
               />
               <div className="relative z-10 flex-1 flex flex-col justify-between pt-[calc(max(env(safe-area-inset-top),1.5rem)+5.5rem)] px-6 pb-[calc(max(env(safe-area-inset-bottom),2rem)+1.5rem)] overflow-y-auto w-full">
-                <nav className="flex flex-col gap-8 mt-4">
+                <div className="flex flex-col gap-8 mt-4">
                   {navLinks.map((link, idx) => {
                     const active = isLinkActive(link);
                     return (
-                    <motion.div key={link.name} variants={linkVariants}>
+                    <motion.div key={link.key} variants={linkVariants}>
                       <Link 
                         href={link.href} 
                         onClick={(e) => {
                           handleMobileLinkClick(e);
-                          if (link.href === "/") setManualActiveId("home");
-                          else if (link.href.startsWith("/#")) setManualActiveId(link.id);
+                          if (link.href.startsWith("/#")) setManualActiveId(link.id);
                         }}
                         className="group flex items-baseline gap-4 py-3 border-b border-border/5 touch-active"
                       >
                         <span className={`font-heading text-sm font-semibold tracking-widest transition-colors duration-300 ${active ? 'text-accent-text' : 'text-accent-text/50'}`}>0{idx + 1}</span>
                         <span className={`text-3xl font-heading tracking-tight uppercase group-hover:text-primary transition-all duration-300 ${active ? 'text-primary font-bold' : 'font-medium'}`}>
-                          {link.name}
+                          {t(link.key)}
                         </span>
                       </Link>
                     </motion.div>
                   )})}
-                </nav>
+                </div>
 
                 <div className="flex flex-col gap-8 mt-12 w-full">
                   <motion.div variants={linkVariants} className="flex items-center justify-between w-full">
-                    <span className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">Theme</span>
-                    <ThemeToggle />
+                    <span className="text-xs font-semibold tracking-widest uppercase text-muted-foreground">{t("theme")}</span>
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={switchLocale}
+                        aria-label={`${t("switchLanguage")}: ${t("otherLanguage")}`}
+                        className="text-sm font-medium px-3 py-2 rounded-full border border-border/50 hover:border-primary/50 transition-colors"
+                      >
+                        {t("otherLanguage")}
+                      </button>
+                      <ThemeToggle />
+                    </div>
                   </motion.div>
                   <motion.div variants={linkVariants} className="flex flex-col gap-4 w-full">
                     <Link href="/contact" passHref onClick={handleMobileLinkClick} className="w-full">
                       <MagneticButton className="w-full justify-center px-8 py-4 text-xs font-semibold tracking-widest uppercase touch-active">
-                        Let&apos;s Work Together
+                        {t("menuCta")}
                       </MagneticButton>
                     </Link>
                     <Link href="/#work" passHref onClick={handleMobileLinkClick} className="w-full">
                       <MagneticButton variant="ghost" className="w-full justify-center px-8 py-4 text-xs font-semibold tracking-widest uppercase border border-border/50 touch-active">
-                        View Projects
+                        {t("menuProjects")}
                       </MagneticButton>
                     </Link>
                   </motion.div>
@@ -355,7 +393,7 @@ export function Navbar() {
                   </motion.div>
                 </div>
               </div>
-            </motion.div>
+            </motion.nav>
           )}
         </AnimatePresence>
     </>

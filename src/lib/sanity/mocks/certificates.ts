@@ -8,6 +8,7 @@ export const mockAllCertificates: SanityCertificate[] = [
     "certificateUrl": "https://drive.google.com/file/d/1NTT_DNtdF9NeFHgHoBlTEEuQ9wH3UDD3/view?usp=sharing",
     "date": "July 2026",
     "description": "I completed the Digital Egypt Pioneers Program (DEPI), a national technology training program sponsored by the Ministry of Communications and Information Technology of Egypt (MCIT). I completed the program from November 2025 to July 2026 and achieved the required core learning outcomes\n\nMy specialization within the program was Digital Arts - UI & UX Web Designer, focusing on the skills and knowledge required to work in digital design and user experience. The program provided a structured learning environment for developing my capabilities as a UI/UX and Web Designer\n\nThrough this experience, I strengthened my understanding of UI/UX Design, Web Design, Digital Product Design, and user-centered digital experiences. Completing DEPI was an important step in developing my design skills and building a stronger foundation for working on real-world digital products and web experiences",
+    "descriptionAr": "[MOCK i18n placeholder] أكملت برنامج رواد مصر الرقمية (DEPI)، وهو برنامج وطني للتدريب التكنولوجي برعاية وزارة الاتصالات وتكنولوجيا المعلومات في مصر. أكملت البرنامج من نوفمبر 2025 إلى يوليو 2026 وحققت مخرجات التعلم الأساسية المطلوبة.",
     "displayOrder": 1,
     "image": {
       "_type": "image",
@@ -17,7 +18,8 @@ export const mockAllCertificates: SanityCertificate[] = [
       }
     },
     "issuer": "DEPI",
-    "title": "Digital Egypt Pioneers Program"
+    "title": "Digital Egypt Pioneers Program",
+    "titleAr": "[MOCK i18n placeholder] برنامج رواد مصر الرقمية"
   },
   {
     "_createdAt": "2026-09-23T09:43:57Z",

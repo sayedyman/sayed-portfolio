@@ -5,11 +5,11 @@ import { mockFeaturedTestimonials } from '../mocks'
 import type { SanityTestimonial } from '@/types'
 
 const featuredTestimonialsQuery = groq`
-  *[_type == "testimonial" && featured == true]
+  *[_type == "testimonial" && featured == true && !(_id in path("drafts.**"))]
   | order(displayOrder asc) {
     _id,
     displayQuote,
-    fullQuote,
+    displayQuoteAr,
     authorName,
     authorRole,
     company,
@@ -26,8 +26,14 @@ export async function getFeaturedTestimonials(): Promise<SanityTestimonial[]> {
     { next: { tags: [CACHE_TAGS.TESTIMONIAL] } },
     mockFeaturedTestimonials
   )
+  // fullQuote is reference-only; strip it so it never reaches the homepage payload, whichever source the data came from.
+  const publicResult = result.map((t) => {
+    const rest = { ...t }
+    delete rest.fullQuote
+    return rest
+  })
   if (process.env.NODE_ENV !== 'production') {
-    console.log(`[Sanity] getFeaturedTestimonials → ${result.length} featured testimonial(s)`)
+    console.log(`[Sanity] getFeaturedTestimonials → ${publicResult.length} featured testimonial(s)`)
   }
-  return result
+  return publicResult
 }

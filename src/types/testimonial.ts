@@ -5,6 +5,7 @@ export type SanityTestimonial = {
   _updatedAt?: string
   _createdAt?: string
   displayQuote: string
+  displayQuoteAr?: string
   fullQuote?: string
   authorName: string
   authorRole?: string

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
 import { Sun, Moon } from "lucide-react";
@@ -8,6 +9,7 @@ import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 const emptySubscribe = () => () => {};
 
 export function ThemeToggle() {
+  const t = useTranslations("theme");
   const { resolvedTheme, setTheme } = useTheme();
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const shouldReduceMotion = useReducedMotion();
@@ -23,7 +25,7 @@ export function ThemeToggle() {
   if (!mounted) {
     return (
       <div className="w-9 h-9 rounded-full border border-black/5 dark:border-white/10 bg-transparent flex items-center justify-center">
-        <span className="sr-only">Toggle theme</span>
+        <span className="sr-only">{t("toggle")}</span>
       </div>
     );
   }
@@ -52,7 +54,7 @@ export function ThemeToggle() {
       <button
         onClick={toggleTheme}
         className="relative w-9 h-9 rounded-full border border-black/5 dark:border-white/10 bg-black/5 dark:bg-black/40 backdrop-blur-sm flex items-center justify-center text-muted-foreground hover:bg-black/10 dark:hover:bg-black/60 hover:text-foreground dark:hover:text-primary transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary touch-active group"
-        aria-label={`Switch to ${isDark ? "light" : "dark"} mode`}
+        aria-label={t(isDark ? "switchToLight" : "switchToDark")}
       >
         <div className="relative w-4 h-4 flex items-center justify-center">
           <motion.div
@@ -92,7 +94,7 @@ export function ThemeToggle() {
             transition={{ duration: 0.2, ease: "easeOut" }}
             className="absolute top-[calc(100%+0.5rem)] right-0 md:right-auto md:left-1/2 md:-translate-x-1/2 whitespace-nowrap px-3 py-1.5 bg-foreground text-background text-[10px] uppercase tracking-widest font-medium rounded-md pointer-events-none z-50 shadow-md"
           >
-            Switch to {isDark ? "light" : "dark"} mode
+            {t(isDark ? "switchToLight" : "switchToDark")}
           </motion.div>
         )}
       </AnimatePresence>

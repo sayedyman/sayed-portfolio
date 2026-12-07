@@ -37,7 +37,8 @@ export async function POST(request: NextRequest) {
     const type = body?._type
     const slug = body?.slug?.current || (typeof body?.slug === 'string' ? body.slug : undefined)
 
-    console.log('[Webhook] Payload received:', JSON.stringify(body))
+    // Log only the document type, id, and slug: the full payload can carry
+    // draft content and must not land in server logs (SEC-AUD1-016).
     console.log(`[Webhook] Detected type: ${type}, slug: ${slug}`)
 
     if (type === 'project' || type === 'projectType' || type === 'category') {

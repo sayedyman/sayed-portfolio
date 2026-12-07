@@ -20,6 +20,14 @@ export const article = defineType({
       group: 'content',
       validation: (Rule) => Rule.required(),
     }),
+
+    defineField({
+      name: 'titleAr',
+      title: 'Title (Arabic)',
+      type: 'string',
+      group: 'content',
+      description: 'Arabic version of the title, shown on the Arabic site. Optional — falls back to the English title when empty.',
+    }),
     
     defineField({
       name: 'slug',
@@ -68,6 +76,15 @@ export const article = defineType({
     }),
 
     defineField({
+      name: 'excerptAr',
+      title: 'Excerpt (Arabic)',
+      type: 'text',
+      group: 'content',
+      description: 'Arabic version of the excerpt. Same 300-character limit as the English excerpt.',
+      validation: (Rule) => Rule.max(300),
+    }),
+
+    defineField({
       name: 'body',
       title: 'Body',
       type: 'array',
@@ -111,6 +128,54 @@ export const article = defineType({
         },
       ],
       validation: (Rule) => Rule.required(),
+    }),
+
+    defineField({
+      name: 'bodyAr',
+      title: 'Body (Arabic)',
+      type: 'array',
+      group: 'content',
+      description: 'Arabic version of the body. Same block/marks config as the English body — keep the two in sync.',
+      // NOTE: the `of` config below intentionally mirrors the English `body` field above
+      // (same blocks, styles, marks, and lists). No validation rule: the field is optional.
+      of: [
+        {
+          type: 'block',
+          styles: [
+            { title: 'Normal', value: 'normal' },
+            { title: 'Heading 1 (Cinematic Large)', value: 'h1' },
+            { title: 'Heading 2', value: 'h2' },
+            { title: 'Heading 3', value: 'h3' },
+            { title: 'Heading 4', value: 'h4' },
+            { title: 'Editorial Quote', value: 'blockquote' },
+          ],
+          marks: {
+            decorators: [
+              { title: 'Strong', value: 'strong' },
+              { title: 'Emphasis', value: 'em' },
+              { title: 'Highlight (Yellow)', value: 'highlight', icon: () => '🖌️' },
+              { title: 'Accent Text (Yellow)', value: 'accent', icon: () => '🟡' },
+              { title: 'Muted Text', value: 'muted', icon: () => '🩶' },
+            ],
+          },
+          lists: [
+            { title: 'Bullet', value: 'bullet' },
+            { title: 'Numbered', value: 'number' },
+          ],
+        },
+        { type: 'image', options: { hotspot: true } },
+        { 
+          type: 'object', 
+          name: 'separator', 
+          title: 'Separator / Divider', 
+          fields: [{ name: 'style', type: 'string', initialValue: 'line', hidden: true }],
+          preview: {
+            prepare() {
+              return { title: '➖ Separator' }
+            }
+          }
+        },
+      ],
     }),
 
     defineField({
@@ -188,10 +253,26 @@ export const article = defineType({
     }),
 
     defineField({
+      name: 'seoTitleAr',
+      title: 'SEO Title (Arabic)',
+      type: 'string',
+      group: 'seo',
+      description: 'Arabic version of the SEO title, used on the Arabic article page.',
+    }),
+
+    defineField({
       name: 'seoDescription',
       title: 'SEO Description',
       type: 'text',
       group: 'seo',
+    }),
+
+    defineField({
+      name: 'seoDescriptionAr',
+      title: 'SEO Description (Arabic)',
+      type: 'text',
+      group: 'seo',
+      description: 'Arabic version of the SEO description, used on the Arabic article page.',
     }),
   ],
 

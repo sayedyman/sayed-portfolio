@@ -9,9 +9,11 @@ interface MagneticButtonProps {
   className?: string;
   onClick?: () => void;
   variant?: "primary" | "secondary" | "ghost";
+  ariaLabel?: string;
+  ariaExpanded?: boolean;
 }
 
-export function MagneticButton({ children, className, onClick, variant = "primary" }: MagneticButtonProps) {
+export function MagneticButton({ children, className, onClick, variant = "primary", ariaLabel, ariaExpanded }: MagneticButtonProps) {
   const ref = useRef<HTMLButtonElement>(null);
   const [position, setPosition] = useState({ x: 0, y: 0 });
 
@@ -39,6 +41,8 @@ export function MagneticButton({ children, className, onClick, variant = "primar
       onMouseMove={handleMouse}
       onMouseLeave={reset}
       onClick={onClick}
+      aria-label={ariaLabel}
+      aria-expanded={ariaExpanded}
       animate={{ x: position.x, y: position.y }}
       transition={{ type: "spring", stiffness: 150, damping: 15, mass: 0.1 }}
       className={cn(

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations, useLocale } from "next-intl";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
 import { CtaButton } from "@/components/ui/CtaButton";
@@ -8,6 +9,12 @@ import Image from "next/image";
 import { useRef } from "react";
 
 export function HeroSection() {
+  const t = useTranslations("hero");
+  const locale = useLocale();
+  const isRTL = locale === "ar";
+  // Mirror the horizontal entrance direction in RTL: the name spans enter
+  // from the outer edge (right in RTL, left in LTR).
+  const dirSign = isRTL ? -1 : 1;
   const heroRef = useRef(null);
   const { scrollYProgress } = useScroll({
     target: heroRef,
@@ -26,9 +33,9 @@ export function HeroSection() {
       <Container className="relative z-10 flex-1 flex flex-col justify-start lg:justify-center">
         <Grid className="h-full items-center relative">
           
-          {/* Social Links - Absolute Left */}
+          {/* Social Links - Absolute Start */}
           <motion.div 
-            className="absolute left-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-8 text-[10px] font-medium text-muted-foreground uppercase tracking-[0.2em]"
+            className="absolute start-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-8 text-[10px] font-medium text-muted-foreground uppercase tracking-[0.2em]"
             style={{ opacity }}
           >
             {[
@@ -41,8 +48,8 @@ export function HeroSection() {
                 href={social.href}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label={`Visit my ${social.name} profile`}
-                className="opacity-70 hover:opacity-100 hover:text-foreground dark:hover:text-primary transition-all duration-300 ease-out hover:-translate-x-0.5 dark:hover:drop-shadow-[0_0_8px_rgba(255,229,0,0.25)] [writing-mode:vertical-lr] rotate-180"
+                aria-label={t("socialProfileLabel", { name: social.name })}
+                className="opacity-70 hover:opacity-100 hover:text-foreground dark:hover:text-primary transition-all duration-300 ease-out hover:-translate-x-0.5 rtl:hover:translate-x-0.5 dark:hover:drop-shadow-[0_0_8px_rgba(255,229,0,0.25)] [writing-mode:vertical-lr] rotate-180"
               >
                 {social.name}
               </a>
@@ -55,29 +62,32 @@ export function HeroSection() {
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
-              className="mb-8 flex flex-col gap-3 md:gap-4 pl-1 lg:pl-16"
+              className="mb-8 flex flex-col gap-3 md:gap-4 ps-1 lg:ps-16"
             >
               <div className="flex items-center gap-4 text-[10px] md:text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
                 <span className="w-8 md:w-12 h-[1px] bg-primary"></span>
-                <span>UI/UX DESIGNER & DESIGN ENGINEER</span>
+                <span>{t("eyebrow")}</span>
               </div>
-              <div className="text-sm md:text-base text-muted-foreground max-w-[85vw] md:max-w-xl lg:max-w-2xl leading-relaxed font-editorial pl-12 md:pl-16 text-balance">
-                I design websites for SaaS, startups, and agencies that turn their value into clear digital experiences
+              <div className="text-sm md:text-base text-muted-foreground max-w-[85vw] md:max-w-xl lg:max-w-2xl leading-relaxed font-editorial ps-12 md:ps-16 text-balance">
+                {t("intro")}
               </div>
             </motion.div>
             
-            <h1 className="flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:pl-12 overflow-hidden">
+            <h1 className="flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden">
               <motion.span 
                 className="block mix-blend-difference z-30 relative"
-                initial={{ opacity: 0, x: -50 }}
+                initial={{ opacity: 0, x: -50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
                 Sayed
               </motion.span>
-              <motion.span 
-                className="block text-right lg:text-center text-primary z-30 relative"
-                initial={{ opacity: 0, x: 50 }}
+              <motion.span
+                // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
+                // on #f8f8f6) so the wordmark passes WCAG AA large-text
+                // contrast; dark mode keeps the brand yellow #FFE500.
+                className="block text-end lg:text-center text-[#8a6d00] dark:text-primary z-30 relative"
+                initial={{ opacity: 0, x: 50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
@@ -88,7 +98,7 @@ export function HeroSection() {
 
           {/* Portrait Image Layer */}
           <motion.div 
-            className="col-span-4 md:col-span-8 lg:col-span-none relative lg:absolute right-0 lg:right-12 top-auto lg:top-[40%] translate-y-0 lg:-translate-y-1/2 w-full max-w-[420px] lg:w-[380px] aspect-square sm:aspect-[4/5] z-10 pointer-events-none mt-12 md:mt-16 lg:mt-0 mx-auto lg:mx-0"
+            className="col-span-4 md:col-span-8 lg:col-span-none relative lg:absolute end-0 lg:end-12 top-auto lg:top-[40%] translate-y-0 lg:-translate-y-1/2 w-full max-w-[420px] lg:w-[380px] aspect-square sm:aspect-[4/5] z-10 pointer-events-none mt-12 md:mt-16 lg:mt-0 mx-auto lg:mx-0"
             style={{ y }}
             initial={{ opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
@@ -97,7 +107,7 @@ export function HeroSection() {
             <div className="relative w-full h-full overflow-hidden rounded-sm filter contrast-[1.05] saturate-[1.1] transition-all duration-1000">
               <Image 
                 src="/sayed-portrait.jpg" 
-                alt="Sayed Ayman Elghanam - UI/UX Designer Portrait" 
+                alt={t("portraitAlt")} 
                 fill 
                 sizes="(max-width: 768px) 65vw, (max-width: 1024px) 40vw, 380px"
                 className="object-cover object-[center_15%]"
@@ -124,16 +134,16 @@ export function HeroSection() {
 
           {/* CTA Buttons */}
           <motion.div 
-            className="hidden md:flex col-span-4 md:col-span-8 lg:col-span-12 z-30 mt-8 lg:mt-12 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 md:gap-6 pl-1 lg:pl-16 w-full [&>a]:w-full sm:[&>a]:w-auto"
+            className="hidden md:flex col-span-4 md:col-span-8 lg:col-span-12 z-30 mt-8 lg:mt-12 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 md:gap-6 ps-1 lg:ps-16 w-full [&>a]:w-full sm:[&>a]:w-auto"
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
           >
             <CtaButton variant="primary" href="/contact">
-              Let&apos;s Work Together
+              {t("workCta")}
             </CtaButton>
             <CtaButton variant="secondary" href="/#work">
-              View Projects
+              {t("projectsCta")}
             </CtaButton>
           </motion.div>
 

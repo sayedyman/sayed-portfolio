@@ -1,13 +1,15 @@
 "use client";
 
+import { useTranslations, useLocale } from "next-intl";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
 import { Section } from "@/components/layout/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { CtaButton } from "@/components/ui/CtaButton";
 import Image from "next/image";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
 import { urlFor } from "@/lib/sanity/image";
+import { pickLocale, type Locale } from "@/lib/sanity/locale";
 
 import type { SanityArticle } from "@/types";
 
@@ -16,25 +18,37 @@ interface JournalSectionProps {
 }
 
 export function JournalSection({ articles }: JournalSectionProps) {
+  const t = useTranslations("journal");
+  const tCommon = useTranslations("common");
+  const siteLocale: Locale = useLocale() === "ar" ? "ar" : "en";
   return (
     <Section id="journal" padding="xl" className="bg-background relative border-t border-border/10">
       <Container>
         <Grid>
           <div className="col-span-4 md:col-span-8 lg:col-span-12 flex flex-col md:flex-row md:items-end justify-between mb-16 gap-8">
             <SectionHeader
-              title={<>Insights & <br/> <span className="text-foreground dark:text-white italic font-editorial">Observations</span></>}
+              title={
+                <>
+                  {t("titleLine1")}
+                  <br />
+                  <span className="text-foreground dark:text-white italic font-editorial">{t("titleLine2")}</span>
+                </>
+              }
               className="mb-0"
               titleClassName="uppercase tracking-tighter leading-[0.9]"
             />
             <div className="hidden md:flex">
               <CtaButton variant="secondary" href="/articles">
-                All Articles
+                {tCommon("allArticles")}
               </CtaButton>
             </div>
           </div>
           <div className="col-span-4 md:col-span-8 lg:col-span-12 grid grid-cols-1 md:grid-cols-2 gap-8 lg:gap-16">
             {articles?.slice(0, 2).map((article, index) => {
               const cardSource = article.cardImage ?? article.coverImage
+              // Locale title/excerpt with English fallback (§11 FE-03, F3).
+              const displayTitle = pickLocale(article.title, article.titleAr, siteLocale) ?? article.title
+              const displayExcerpt = pickLocale(article.excerpt, article.excerptAr, siteLocale)
               return (
               <Link
                 key={article.slug?.current}
@@ -45,34 +59,34 @@ export function JournalSection({ articles }: JournalSectionProps) {
                   {cardSource ? (
                   <Image
                     src={urlFor(cardSource).url()}
-                  alt={cardSource?.alt || article.title}
+                  alt={cardSource?.alt || displayTitle}
                   fill
                   className="object-cover"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#111] to-[#050505] flex items-center justify-center border border-border/50 rounded-xl">
                   <span className="text-muted-foreground/20 font-heading text-4xl">
-                    Article Cover
+                    {t("coverPlaceholder")}
                   </span>
                 </div>
               )}
 
-              <div className="absolute top-6 left-6 px-3 py-1 bg-background/50 lg:backdrop-blur-md border border-border/30 rounded-full text-[10px] font-medium uppercase tracking-widest z-20">
-                  {article.category || "Article"}
+              <div className="absolute top-6 start-6 px-3 py-1 bg-background/50 lg:backdrop-blur-md border border-border/30 rounded-full text-[10px] font-medium uppercase tracking-widest z-20">
+                  {article.category || t("defaultCategory")}
               </div>
             </div>
 
-            <div className="flex flex-col gap-3 pr-4">
+            <div className="flex flex-col gap-3 pe-4">
               <span className="text-[11px] text-muted-foreground font-medium tracking-widest">
-                ARTICLE
+                {t("eyebrow")}
               </span>
 
-                <h4 className="text-2xl lg:text-3xl font-heading font-medium group-hover:text-primary transition-colors leading-tight">
-                  {article.title}
-                </h4>
+                <h3 className="text-2xl lg:text-3xl font-heading font-medium group-hover:text-primary transition-colors leading-tight">
+                  {displayTitle}
+                </h3>
 
                 <p className="text-muted-foreground/80 line-clamp-2 mt-2 leading-relaxed">
-                  {article.excerpt}
+                  {displayExcerpt}
                 </p>
               </div>
           </Link>
@@ -82,7 +96,7 @@ export function JournalSection({ articles }: JournalSectionProps) {
           <div className="col-span-4 mt-12 md:hidden">
             <div className="w-full flex">
               <CtaButton variant="secondary" href="/articles" className="w-full">
-                All Articles
+                {tCommon("allArticles")}
               </CtaButton>
             </div>
           </div>

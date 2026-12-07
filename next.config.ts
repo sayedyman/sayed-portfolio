@@ -1,4 +1,5 @@
 import type { NextConfig } from "next";
+import createNextIntlPlugin from 'next-intl/plugin';
 
 // Security headers (audit 2026-12-03: site scored D on securityheaders.com,
 // missing CSP / X-Frame-Options / Permissions-Policy, X-Powered-By exposed).
@@ -6,13 +7,23 @@ import type { NextConfig } from "next";
 // - Vercel Analytics + Speed Insights scripts and beacons (va.vercel-scripts.com, vitals.vercel-insights.com)
 // - Supabase client calls from the contact form and admin inbox (*.supabase.co)
 // - Sanity API for live-preview/client fetches (*.sanity.io); images come via next/image (self)
+// 'unsafe-eval' is dev-only: `next dev` needs eval for webpack/React Refresh, and Next 16.5 reverts any devtool override.
+// Production never evals, so its CSP drops it.
+const isDev = process.env.NODE_ENV === 'development'
+const scriptSrc = isDev
+  ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
+  : "'self' 'unsafe-inline' https://va.vercel-scripts.com"
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value:
-      "default-src 'self'; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://*.sanity.io https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-ancestors 'none';",
+      `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://*.sanity.io https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-ancestors 'none';`,
   },
-  { key: "X-Frame-Options", value: "SAMEORIGIN" },
+  { key: "X-Frame-Options", value: "DENY" },
+  {
+    key: "Strict-Transport-Security",
+    value: "max-age=63072000; includeSubDomains; preload",
+  },
   { key: "X-Content-Type-Options", value: "nosniff" },
   { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
   {
@@ -42,4 +53,6 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+const withNextIntl = createNextIntlPlugin();
+
+export default withNextIntl(nextConfig);

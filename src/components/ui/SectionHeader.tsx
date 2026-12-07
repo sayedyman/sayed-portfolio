@@ -30,9 +30,9 @@ export function SectionHeader({
 }: SectionHeaderProps) {
   
   const alignmentClasses = {
-    left: "text-left items-start",
+    left: "text-start items-start",
     center: "text-center items-center",
-    right: "text-right items-end",
+    right: "text-end items-end",
   };
 
   const ContentWrapper = animated ? motion.div : "div";

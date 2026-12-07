@@ -5,10 +5,11 @@ import { mockAllProjects, mockFeaturedProjects } from '../mocks'
 import type { SanityProject, SanityFeaturedProject } from '@/types'
 
 const allProjectsQuery = groq`
-  *[_type == "project" && !(_id in path("drafts.**"))]
+  *[_type == "project" && !(_id in path("drafts.**")) && status != "archived"]
   | order(displayOrder asc) {
     _id,
     title,
+    titleAr,
     "projectType": coalesce(projectTypeRef->title, projectType),
     tags,
     coverImage,
@@ -17,15 +18,18 @@ const allProjectsQuery = groq`
     comingSoon,
     displayOrder,
     seoTitle,
-    seoDescription
+    seoTitleAr,
+    seoDescription,
+    seoDescriptionAr
   }
 `
 
 const featuredProjectsQuery = groq`
-  *[_type == "project" && featured == true && !(_id in path("drafts.**"))]
+  *[_type == "project" && featured == true && !(_id in path("drafts.**")) && status != "archived"]
   | order(displayOrder asc) {
     _id,
     title,
+    titleAr,
     "projectType": coalesce(projectTypeRef->title, projectType),
     tags,
     homepageCover,
@@ -35,7 +39,9 @@ const featuredProjectsQuery = groq`
     comingSoon,
     displayOrder,
     seoTitle,
-    seoDescription
+    seoTitleAr,
+    seoDescription,
+    seoDescriptionAr
   }
 `
 

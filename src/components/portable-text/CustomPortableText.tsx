@@ -90,6 +90,26 @@ const customComponents: PortableTextComponents = {
     muted: ({ children }) => (
       <span className="text-muted-foreground/60">{children}</span>
     ),
+    // Explicit link renderer (SEC-AUD2-021, FINDING-013): the article
+    // schema defines no link annotation, so Studio cannot create links,
+    // but a hand-crafted document could carry one and fall back to the
+    // default renderer with no scheme check. Only hrefs that LITERALLY
+    // start with https:// or mailto: (case-insensitive) pass through;
+    // anything else (e.g. javascript:, protocol-relative //evil, or a
+    // relative /path, which new URL() would resolve to https:) renders
+    // as plain text, never a link.
+    link: ({ children, value }) => {
+      const href = typeof value?.href === 'string' ? value.href : ''
+      const lowerHref = href.toLowerCase()
+      if (lowerHref.startsWith('https://') || lowerHref.startsWith('mailto:')) {
+        return (
+          <a href={href} target="_blank" rel="noopener noreferrer" className="underline underline-offset-4">
+            {children}
+          </a>
+        )
+      }
+      return <>{children}</>
+    },
   },
   types: {
     image: ({ value }) => {

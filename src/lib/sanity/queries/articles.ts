@@ -14,10 +14,12 @@ const allArticlesQuery = groq`
   | order(publishedAt desc) {
     _id,
     title,
+    titleAr,
     slug,
     status,
     publishedAt,
     excerpt,
+    excerptAr,
     coverImage,
     cardImage,
     category,
@@ -25,7 +27,8 @@ const allArticlesQuery = groq`
     featured,
     featuredOrder,
     isEssay,
-    "readingTime": round(length(pt::text(body)) / 5 / 200 )
+    "readingTime": round(length(pt::text(body)) / 5 / 200 ),
+    "readingTimeAr": round(length(pt::text(bodyAr)) / 5 / 200 )
   }
 `
 
@@ -34,10 +37,12 @@ const featuredArticlesQuery = groq`
   | order(featuredOrder asc) {
     _id,
     title,
+    titleAr,
     slug,
     status,
     publishedAt,
     excerpt,
+    excerptAr,
     coverImage,
     cardImage,
     category,
@@ -45,7 +50,8 @@ const featuredArticlesQuery = groq`
     featured,
     featuredOrder,
     isEssay,
-    "readingTime": round(length(pt::text(body)) / 5 / 200 )
+    "readingTime": round(length(pt::text(body)) / 5 / 200 ),
+    "readingTimeAr": round(length(pt::text(bodyAr)) / 5 / 200 )
   }
 `
 
@@ -53,10 +59,12 @@ const articleBySlugQuery = groq`
   *[_type == "article" && !(_id in path("drafts.**")) && status != "archived" && slug.current == $slug][0] {
     _id,
     title,
+    titleAr,
     slug,
     status,
     publishedAt,
     excerpt,
+    excerptAr,
     coverImage,
     category,
     tags,
@@ -64,9 +72,13 @@ const articleBySlugQuery = groq`
     featuredOrder,
     isEssay,
     body,
+    bodyAr,
     seoTitle,
+    seoTitleAr,
     seoDescription,
-    "readingTime": round(length(pt::text(body)) / 5 / 200 )
+    seoDescriptionAr,
+    "readingTime": round(length(pt::text(body)) / 5 / 200 ),
+    "readingTimeAr": round(length(pt::text(bodyAr)) / 5 / 200 )
   }
 `
 

@@ -1,0 +1,153 @@
+import type { Metadata } from "next";
+import { Inter, Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { NextIntlClientProvider, hasLocale } from "next-intl";
+import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
+import { notFound } from "next/navigation";
+import { routing } from "@/i18n/routing";
+import { ThemeProvider } from "@/components/ThemeProvider";
+import { SITE_URL } from "@/config/site";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+
+// Latin faces are unchanged. Arabic faces follow the picked §16 Direction 1:
+// Cairo for display type, IBM Plex Sans Arabic for body copy.
+const inter = Inter({
+  variable: "--font-sans",
+  subsets: ["latin"],
+});
+
+const cairo = Cairo({
+  variable: "--font-arabic-display",
+  subsets: ["arabic"],
+  weight: ["400", "700", "900"],
+});
+
+const plexArabic = IBM_Plex_Sans_Arabic({
+  variable: "--font-arabic-sans",
+  subsets: ["arabic"],
+  weight: ["400", "500", "600", "700"],
+});
+
+export const dynamicParams = false;
+
+export function generateStaticParams() {
+  return routing.locales.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+
+  const t = await getTranslations({ locale, namespace: "meta" });
+  const isArabic = locale === "ar";
+  const canonicalPath = isArabic ? "/ar" : "/";
+
+  return {
+    metadataBase: new URL(SITE_URL),
+    alternates: {
+      canonical: canonicalPath,
+      languages: {
+        en: "/",
+        ar: "/ar",
+        "x-default": "/",
+      },
+    },
+    title: {
+      default: t("title"),
+      template: t("titleTemplate"),
+    },
+    description: t("description"),
+    keywords: [
+      "UI/UX Designer",
+      "Product Designer",
+      "UX Portfolio",
+      "UI Design",
+      "Case Studies",
+      "UX Articles",
+      "SaaS Design",
+      "Web Design",
+      "Sayed Elghanam",
+      "Sayed Ayman Elghanam",
+    ],
+    authors: [{ name: "Sayed Ayman Elghanam", url: SITE_URL }],
+    creator: "Sayed Ayman Elghanam",
+    openGraph: {
+      type: "website",
+      locale: isArabic ? "ar_AR" : "en_US",
+      url: `${SITE_URL}${canonicalPath}`,
+      title: t("title"),
+      description: t("description"),
+      siteName: "Sayed Elghanam Portfolio",
+      images: [
+        {
+          url: "/og-image.png",
+          width: 1200,
+          height: 630,
+          alt: t("ogImageAlt"),
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: t("title"),
+      description: t("description"),
+      images: ["/og-image.png"],
+    },
+    robots: {
+      index: true,
+      follow: true,
+      googleBot: {
+        index: true,
+        follow: true,
+        "max-video-preview": -1,
+        "max-image-preview": "large",
+        "max-snippet": -1,
+      },
+    },
+    icons: {
+      icon: [
+        { url: "/favicon.png", type: "image/png" },
+        { url: "/favicon.ico", sizes: "any" },
+      ],
+      apple: "/favicon.png",
+    },
+  };
+}
+
+export default async function LocaleLayout({
+  children,
+  params,
+}: Readonly<{
+  children: React.ReactNode;
+  params: Promise<{ locale: string }>;
+}>) {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  setRequestLocale(locale);
+
+  const messages = await getMessages();
+
+  return (
+    <html
+      lang={locale}
+      dir={locale === "ar" ? "rtl" : "ltr"}
+      className={`${inter.variable} ${cairo.variable} ${plexArabic.variable} antialiased`}
+      suppressHydrationWarning
+    >
+      <head />
+      <body className="min-h-dvh selection:bg-primary selection:text-primary-foreground">
+        <NextIntlClientProvider messages={messages}>
+          <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            {children}
+          </ThemeProvider>
+          <Analytics />
+          <SpeedInsights />
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

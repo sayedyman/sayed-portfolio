@@ -5,17 +5,19 @@ import { mockAllCertificates } from '../mocks'
 import type { SanityCertificate } from '@/types'
 
 const allCertificatesQuery = groq`
-  *[_type == "certificate" && !(_id in path("drafts.**"))]
+  *[_type == "certificate" && !(_id in path("drafts.**")) && status != "archived"]
   | order(coalesce(displayOrder, 9999) asc, _createdAt desc) {
     _id,
     _createdAt,
     _updatedAt,
     title,
+    titleAr,
     issuer,
     date,
     image,
     certificateUrl,
     description,
+    descriptionAr,
     displayOrder
   }
 `

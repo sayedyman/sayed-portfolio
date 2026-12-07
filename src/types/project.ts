@@ -5,6 +5,7 @@ export type SanityProject = {
   _updatedAt?: string
   _createdAt?: string
   title: string
+  titleAr?: string
   slug: { current: string; _type?: string }
   status?: 'draft' | 'published' | 'archived' | 'coming-soon'
   comingSoon?: boolean | null
@@ -24,7 +25,9 @@ export type SanityProject = {
   launchDate?: string
   updatedAt?: string
   seoTitle?: string
+  seoTitleAr?: string
   seoDescription?: string
+  seoDescriptionAr?: string
 }
 
 export type SanityFeaturedProject = SanityProject & {

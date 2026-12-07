@@ -21,6 +21,38 @@ type Inquiry = {
 
 const inputClass = "w-full rounded-xl border border-white/15 bg-white/5 px-4 py-3 text-white outline-none transition placeholder:text-white/40 focus:border-white/50";
 
+// App-level sign-in throttle (FE-14, SEC-CTL-11): per-account + per-browser
+// attempt counting with progressive lockout, in-memory (same pattern as the
+// contact rate limit). This is defense-in-depth on top of Supabase Auth
+// server-side throttling, which remains the backstop: a client-side counter
+// is bypassable with a fresh browser or a direct API call, so it slows
+// casual guessing rather than stopping a determined attacker. There is no
+// real client IP in the browser, so the per-browser bucket is the closest
+// approximation of a per-IP bucket. The lockout message stays generic and
+// never reveals whether the account exists.
+const SIGNIN_MAX_ATTEMPTS = 5;
+const SIGNIN_BASE_LOCKOUT_MS = 60 * 1000;
+const SIGNIN_MAX_LOCKOUT_MS = 15 * 60 * 1000;
+type SigninAttemptState = { failures: number; lockedUntil: number };
+const signinAttempts = new Map<string, SigninAttemptState>();
+
+function getSigninAttemptState(key: string): SigninAttemptState {
+  const state = signinAttempts.get(key) ?? { failures: 0, lockedUntil: 0 };
+  signinAttempts.set(key, state);
+  return state;
+}
+
+function recordSigninFailure(key: string): void {
+  const state = getSigninAttemptState(key);
+  state.failures += 1;
+  // 5 failures -> 1 minute lockout; each further failure doubles it, capped at 15 minutes.
+  const overage = state.failures - SIGNIN_MAX_ATTEMPTS;
+  if (overage >= 0) {
+    const lockout = Math.min(SIGNIN_BASE_LOCKOUT_MS * 2 ** overage, SIGNIN_MAX_LOCKOUT_MS);
+    state.lockedUntil = Date.now() + lockout;
+  }
+}
+
 export function InboxDashboard() {
   const supabase = useMemo(() => createClient(), []);
   const [user, setUser] = useState<User | null>(null);
@@ -100,6 +132,19 @@ export function InboxDashboard() {
     event.preventDefault();
     setError("");
     setNotice("");
+    // Refuse the attempt while either bucket is locked out, without calling
+    // Supabase. The message is generic: it never reveals whether the
+    // account exists or which bucket locked.
+    const accountKey = `account:${email.trim().toLowerCase()}`;
+    const browserKey = "browser";
+    const lockedUntil = Math.max(
+      getSigninAttemptState(accountKey).lockedUntil,
+      getSigninAttemptState(browserKey).lockedUntil,
+    );
+    if (lockedUntil > Date.now()) {
+      setError("Too many sign-in attempts. Please wait a while and try again");
+      return;
+    }
     setIsSigningIn(true);
     try {
       const { error: loginError } = await supabase.auth.signInWithPassword({
@@ -107,8 +152,12 @@ export function InboxDashboard() {
         password,
       });
       if (loginError) {
+        recordSigninFailure(accountKey);
+        recordSigninFailure(browserKey);
         setError(loginError.message === "Invalid login credentials" ? "Email or password is incorrect" : loginError.message);
       } else {
+        signinAttempts.delete(accountKey);
+        signinAttempts.delete(browserKey);
         setPassword("");
       }
     } catch {
@@ -128,7 +177,9 @@ export function InboxDashboard() {
     setIsRequestingReset(true);
     try {
       const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
-        redirectTo: `${window.location.origin}/inquiries-admin/reset-password`,
+        // PKCE: the reset link lands on the auth callback, which exchanges
+        // the code for a session and then sends the user to the reset form.
+        redirectTo: `${window.location.origin}/auth/callback?next=/inquiries-admin/reset-password`,
       });
       if (resetError) {
         setError(resetError.message.toLowerCase().includes("email rate limit exceeded")

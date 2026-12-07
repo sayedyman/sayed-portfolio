@@ -23,6 +23,14 @@ export const certificate = defineType({
     }),
 
     defineField({
+      name: 'titleAr',
+      title: 'Certificate Title (Arabic)',
+      type: 'string',
+      group: 'content',
+      description: 'Arabic version of the certificate title, shown on the Arabic site. Optional — falls back to the English title when empty.',
+    }),
+
+    defineField({
       name: 'issuer',
       title: 'Issuing Organization',
       type: 'string',
@@ -45,6 +53,7 @@ export const certificate = defineType({
       type: 'url',
       group: 'content',
       description: 'Direct link to verify or view the original credential online',
+      validation: (Rule) => Rule.uri({ scheme: ['https'] }),
     }),
 
     defineField({
@@ -54,6 +63,15 @@ export const certificate = defineType({
       group: 'content',
       rows: 3,
       description: 'Optional brief summary of key competencies, topics, or achievements covered',
+    }),
+
+    defineField({
+      name: 'descriptionAr',
+      title: 'Description (Arabic)',
+      type: 'text',
+      group: 'content',
+      rows: 3,
+      description: 'Arabic version of the description, shown on the Arabic site. Optional — falls back to the English description when empty.',
     }),
 
     // ─── MEDIA ───────────────────────────────────────────────────────

@@ -1,5 +1,6 @@
 "use client";
 
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
@@ -12,6 +13,7 @@ import { IconBrandLinkedin, IconBrandGithub, IconBrandBehance } from '@tabler/ic
 import { SocialIconButton } from "@/components/ui/SocialIconButton";
 
 export function AboutSection() {
+  const t = useTranslations("aboutSection");
   return (
     <Section id="about" padding="xl" className="bg-secondary/20">
       <Container>
@@ -27,7 +29,7 @@ export function AboutSection() {
             >
               <Image 
                 src="/sayed-about.jpg" 
-                alt="Sayed Ayman Elghanam" 
+                alt={t("portraitAlt")} 
                 fill 
                 sizes="(max-width: 768px) 100vw, (max-width: 1024px) 50vw, 40vw"
                 className="object-cover object-top"
@@ -41,8 +43,12 @@ export function AboutSection() {
           {/* Right Column - Text */}
           <div className="col-span-4 md:col-span-4 lg:col-span-6 lg:col-start-6 flex flex-col justify-center">
             <SectionHeader
-              title={<>ABOUT <span className="text-foreground dark:text-white italic font-editorial">ME</span></>}
-              subtitle={<span className="text-accent-text font-medium tracking-wide uppercase text-xs md:text-sm">UI/UX Designer & Design Engineer</span>}
+              title={t.rich("eyebrow", {
+                accent: (chunks) => (
+                  <span className="text-foreground dark:text-white italic font-editorial">{chunks}</span>
+                ),
+              })}
+              subtitle={<span className="text-accent-text font-medium tracking-wide uppercase text-xs md:text-sm">{t("role")}</span>}
               className="mb-6 md:mb-8"
               titleClassName="uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-2 md:mb-3"
               subtitleClassName="mb-0"
@@ -56,18 +62,18 @@ export function AboutSection() {
               className="flex flex-col gap-6 md:gap-8 text-muted-foreground text-lg"
             >
               <p className="leading-relaxed">
-                I design digital products that solve real business problems. By combining strategic UX thinking with polished interface design and technical implementation, I craft scalable systems that balance human needs with business objectives
+                {t("intro")}
               </p>
 
               <div className="pt-4 border-t border-border/40">
                 <blockquote className="text-lg md:text-xl font-heading font-medium leading-[1.3] text-foreground">
-                  &quot;Great products happen when user needs and business goals move in the same direction&quot;
+                  &quot;{t("quote")}&quot;
                 </blockquote>
               </div>
 
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 sm:gap-8 mt-2">
                 <CtaButton variant="secondary" href="/about">
-                  See My Story
+                  {t("storyCta")}
                 </CtaButton>
                 
                 <div className="flex items-center gap-3 sm:gap-4">

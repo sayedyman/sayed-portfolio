@@ -9,6 +9,7 @@ export const mockFeaturedTestimonials: SanityTestimonial[] = [
     "company": "Freelancer",
     "displayOrder": 1,
     "displayQuote": "The level of dedication, engineering quality, and attention to detail exceeded expectations. Truly exceptional work and commitment throughout the project",
+    "displayQuoteAr": "[MOCK i18n placeholder] مستوى الالتزام وجودة الهندسة والاهتمام بالتفاصيل فاق التوقعات. عمل استثنائي والتزام حقيقي طوال المشروع.",
     "featured": true,
     "fullQuote": "“May God bless you. Thank you for your dedication and for the tremendous effort you put into engineering this complex prototype and delivering it at such an advanced stage. Truly, it was by God’s grace and then your hard work. May God reward and honor you for your efforts.”"
   },

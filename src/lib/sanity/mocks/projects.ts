@@ -100,8 +100,10 @@ export const mockAllProjects: SanityProject[] = [
     "featured": false,
     "homepageCover": null,
     "projectType": "Redesign",
-    "seoDescription": "UI/UX redesign of صندوق الإنجازات, a habit tracking app focused on building better habits through XP, rewards, coins, and gamification. Explore the redesigned mobile experience, from habit creation and tracking to rewards, statistics, and settings.",
-    "seoTitle": "صندوق الإنجازات | Habit Tracking App UI/UX Redesign",
+    "seoDescription": "UI/UX redesign of Sandooq Al-Enjazat, a habit tracking app focused on building better habits through XP, rewards, coins, and gamification. Explore the redesigned mobile experience, from habit creation and tracking to rewards, statistics, and settings.",
+    "seoDescriptionAr": "UI/UX redesign of صندوق الإنجازات, a habit tracking app focused on building better habits through XP, rewards, coins, and gamification. Explore the redesigned mobile experience, from habit creation and tracking to rewards, statistics, and settings.",
+    "seoTitle": "Sandooq Al-Enjazat | Habit Tracking App UI/UX Redesign",
+    "seoTitleAr": "صندوق الإنجازات | Habit Tracking App UI/UX Redesign",
     "tags": [
       "UI/UX Design",
       "UI Design",
@@ -115,7 +117,8 @@ export const mockAllProjects: SanityProject[] = [
       "Mobile App",
       "UX Design"
     ],
-    "title": "صندوق الإنجازات | Reimagining Habit Tracking",
+    "title": "Sandooq Al-Enjazat | Reimagining Habit Tracking",
+    "titleAr": "صندوق الإنجازات | Reimagining Habit Tracking",
     "slug": {
       "current": "reimagining-habit-tracking"
     }

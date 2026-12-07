@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useTranslations } from "next-intl";
+import { usePathname } from "@/i18n/navigation";
 
 import { Container } from "./Container";
 import { Grid } from "./Grid";
@@ -13,6 +14,7 @@ import { Logo } from "@/components/ui/Logo";
 import { SocialIconButton } from "@/components/ui/SocialIconButton";
 
 export function Footer() {
+  const t = useTranslations("footer");
   const pathname = usePathname();
   const isContactPage = pathname === "/contact";
 
@@ -24,25 +26,26 @@ export function Footer() {
             <Grid className="mb-24">
               <div className="col-span-4 md:col-span-8 lg:col-span-12 flex flex-col items-center text-center">
                 <h2 className="font-heading text-[clamp(2.5rem,12vw,10rem)] leading-[0.9] tracking-tighter mb-8 text-foreground uppercase">
-                  Let&apos;s Build<br/>
-                  <span className="text-primary italic font-editorial">Together</span>
+                  {t("ctaTitleLine1")}
+                  <br />
+                  <span className="text-primary italic font-editorial">{t("ctaTitleLine2")}</span>
                 </h2>
                 <p className="text-muted-foreground text-lg md:text-xl max-w-xl mx-auto mb-12">
-                  Available for freelance opportunities and full-time product design roles at high-growth startups
+                  {t("ctaText")}
                 </p>
                 <CtaButton variant="primary" size="lg" href="/contact">
-                  Start a conversation
+                  {t("startConversation")}
                 </CtaButton>
               </div>
             </Grid>
           )}
           
-          <div className={`flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 text-sm text-muted-foreground text-center md:text-left ${!isContactPage ? 'pt-8 border-t border-border/50' : ''}`}>
+          <div className={`flex flex-col md:flex-row items-center justify-between gap-6 md:gap-8 text-sm text-muted-foreground text-center md:text-start ${!isContactPage ? 'pt-8 border-t border-border/50' : ''}`}>
             <div className="flex flex-col md:flex-row items-center gap-4">
               <div className="relative w-12 h-8 flex items-center">
                 <Logo className="w-full h-full text-foreground" preserveAspectRatio="xMinYMid meet" />
               </div>
-              <p>© {new Date().getFullYear()} Sayed Ayman Elghanam. All rights reserved</p>
+              <p>© {new Date().getFullYear()} {t("copyright")}</p>
             </div>
 
             <div className="flex items-center gap-3 sm:gap-4">

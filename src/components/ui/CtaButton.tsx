@@ -3,13 +3,14 @@
 import { cva, type VariantProps } from "class-variance-authority";
 import { motion, useMotionValue, useSpring, useTransform } from "framer-motion";
 import { ArrowUpRight, Loader2 } from "lucide-react";
-import Link from "next/link";
+import { useLocale } from "next-intl";
+import { Link } from "@/i18n/navigation";
 import React, { forwardRef, useRef, useState } from "react";
 import { cn } from "@/lib/utils";
 
 const MotionLink = motion.create(Link);
 
-const ctaVariants = cva(
+export const ctaVariants = cva(
   "relative flex flex-col items-start justify-center font-medium transition-colors duration-300 overflow-hidden group touch-active focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-background",
   {
     variants: {
@@ -49,6 +50,8 @@ export const CtaButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, CtaBu
     
     const localRef = useRef<HTMLElement | null>(null);
     const ref = forwardedRef || localRef;
+    const locale = useLocale();
+    const isRTL = locale === "ar";
 
     const [isHovered, setIsHovered] = useState(false);
 
@@ -107,12 +110,12 @@ export const CtaButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, CtaBu
       <>
         {variant === "primary" && (
           <motion.div
-            initial={{ left: "-150%", skewX: -20 }}
+            initial={{ left: isRTL ? "250%" : "-150%", skewX: isRTL ? 20 : -20 }}
             animate={isHovered ? {
-              left: "250%",
+              left: isRTL ? "-150%" : "250%",
               transition: { duration: 0.6, ease: [0.16, 1, 0.3, 1] }
             } : {
-              left: "-150%",
+              left: isRTL ? "250%" : "-150%",
               transition: { duration: 0 }
             }}
             className="absolute top-0 bottom-0 w-full bg-gradient-to-r from-transparent via-white/20 to-transparent z-0 pointer-events-none"
@@ -125,7 +128,7 @@ export const CtaButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, CtaBu
             <Loader2 className="w-[20px] h-[20px] animate-spin mt-2" />
           ) : showArrow ? (
             <ArrowUpRight 
-              className="w-[22px] h-[22px] stroke-[1.5]" 
+              className="w-[22px] h-[22px] stroke-[1.5] rtl:-scale-x-100" 
             />
           ) : null}
         </span>

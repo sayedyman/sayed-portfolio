@@ -1,11 +1,29 @@
 "use client";
 
+// The 404 page renders from src/app/not-found.tsx for unknown top-level
+// segments, outside the [locale] segment, so there is no
+// NextIntlClientProvider here: useTranslations, useLocale, and the next-intl
+// Link (used inside CtaButton) all throw. This component therefore reads its
+// copy straight from the dictionaries and derives the locale from the URL
+// pathname ("/ar" prefix), and links home with a plain anchor styled with
+// the shared primary CTA classes. It renders the same way when reached from
+// inside [locale] (e.g. an unknown article slug), where a provider exists
+// but is not needed. The root div carries its own dir/lang because the
+// [locale] layout (which sets them on <html>) does not wrap the root 404.
+import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
-import { CtaButton } from "@/components/ui/CtaButton";
+import { ctaVariants } from "@/components/ui/CtaButton";
+import { cn } from "@/lib/utils";
+import enMessages from "@/i18n/messages/en.json";
+import arMessages from "@/i18n/messages/ar.json";
 
 export function NotFoundUI() {
+  const pathname = usePathname();
+  const isAr = pathname === "/ar" || (pathname ?? "").startsWith("/ar/");
+  const copy = isAr ? arMessages.notFound : enMessages.notFound;
   const shouldReduceMotion = useReducedMotion();
 
   const containerVariants = {
@@ -52,7 +70,7 @@ export function NotFoundUI() {
   };
 
   return (
-    <div className="relative min-h-[100dvh] pt-32 pb-24 flex items-center justify-center overflow-hidden bg-background selection:bg-primary selection:text-primary-foreground">
+    <div dir={isAr ? "rtl" : "ltr"} lang={isAr ? "ar" : "en"} className="relative min-h-[100dvh] pt-32 pb-24 flex items-center justify-center overflow-hidden bg-background selection:bg-primary selection:text-primary-foreground">
       {/* Cinematic Gradient Background */}
       <div className="absolute top-0 inset-x-0 h-[50vh] bg-gradient-to-b from-foreground/5 via-transparent to-transparent opacity-50 pointer-events-none" />
       
@@ -81,7 +99,7 @@ export function NotFoundUI() {
                 variants={itemVariants}
                 className="text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-heading font-bold tracking-tight uppercase text-foreground mb-4 leading-tight whitespace-normal md:whitespace-nowrap max-w-full"
               >
-                OOPS, I THINK WE&apos;RE LOST
+                {copy.title}
               </motion.h1>
 
               {/* Supporting Message */}
@@ -89,14 +107,20 @@ export function NotFoundUI() {
                 variants={itemVariants}
                 className="text-muted-foreground text-sm sm:text-base md:text-lg max-w-xl mx-auto leading-relaxed mb-10 whitespace-normal md:whitespace-nowrap"
               >
-                Let&apos;s get you back somewhere familiar&hellip;
+                {copy.text}
               </motion.p>
 
               {/* Back to Home CTA */}
               <motion.div variants={itemVariants}>
-                <CtaButton variant="primary" href="/" className="mx-auto">
-                  BACK TO HOME
-                </CtaButton>
+                <a
+                  href={isAr ? "/ar" : "/"}
+                  className={cn(ctaVariants({ variant: "primary", size: "md" }), "mx-auto")}
+                >
+                  <span className="relative z-10 flex flex-col items-start">
+                    <span className="leading-none mt-1">{copy.home}</span>
+                    <ArrowUpRight className="w-[22px] h-[22px] stroke-[1.5] rtl:-scale-x-100" />
+                  </span>
+                </a>
               </motion.div>
             </motion.div>
           </div>

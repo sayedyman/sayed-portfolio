@@ -25,11 +25,20 @@ export const projectType = defineType({
     }),
 
     defineField({
+      name: 'titleAr',
+      title: 'Title (Arabic)',
+      type: 'string',
+      group: 'content',
+      description: 'Arabic version of the project title, shown on the Arabic site. Optional — falls back to the English title when empty.',
+    }),
+
+    defineField({
       name: 'behanceUrl',
       title: 'Behance URL',
       type: 'url',
       group: 'content',
       description: 'Direct link to the full case study on Behance.',
+      validation: (Rule) => Rule.uri({ scheme: ['https'] }),
     }),
 
     defineField({
@@ -363,12 +372,29 @@ export const projectType = defineType({
     }),
 
     defineField({
+      name: 'seoTitleAr',
+      title: 'SEO Title (Arabic)',
+      type: 'string',
+      group: 'seo',
+      description: 'Arabic version of the SEO title. Content-ready; no rendering consumer in v1.',
+    }),
+
+    defineField({
       name: 'seoDescription',
       title: 'SEO Description',
       type: 'text',
       group: 'seo',
       rows: 3,
       description: 'Meta description — falls back to the project summary if empty',
+    }),
+
+    defineField({
+      name: 'seoDescriptionAr',
+      title: 'SEO Description (Arabic)',
+      type: 'text',
+      group: 'seo',
+      rows: 3,
+      description: 'Arabic version of the meta description. Content-ready; no rendering consumer in v1.',
     }),
   ],
 

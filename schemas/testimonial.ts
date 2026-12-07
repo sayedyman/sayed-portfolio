@@ -25,6 +25,16 @@ export const testimonial = defineType({
     }),
 
     defineField({
+      name: 'displayQuoteAr',
+      title: 'Display Quote (Arabic)',
+      type: 'text',
+      group: 'content',
+      rows: 4,
+      description:
+        'Arabic version of the display quote, shown on the Arabic site. Optional — falls back to the English quote when empty.',
+    }),
+
+    defineField({
       name: 'fullQuote',
       title: 'Full Quote',
       type: 'text',

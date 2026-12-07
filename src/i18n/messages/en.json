@@ -1,0 +1,407 @@
+{
+ "about": {
+  "currentNote": "Currently transitioning into Design Engineering, combining design thinking with front-end development to build products that are both beautiful and functional",
+  "eyebrow": "About Sayed",
+  "faq": [
+   {
+    "answer": "Website design, landing page design, app design, and UX audits — including usability reviews, website and web app design reviews, and UX and business analysis.",
+    "question": "What services do you offer?"
+   },
+   {
+    "answer": "Design work is delivered in Figma. Code and programming implementation is not currently one of my services. I am transitioning into Design Engineering, combining design thinking with front-end development.",
+    "question": "What do you deliver, and do you write code?"
+   },
+   {
+    "answer": "SaaS companies, startups, digital agencies, and businesses that need clear, usable websites and web apps.",
+    "question": "Who do you work with?"
+   },
+   {
+    "answer": "I studied Sociology at Damanhour University and graduated in 2026. I was a UI/UX Designer and Team Leader at DEPI (Digital Egypt Pioneers Initiative) from November 2025 to July 2026, leading a team of four designers.",
+    "question": "What is your background?"
+   },
+   {
+    "answer": "Use the contact page to describe your project, or reach out on LinkedIn.",
+    "question": "How do I start a project with you?"
+   }
+  ],
+  "faqTitle": "FAQ",
+  "greeting": "Hi, I'm Sayed Ayman Elghanam",
+  "heroTitle": "Blending strategy, <em>psychology</em>, and interface design into <accent>thoughtful</accent> digital experiences",
+  "highlights": [
+   {
+    "award": "3rd Place",
+    "desc": "Recognized among top participants for designing a high-conversion, structured landing page and product experience",
+    "title": "Pixel Perfect Competition"
+   },
+   {
+    "award": "1st Place",
+    "desc": "Awarded top honors for exceptional problem-solving and UI execution during an intensive design workshop",
+    "title": "Zag Eng Team Workshop"
+   }
+  ],
+  "highlightsTitle": "Selected <accent>Highlights</accent>",
+  "metaDescription": "Learn about Sayed Ayman Elghanam, a UI/UX & Product Designer blending sociology, human behavior, and strategy to craft intuitive digital experiences",
+  "metaTitle": "About | Sayed Elghanam",
+  "milestones": [
+   {
+    "desc": "When he's not wireframing or conducting user interviews, you'll likely find him exploring typographic grids, reading about architectural design, or mentoring junior designers breaking into the field",
+    "org": "Digital Egypt Pioneers Initiative (DEPI)",
+    "title": "Product Design Evolution",
+    "year": "2025"
+   },
+   {
+    "desc": "Solidified my approach to user-centered design. Shifted focus from pure interface aesthetics to wireframing, accessibility, and research-backed prototyping",
+    "org": "Information Technology Institute (ITI)",
+    "title": "UX Shift & Interface Specialization",
+    "year": "2024"
+   },
+   {
+    "desc": "The root of my UX philosophy. Studying sociology provided the analytical framework I use today to understand user motivations and societal interaction patterns",
+    "org": "BA in Sociology, Damanhour University",
+    "title": "The Human Element",
+    "year": "2022"
+   }
+  ],
+  "milestonesTitle": "Milestones",
+  "ogDescription": "Learn about Sayed Ayman Elghanam, a UI/UX Designer blending sociology, human behavior, and strategy to craft intuitive digital experiences",
+  "paragraphs": [
+   "I'm a UI/UX Designer and aspiring Design Engineer who enjoys building products that balance user needs with business goals",
+   "I started my journey studying Sociology at Damanhour University, where I became fascinated by understanding people, their motivations, and the way they make decisions",
+   "That curiosity naturally led me into UX Design, where I realized that every interface is ultimately designed for human behavior",
+   "Today I focus on creating digital experiences across my <projects>projects</projects> that balance user needs with business goals, while sharing insights in my <articles>articles</articles> and continuously expanding my skills beyond traditional UI/UX"
+  ],
+  "philosophy": [
+   {
+    "desc": "Design should remove friction, not add it. Every visual element must serve a distinct communicative purpose",
+    "title": "Clarity over decoration"
+   },
+   {
+    "desc": "Scalable products require foundational logic. I build cohesive design systems that ensure consistency and engineering velocity",
+    "title": "Systems over randomness"
+   },
+   {
+    "desc": "Aesthetics attract, but usability retains. I prioritize intuitive navigation and clear hierarchy above fleeting visual trends",
+    "title": "Usability before trends"
+   }
+  ],
+  "philosophyTitle": "Philosophy",
+  "portraitAlt": "Sayed Ayman Elghanam - UI/UX Designer Portrait",
+  "storyTitleLine1": "From human behavior",
+  "storyTitleLine2": "to digital structure"
+ },
+ "aboutSection": {
+  "eyebrow": "About <accent>Me</accent>",
+  "intro": "I design digital products that solve real business problems. By combining strategic UX thinking with polished interface design and technical implementation, I craft scalable systems that balance human needs with business objectives",
+  "portraitAlt": "Sayed Ayman Elghanam",
+  "quote": "Great products happen when user needs and business goals move in the same direction",
+  "role": "UI/UX Designer & Design Engineer",
+  "storyCta": "See My Story"
+ },
+ "articles": {
+  "emptyText": "New articles and thoughts on UX, product design, and digital experiences will appear here soon",
+  "emptyTitle": "No insights published yet",
+  "essay": "ESSAY",
+  "intro": "Thoughts on design systems, product architecture, and the invisible details that make software feel human",
+  "metaDescription": "Read articles and insights on UI/UX design, product strategy, design systems, and human-computer interaction by Sayed Elghanam",
+  "metaTitle": "Journal & UX Articles | Sayed Elghanam",
+  "minRead": "{count, plural, one {# MIN READ} other {# MIN READ}}",
+  "notFoundTitle": "Article Not Found",
+  "readArticle": "Read Article",
+  "titleLine1": "Notes &",
+  "titleLine2": "Essays"
+ },
+ "certificates": {
+  "closeDetails": "Close certificate details",
+  "emptyText": "Certifications and credentials will appear here once published from the CMS.",
+  "emptyTitle": "No Certificates Published Yet",
+  "exploreWork": "Explore Featured Work",
+  "imageAlt": "{title} certificate issued by {issuer}",
+  "intro": "A collection of certifications and learning milestones from my design journey.",
+  "metaDescription": "A collection of certifications and learning milestones from the design journey of Sayed Ayman Elghanam.",
+  "metaTitle": "Certificates & Credentials | Sayed Elghanam",
+  "modalImageAlt": "{title} certificate",
+  "title": "Certificates",
+  "verifiedCredential": "Verified Credential",
+  "viewCertificate": "View Certificate",
+  "viewLabel": "View {title} certificate (opens in a new tab)",
+  "viewMore": "View More"
+ },
+ "common": {
+  "allArticles": "All Articles",
+  "allProjects": "All Projects",
+  "comingSoon": "Coming Soon",
+  "viewOnBehance": "View on Behance",
+  "viewResume": "View Resume",
+  "defaultProjectType": "Project",
+  "defaultCategory": "Case Study"
+ },
+ "contact": {
+  "available": "Available for freelance projects",
+  "details": "Contact Details",
+  "form": {
+   "budget": "Budget Range",
+   "budgetPlaceholder": "Type your budget here",
+   "defaultPlaceholder": "Tell me about your vision...",
+   "email": "Email",
+   "emailPlaceholder": "john@example.com",
+   "message": "Message",
+   "name": "Name",
+   "namePlaceholder": "John Doe",
+   "projectType": "Project Type",
+   "repliesWithin": "Typically replies within 24 hours",
+   "selectProjectType": "Select project type",
+   "submit": "Start Conversation",
+   "submitError": "Your message could not be sent. Please try again in a moment.",
+   "successText": "Thanks for reaching out. I’ve got your message and will review the details. I’ll get back to you as soon as possible.",
+   "successTitle": "Your message has been received",
+   "whatsapp": "WhatsApp",
+   "whatsappPlaceholder": "Enter your WhatsApp number"
+  },
+  "linkedin": "LinkedIn",
+  "metaDescription": "Get in touch with Sayed Elghanam for freelance UI/UX design, product design, and web app design projects",
+  "metaTitle": "Contact | Sayed Elghanam",
+  "projectTypePlaceholders": {
+   "dashboardDesign": "I’m looking to design a dashboard and would like to discuss the users, key workflows, information structure, and overall product goals",
+   "landingPageDesign": "I’m looking to create a landing page for a specific product, offer, or campaign and would like to discuss the goal and direction for the page",
+   "mobileAppDesign": "I’m looking to design a mobile app and would like to discuss the product, user experience, key features, and overall direction",
+   "other": "Tell me about your project, what you’re looking to build, and how I can help",
+   "uxAudit": "I’d like to improve an existing website or digital product and would like to discuss the current experience, usability issues, and opportunities for improvement",
+   "webDesign": "I’m looking to build a website for my business and would like to discuss the goals, structure, and direction for the project"
+  },
+  "projectTypes": [
+   "Web Design",
+   "Mobile App Design",
+   "Dashboard Design",
+   "Landing Page Design",
+   "UX Audit",
+   "Other"
+  ],
+  "service": {
+   "appDesign": {
+    "defaultProjectType": "Mobile App Design",
+    "heading": "Let's Design <accent>Your</accent> App",
+    "subtitle": "Have an app idea worth building? Let’s turn it into a clear, intuitive experience that works for your users and your business"
+   },
+   "general": {
+    "defaultProjectType": "",
+    "heading": "Let's Build <accent>Something</accent> Exceptional",
+    "subtitle": "Whether you’re launching a new product, building your website, or improving an existing experience, let’s create something that works for your business"
+   },
+   "landingPageDesign": {
+    "defaultProjectType": "Landing Page Design",
+    "heading": "Let's Turn <accent>Your Offer</accent> Into Action",
+    "subtitle": "Have a product, offer, or campaign to launch? Let’s create a focused landing page that makes your value clear and guides visitors toward taking action"
+   },
+   "uxAudit": {
+    "defaultProjectType": "UX Audit",
+    "heading": "Let's Improve <accent>Your</accent> Experience",
+    "subtitle": "Already have a website or product? Let’s uncover what’s creating friction and find opportunities to make the experience clearer and more effective"
+   },
+   "websiteDesign": {
+    "defaultProjectType": "Web Design",
+    "heading": "Let's Build <accent>Your</accent> Website",
+    "subtitle": "Have a business, product, or agency that needs a website? Let’s create a digital experience that clearly communicates your value and turns visitors into action"
+   }
+  }
+ },
+ "error": {
+  "home": "Back to Home",
+  "message": "An unexpected error occurred while loading this page. Please try again",
+  "retry": "Try Again",
+  "title": "Something interrupted the experience"
+ },
+ "expertise": {
+  "intro": "Combining UX thinking, problem-solving, and modern visual execution to design digital experiences that are intuitive, scalable, and user-focused",
+  "jobs": [
+   {
+    "company": "Digital Egypt Pioneers Initiative (DEPI)",
+    "desc": "Participating in intensive UX/UI training focused on user research, wireframing, prototyping, usability, and product thinking while developing real-world UX case studies",
+    "period": "2026 — Present",
+    "role": "UI/UX Trainee"
+   },
+   {
+    "company": "Freelance & Personal Projects",
+    "desc": "Designing user-centered web and mobile experiences with a focus on usability, structure, and modern visual systems. Building complete UX case studies and scalable interfaces for digital products",
+    "period": "2025",
+    "role": "Freelance UI/UX Designer"
+   },
+   {
+    "company": "Pixels Perfect Competition",
+    "desc": "Ranked among top participants in a competitive UI/UX challenge focused on landing page and product experience design. Created high-fidelity interfaces and interactive user flows",
+    "period": "2025",
+    "role": "UI/UX Competition Finalist"
+   },
+   {
+    "company": "Google UX & Industry Courses",
+    "desc": "Studying UX research, accessibility, interaction design, wireframing, and user-centered methodologies through Google UX certifications and practical product design projects",
+    "period": "2024",
+    "role": "UX/UI Education & Certifications"
+   }
+  ],
+  "present": "Present",
+  "skills": [
+   "UX/UI Design",
+   "User Research",
+   "Wireframing & Prototyping",
+   "Design Systems",
+   "User Flows",
+   "Usability Testing",
+   "Responsive Design",
+   "Figma & Framer"
+  ],
+  "title": "Capabilities & <accent>Experience</accent>"
+ },
+ "featuredProjects": {
+  "empty": "No featured projects yet",
+  "title": "Featured <accent>Projects</accent>"
+ },
+ "footer": {
+  "copyright": "Sayed Ayman Elghanam. All rights reserved",
+  "ctaText": "Available for freelance opportunities and full-time product design roles at high-growth startups",
+  "ctaTitleLine1": "Let's Build",
+  "ctaTitleLine2": "Together",
+  "startConversation": "Start a conversation"
+ },
+ "hero": {
+  "eyebrow": "UI/UX DESIGNER & DESIGN ENGINEER",
+  "intro": "I design websites for SaaS, startups, and agencies that turn their value into clear digital experiences",
+  "portraitAlt": "Sayed Ayman Elghanam - UI/UX Designer Portrait",
+  "projectsCta": "View Projects",
+  "socialProfileLabel": "Visit my {name} profile",
+  "workCta": "Let's Work Together"
+ },
+ "journal": {
+  "coverPlaceholder": "Article Cover",
+  "defaultCategory": "Article",
+  "eyebrow": "ARTICLE",
+  "titleLine1": "Insights &",
+  "titleLine2": "Observations"
+ },
+ "loading": {
+  "text": "Loading content and getting everything ready",
+  "title": "Preparing the experience..."
+ },
+ "meta": {
+  "description": "UI/UX Designer crafting modern digital experiences and premium user-centered digital products",
+  "ogImageAlt": "Sayed Elghanam - UI/UX Designer Portfolio",
+  "title": "Sayed Elghanam | UI/UX Designer",
+  "titleTemplate": "%s | Sayed Elghanam"
+ },
+ "nav": {
+  "about": "About",
+  "articles": "Articles",
+  "certificates": "Certificates",
+  "hireMe": "Hire Me",
+  "logoHome": "Sayed Elghanam, home",
+  "menuClose": "Close menu",
+  "menuCta": "Let's Work Together",
+  "menuOpen": "Open menu",
+  "menuProjects": "View Projects",
+  "services": "Services",
+  "theme": "Theme",
+  "work": "Work",
+  "otherLanguage": "العربية",
+  "switchLanguage": "Switch language"
+ },
+ "notFound": {
+  "home": "BACK TO HOME",
+  "text": "Let's get you back somewhere familiar…",
+  "title": "OOPS, I THINK WE'RE LOST"
+ },
+ "projects": {
+  "intro": "A curated showcase of digital experiences. Focusing on UX thinking, product strategy, and user-centered problem solving",
+  "metaDescription": "Explore UI/UX design case studies and digital product projects designed by Sayed Elghanam",
+  "metaTitle": "Projects & Case Studies | Sayed Elghanam",
+  "moreComing": "More projects are on the way",
+  "moreComingText": "I'm continuously working on new products and case studies",
+  "title": "Selected <accent>Projects</accent>",
+  "allFilter": "All"
+ },
+ "services": {
+  "items": [
+   {
+    "desc": "I design strategic websites that clearly communicate what your business does, build trust with visitors, and guide them toward taking action",
+    "title": "Website Design",
+    "tags": [
+     "SaaS Websites",
+     "Agency Websites",
+     "Business Websites"
+    ]
+   },
+   {
+    "desc": "I design focused landing pages that make your offer easy to understand, highlight its value, and guide visitors toward one clear action",
+    "title": "Landing Page Design",
+    "tags": [
+     "Product Pages",
+     "Campaign Pages",
+     "Launch Pages"
+    ]
+   },
+   {
+    "desc": "I design clear and intuitive app experiences, from user flows and wireframes to polished interfaces and prototypes that balance user needs with business goals",
+    "title": "App Design",
+    "tags": [
+     "App Experiences",
+     "User Flows",
+     "Prototypes"
+    ]
+   },
+   {
+    "desc": "I review your existing website or product to uncover usability issues, friction points, and opportunities to create a clearer and more effective experience",
+    "title": "UX Audit & Optimization",
+    "tags": [
+     "Usability Reviews",
+     "Product Analysis",
+     "Improvement Opportunities"
+    ]
+   }
+  ],
+  "startProject": "Start Your Project",
+  "title": "Services",
+  "subtitle": "Strategic Digital Product Design"
+ },
+ "testimonials": {
+  "title": "What Clients <accent>Say</accent>"
+ },
+ "theme": {
+  "switchToDark": "Switch to dark mode",
+  "switchToLight": "Switch to light mode",
+  "toggle": "Toggle theme"
+ },
+ "whoIWorkWith": {
+  "items": [
+   {
+    "desc": "I design websites that clearly explain what your product does, why it matters, and how it helps users — so visitors understand the value and know what to do next",
+    "question": "Have a product worth explaining?",
+    "title": "SaaS & Startups",
+    "tags": [
+     "SaaS Websites",
+     "Product Explanation",
+     "Conversion Flows"
+    ]
+   },
+   {
+    "desc": "I design websites that showcase your services, work, and value while making it easy for potential clients to take the next step",
+    "question": "Need a website that represents your agency?",
+    "title": "Agencies",
+    "tags": [
+     "Agency Websites",
+     "Work Showcase",
+     "Lead Generation"
+    ]
+   },
+   {
+    "desc": "I design websites that clearly explain what your business offers, build trust with potential customers, and guide them toward the right next step",
+    "question": "Need a digital presence that works for your business?",
+    "title": "Businesses",
+    "tags": [
+     "Business Websites",
+     "Trust Building",
+     "Customer Experience"
+    ]
+   }
+  ],
+  "title": "Who I Work With",
+  "subtitle": "Not every business needs the same website. I design around what your business needs to achieve"
+ }
+}
