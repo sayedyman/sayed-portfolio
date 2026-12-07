@@ -58,10 +58,20 @@ function ContactContent({ serviceParam }: { serviceParam: string }) {
     defaultProjectType: string;
   };
   const projectTypeLabels = t.raw("projectTypes") as string[];
-  const defaultTypeKey =
-    (Object.keys(PROJECT_TYPE_EN) as ProjectTypeKey[]).find(
-      (key) => PROJECT_TYPE_EN[key] === service.defaultProjectType
-    ) ?? "";
+  // Pre-select the project type from the service the visitor came through
+  // (e.g. app-design → Mobile App Design). This must be a direct
+  // serviceKey → ProjectTypeKey map: the old lookup matched the
+  // dictionary's defaultProjectType against the English stored values,
+  // which never matches in Arabic (the Arabic dictionary translates it),
+  // so nothing was ever pre-selected on /ar (Sayed, 7 Dec 2026).
+  const SERVICE_TO_PROJECT_TYPE: Record<ServiceKey, ProjectTypeKey | ""> = {
+    websiteDesign: "webDesign",
+    landingPageDesign: "landingPageDesign",
+    appDesign: "mobileAppDesign",
+    uxAudit: "uxAudit",
+    general: "",
+  };
+  const defaultTypeKey = SERVICE_TO_PROJECT_TYPE[serviceKey];
 
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);

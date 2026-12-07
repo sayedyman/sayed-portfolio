@@ -73,9 +73,15 @@ export function HeroSection() {
               </div>
             </motion.div>
             
-            <h1 className="flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden">
+            {/* Hero name (Sayed, 7 Dec 2026): on large screens the two lines
+                form a grid so الغنام starts at the د of السيد — the first
+                line (auto column) sits at the inline start (right in RTL)
+                and the second line (1fr column) aligns its inline-start
+                edge (right in RTL) to the column boundary, i.e. the left
+                edge of السيد. Mobile keeps the stacked/centered layout. */}
+            <h1 className="flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden lg:grid lg:grid-cols-[auto_1fr]">
               <motion.span 
-                className="block mix-blend-difference z-30 relative"
+                className="block mix-blend-difference z-30 relative lg:col-start-1 lg:row-start-1"
                 initial={{ opacity: 0, x: -50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -86,7 +92,7 @@ export function HeroSection() {
                 // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
                 // on #f8f8f6) so the wordmark passes WCAG AA large-text
                 // contrast; dark mode keeps the brand yellow #FFE500.
-                className="block text-end lg:text-center text-[#8a6d00] dark:text-primary z-30 relative"
+                className="block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start text-[#8a6d00] dark:text-primary z-30 relative"
                 initial={{ opacity: 0, x: 50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}

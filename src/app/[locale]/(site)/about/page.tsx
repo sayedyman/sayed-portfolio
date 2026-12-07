@@ -57,14 +57,14 @@ export default function AboutPage() {
               </motion.div>
               
               <motion.h1 
-                className="text-4xl md:text-6xl lg:text-[6vw] leading-[1.05] tracking-tight font-heading font-medium text-foreground max-w-5xl"
+                className="about-hero-title text-4xl md:text-6xl lg:text-[6vw] leading-[1.05] tracking-tight font-heading font-medium text-foreground max-w-5xl"
                 initial={{ opacity: 0, y: 30 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 1, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
               >
                 {t.rich("heroTitle", {
                   em: (chunks) => (
-                    <span className="text-muted-foreground italic font-editorial">{chunks}</span>
+                    <span className="text-muted-foreground italic font-editorial whitespace-nowrap">{chunks}</span>
                   ),
                   accent: (chunks) => (
                     <span className="text-primary italic font-editorial">{chunks}</span>
@@ -158,7 +158,7 @@ export default function AboutPage() {
         <Container>
           <Grid className="gap-y-10 md:gap-y-12 lg:gap-y-0">
             <div className="col-span-4 md:col-span-8 lg:col-span-12 mb-0 lg:mb-16">
-              <h2 className="text-sm tracking-widest text-muted-foreground uppercase">/ {t("philosophyTitle")}</h2>
+              <h2 className="text-sm tracking-widest text-muted-foreground uppercase">{t("philosophyTitle")}</h2>
             </div>
             
             {philosophy.map((principle, index) => (
@@ -189,7 +189,7 @@ export default function AboutPage() {
           <Grid>
             <div className="col-span-4 md:col-span-8 lg:col-span-12 mb-16">
               <h2 className="text-sm tracking-widest text-muted-foreground uppercase">
-                / {t("milestonesTitle")}
+                {t("milestonesTitle")}
               </h2>
             </div>
             
@@ -262,7 +262,7 @@ export default function AboutPage() {
         <Container>
           <Grid>
             <div className="col-span-4 md:col-span-8 lg:col-span-12 mb-12">
-              <h2 className="text-sm tracking-widest text-muted-foreground uppercase">/ {t("faqTitle")}</h2>
+              <h2 className="text-sm tracking-widest text-muted-foreground uppercase">{t("faqTitle")}</h2>
             </div>
             <div className="col-span-4 md:col-span-8 lg:col-span-12 flex flex-col gap-10 max-w-3xl">
               {faq.map((item, index) => (

@@ -67,9 +67,16 @@ html[lang="ar"] {
    (h1) keeps its tight display leading. Specificity (0,1,2) beats the
    font-medium / tracking-tighter / leading utilities (0,1,0). */
 html[lang="ar"] h1,
-html[lang="ar"] h2,
-html[lang="ar"] h3 {
+html[lang="ar"] h2 {
   font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* Item/card titles (h3) stay at weight 500: Sayed's call, 7 Dec 2026.
+   Covers the Who I Work With cards (3), Services (4), Expertise timeline
+   jobs (4), Philosophy (3), FAQ questions, and article/project cards. */
+html[lang="ar"] h3 {
+  font-weight: 500;
   letter-spacing: 0;
 }
 
@@ -78,6 +85,14 @@ html[lang="ar"] h3 {
    so Arabic h1s get 1.05 instead. */
 html[lang="ar"] h1 {
   line-height: 1.05;
+}
+
+/* About page hero title (Sayed's call, 7 Dec 2026): the whole title at
+   weight 600 with a roomier line-height so the Arabic letters are not
+   stuck together. Specificity (0,2,1) beats the global h1 rule above. */
+html[lang="ar"] .about-hero-title {
+  font-weight: 600;
+  line-height: 1.25;
 }
 
 html[lang="ar"] h2,
