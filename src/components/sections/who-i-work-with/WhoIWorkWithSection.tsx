@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
 import { Section } from "@/components/layout/Section";
@@ -10,6 +10,9 @@ import { staggerContainer, staggerItem } from "@/lib/design-system/motion";
 
 export function WhoIWorkWithSection() {
   const t = useTranslations("whoIWorkWith");
+  // Arabic-only spacing (Sayed, 8 Dec 2026): the wider title margin is an
+  // Arabic readability fix; English keeps the original main value.
+  const isRTL = useLocale() === "ar";
   const items = t.raw("items") as {
     title: string;
     question: string;
@@ -29,7 +32,11 @@ export function WhoIWorkWithSection() {
               title={t("title")}
               subtitle={t("subtitle")}
               className="mb-4 md:mb-6"
-              titleClassName="uppercase tracking-tighter leading-[0.9] !mb-6 md:!mb-8"
+              titleClassName={
+                isRTL
+                  ? "uppercase tracking-tighter leading-[0.9] !mb-6 md:!mb-8"
+                  : "uppercase tracking-tighter leading-[0.9] !mb-3 md:!mb-4"
+              }
               subtitleClassName="max-w-2xl"
             />
           </div>

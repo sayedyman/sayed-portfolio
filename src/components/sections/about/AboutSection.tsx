@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import { motion } from "framer-motion";
 import { Container } from "@/components/layout/Container";
 import { Grid } from "@/components/layout/Grid";
@@ -14,6 +14,9 @@ import { SocialIconButton } from "@/components/ui/SocialIconButton";
 
 export function AboutSection() {
   const t = useTranslations("aboutSection");
+  // Arabic-only spacing (Sayed, 8 Dec 2026): the wider title margin is an
+  // Arabic readability fix; English keeps the original main value.
+  const isRTL = useLocale() === "ar";
   return (
     <Section id="about" padding="xl" className="bg-secondary/20">
       <Container>
@@ -50,7 +53,11 @@ export function AboutSection() {
               })}
               subtitle={<span className="text-accent-text font-medium tracking-wide uppercase text-xs md:text-sm">{t("role")}</span>}
               className="mb-6 md:mb-8"
-              titleClassName="uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-4 md:mb-6"
+              titleClassName={
+                isRTL
+                  ? "uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-4 md:mb-6"
+                  : "uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-2 md:mb-3"
+              }
               subtitleClassName="mb-0"
             />
             

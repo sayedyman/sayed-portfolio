@@ -21,6 +21,10 @@ export function JournalSection({ articles }: JournalSectionProps) {
   const t = useTranslations("journal");
   const tCommon = useTranslations("common");
   const siteLocale: Locale = useLocale() === "ar" ? "ar" : "en";
+  // Arabic-only leading (Sayed, 8 Dec 2026): the looser journal title
+  // leading is an Arabic readability fix; English keeps the original
+  // main value.
+  const isRTL = useLocale() === "ar";
   return (
     <Section id="journal" padding="xl" className="bg-background relative border-t border-border/10">
       <Container>
@@ -35,7 +39,11 @@ export function JournalSection({ articles }: JournalSectionProps) {
                 </>
               }
               className="mb-0"
-              titleClassName="uppercase tracking-tighter leading-[1.1]"
+              titleClassName={
+                isRTL
+                  ? "uppercase tracking-tighter leading-[1.1]"
+                  : "uppercase tracking-tighter leading-[0.9]"
+              }
             />
             <div className="hidden md:flex">
               <CtaButton variant="secondary" href="/articles">

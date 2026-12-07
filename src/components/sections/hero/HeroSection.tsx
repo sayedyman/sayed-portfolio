@@ -73,15 +73,18 @@ export function HeroSection() {
               </div>
             </motion.div>
             
-            {/* Hero name (Sayed, 7 Dec 2026): on large screens the two lines
-                form a grid so الغنام starts at the د of السيد — the first
-                line (auto column) sits at the inline start (right in RTL)
-                and the second line (1fr column) aligns its inline-start
-                edge (right in RTL) to the column boundary, i.e. the left
-                edge of السيد. Mobile keeps the stacked/centered layout. */}
-            <h1 className="flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden lg:grid lg:grid-cols-[auto_1fr]">
+            {/* Hero name — ARABIC ONLY grid (Sayed, 8 Dec 2026): on large
+                screens the two Arabic lines form a grid so ال of الغنام
+                sits exactly under the د of السيد — the first line (auto
+                column) sits at the inline start (right in RTL) and the
+                second line (1fr column) aligns its inline-start edge
+                (right in RTL) to the column boundary. English keeps the
+                original main layout (flex column, second line centred);
+                the grid classes must NOT leak into English. Mobile keeps
+                the stacked/centered layout in both locales. */}
+            <h1 className={`flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden${isRTL ? " lg:grid lg:grid-cols-[auto_1fr]" : ""}`}>
               <motion.span 
-                className="block mix-blend-difference z-30 relative lg:col-start-1 lg:row-start-1"
+                className={`block mix-blend-difference z-30 relative${isRTL ? " lg:col-start-1 lg:row-start-1" : ""}`}
                 initial={{ opacity: 0, x: -50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
@@ -92,13 +95,20 @@ export function HeroSection() {
                 // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
                 // on #f8f8f6) so the wordmark passes WCAG AA large-text
                 // contrast; dark mode keeps the brand yellow #FFE500.
-                // -ms-[0.65em] (Sayed, 7 Dec 2026): the ال (alif+lam) of
-                // الغنام sits exactly under the د of السيد. Measured at
-                // 1440px: د spans 760.7-876.5px (centre 818.6), ال spans
-                // 657.7-775.1px (centre 716.4) before the shift; the two
-                // are near-identical in width (~116px), so a 0.65em
-                // inline-start shift centres the ال under the د.
-                className="block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.65em] text-[#8a6d00] dark:text-primary z-30 relative"
+                // Kept in BOTH locales (approved fix, do not revert).
+                // -ms-[0.65em] is ARABIC ONLY (Sayed, 7 Dec 2026): the ال
+                // (alif+lam) of الغنام sits exactly under the د of السيد.
+                // Measured at 1440px: د spans 760.7-876.5px (centre 818.6),
+                // ال spans 657.7-775.1px (centre 716.4) before the shift;
+                // the two are near-identical in width (~116px), so a 0.65em
+                // inline-start shift centres the ال under the د. English
+                // keeps the original main layout (lg:text-center, no grid,
+                // no -ms shift).
+                className={
+                  isRTL
+                    ? "block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.65em] text-[#8a6d00] dark:text-primary z-30 relative"
+                    : "block text-end lg:text-center text-[#8a6d00] dark:text-primary z-30 relative"
+                }
                 initial={{ opacity: 0, x: 50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
