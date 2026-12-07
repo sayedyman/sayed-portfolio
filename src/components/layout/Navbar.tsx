@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import { Link, usePathname, useRouter } from "@/i18n/navigation";
+import { Link, usePathname } from "@/i18n/navigation";
+import { useRouter as useNextRouter } from "next/navigation";
 import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
 import { useLenis } from "lenis/react";
 import { MagneticButton } from "@/components/ui/MagneticButton";
@@ -67,13 +68,22 @@ const navLinks = [
 export function Navbar() {
   const t = useTranslations("nav");
   const locale = useLocale();
-  const router = useRouter();
+  // Raw Next router (not next-intl's): next-intl's router always forces a
+  // locale prefix when a `locale` option is passed, so switching to English
+  // built `/en`, which the middleware 307-redirects to `/` — a wasted
+  // round trip on every prefetch/navigation, and it broke prefetch reuse
+  // (prefetch cached under `/`, navigation requested `/en`, so the click
+  // re-fetched the RSC payload). The raw router navigates to the exact
+  // canonical path we pass. localeCookie is false, so nothing is lost by
+  // skipping next-intl's cookie sync; usePathname (next-intl) still gives
+  // the path without the locale prefix.
+  const router = useNextRouter();
   const { scrollY } = useScroll();
   const [isScrolled, setIsScrolled] = useState(false);
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const lenis = useLenis();
-  const { startTransition } = useLocaleTransition();
+  const { startTransition, isTransitioning } = useLocaleTransition();
   const { activeId, setManualActiveId } = useActiveSection([
     "home",
     "work",
@@ -83,21 +93,40 @@ export function Navbar() {
   ]);
 
   // Same path in the other locale, keeping any query string and hash.
+  // Canonical URL for the target locale: English (default, as-needed) has
+  // no prefix; Arabic lives under /ar. Using the canonical path (instead
+  // of next-intl's forced `/en`) avoids the 307 redirect and keeps the
+  // prefetch cache key identical to the navigation URL, so the click
+  // reuses the hover prefetch instead of re-fetching the RSC payload.
   const targetLocaleUrl = () => {
     const nextLocale: "ar" | "en" = locale === "ar" ? "en" : "ar";
     const suffix =
       typeof window === "undefined"
         ? ""
         : window.location.search + window.location.hash;
-    return { nextLocale, url: `${pathname}${suffix}` };
+    const path =
+      nextLocale === "ar"
+        ? pathname === "/"
+          ? "/ar"
+          : `/ar${pathname}`
+        : pathname;
+    return { nextLocale, url: `${path}${suffix}` };
   };
 
   // Prefetch the other locale so the switch is instant: the RSC payload is
   // already cached when he clicks. Called on hover/focus of the language
-  // button and again right before the replace.
+  // button and again right before the replace. kind "full" (not the
+  // default "auto"): "auto" only prefetches the App Shell for a dynamic
+  // page, so the click still fetched the full 34kB RSC; "full" fetches the
+  // whole payload, so the navigation reuses it and issues no fetch.
+  // Deduped by URL (hover + focus can fire twice for one hover).
+  const lastPrefetchRef = useRef<{ url: string; at: number } | null>(null);
   const prefetchLocale = () => {
-    const { nextLocale, url } = targetLocaleUrl();
-    router.prefetch(url, { locale: nextLocale });
+    const { url } = targetLocaleUrl();
+    const last = lastPrefetchRef.current;
+    if (last && last.url === url && Date.now() - last.at < 30000) return;
+    lastPrefetchRef.current = { url, at: Date.now() };
+    router.prefetch(url, { kind: "full" });
   };
 
   const switchLocale = () => {
@@ -110,7 +139,18 @@ export function Navbar() {
     // language; it fades out when the new locale's page loads, revealing
     // the new language as it disappears.
     startTransition(nextLocale);
-    router.replace(url, { locale: nextLocale });
+    // Let the overlay's enter transition start before the navigation
+    // render blocks the main thread: the enter is kicked off by a double
+    // requestAnimationFrame (~2 frames), and the prefetched navigation
+    // renders the new page immediately, starving that rAF — measured: the
+    // enter had not started 500ms after the click, so the 700ms minimum
+    // expired first and the exit cut the enter short (overlay peaked at
+    // 0.84, never reaching full opacity). An 80ms head start is enough for
+    // the enter to begin on the compositor, after which it runs smoothly
+    // regardless of main-thread work.
+    setTimeout(() => {
+      router.replace(url);
+    }, 80);
   };
 
   const isLinkActive = (link: (typeof navLinks)[number]) => {
@@ -230,7 +270,7 @@ export function Navbar() {
               ? "mt-3 sm:mt-5 max-w-4xl bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6" 
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
-            <Link href="/" onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
+            <Link href="/" prefetch={isTransitioning ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
               <Logo 
                 className="h-full w-auto max-w-full text-foreground group-hover:scale-[1.03] group-hover:opacity-90 touch-active transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-md"
                 preserveAspectRatio="xMinYMid meet"
@@ -244,6 +284,13 @@ export function Navbar() {
                   <Link 
                     key={link.key}
                     href={link.href} 
+                    // While the locale-switch overlay is up, do not let the
+                    // navbar links prefetch their routes (certificates,
+                    // contact, home): the switch remounts the navbar and
+                    // the links would otherwise fire a prefetch round in
+                    // the new locale mid-switch. Prefetch resumes normally
+                    // once the transition ends.
+                    prefetch={isTransitioning ? false : undefined}
                     onClick={(e) => {
                       handleScroll(e);
                       if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -271,7 +318,7 @@ export function Navbar() {
                 {t("otherLanguage")}
               </button>
               <ThemeToggle />
-              <Link href="/contact" passHref className="cursor-pointer">
+              <Link href="/contact" prefetch={isTransitioning ? false : undefined} passHref className="cursor-pointer">
                 <motion.div
                   initial="idle"
                   whileHover="hover"
@@ -354,6 +401,7 @@ export function Navbar() {
                     <motion.div key={link.key} variants={linkVariants}>
                       <Link 
                         href={link.href} 
+                        prefetch={isTransitioning ? false : undefined}
                         onClick={(e) => {
                           handleMobileLinkClick(e);
                           if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -387,7 +435,7 @@ export function Navbar() {
                     </div>
                   </motion.div>
                   <motion.div variants={linkVariants} className="flex flex-col gap-4 w-full">
-                    <Link href="/contact" passHref onClick={handleMobileLinkClick} className="w-full">
+                    <Link href="/contact" prefetch={isTransitioning ? false : undefined} passHref onClick={handleMobileLinkClick} className="w-full">
                       <MagneticButton className="w-full justify-center px-8 py-4 text-xs font-semibold tracking-widest uppercase touch-active">
                         {t("menuCta")}
                       </MagneticButton>

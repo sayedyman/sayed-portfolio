@@ -45,18 +45,31 @@ export function ArticleReader({
   const title = pickLocale(article.title, article.titleAr, articleLang) ?? article.title;
   const excerpt = pickLocale(article.excerpt, article.excerptAr, articleLang);
   const body = pickLocale(article.body, article.bodyAr, articleLang);
-  // Reading time follows the displayed body, not the page locale.
+  // Reading time belongs to the SITE, not the displayed article body:
+  // Sayed (8 Dec 2026) decided the whole meta row (category, date,
+  // reading time, toggle) follows the site locale and must not change when
+  // the article is flipped, so the value is computed from `locale` (the
+  // page locale), not `articleLang`.
   const readingTime =
-    articleLang === "ar"
+    locale === "ar"
       ? Math.max(1, article.readingTimeAr ?? article.readingTime ?? 1)
       : Math.max(1, article.readingTime ?? 1);
   const dir = articleLang === "ar" ? "rtl" : "ltr";
+  // The meta row also belongs to the SITE: it keeps the page locale's
+  // direction (Sayed, 8 Dec 2026), so the toggle stays on the site's side
+  // (left on an Arabic site, right on an English site) and the category /
+  // date / reading time stay on the other side, no matter which language
+  // the article itself is flipped to. The outer wrapper's dir/lang still
+  // follow articleLang, so the title/excerpt/body/cover flip as before.
+  const siteDir = locale === "ar" ? "rtl" : "ltr";
 
   return (
     <div dir={dir} lang={articleLang} style={articleLang === "ar" ? ARABIC_FONT_VARS : undefined}>
       <div className="pb-16 md:pb-24 max-w-3xl mx-auto">
-        {/* Meta + in-article toggle (§16: the toggle sits with the meta) */}
-        <div className="flex flex-wrap items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground mb-8">
+        {/* Meta + in-article toggle (§16: the toggle sits with the meta).
+            dir is the SITE locale (see siteDir above): the meta row must
+            not flip when the article language is toggled. */}
+        <div dir={siteDir} className="flex flex-wrap items-center gap-3 text-[10px] font-medium uppercase tracking-[0.2em] text-muted-foreground mb-8">
           {article.category && (
             <>
               <span className="text-primary">{article.category}</span>
