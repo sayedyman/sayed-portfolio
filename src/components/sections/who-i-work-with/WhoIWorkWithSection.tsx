@@ -29,7 +29,7 @@ export function WhoIWorkWithSection() {
               title={t("title")}
               subtitle={t("subtitle")}
               className="mb-4 md:mb-6"
-              titleClassName="uppercase tracking-tighter leading-[0.9] !mb-3 md:!mb-4"
+              titleClassName="uppercase tracking-tighter leading-[0.9] !mb-6 md:!mb-8"
               subtitleClassName="max-w-2xl"
             />
           </div>

@@ -80,7 +80,7 @@ export function HeroSection() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
-                Sayed
+                {t("nameFirst")}
               </motion.span>
               <motion.span
                 // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
@@ -91,7 +91,7 @@ export function HeroSection() {
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
-                Elghanam
+                {t("nameLast")}
               </motion.span>
             </h1>
           </div>

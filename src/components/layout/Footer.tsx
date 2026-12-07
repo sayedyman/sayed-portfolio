@@ -1,6 +1,6 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "@/i18n/navigation";
 
 import { Container } from "./Container";
@@ -15,6 +15,8 @@ import { SocialIconButton } from "@/components/ui/SocialIconButton";
 
 export function Footer() {
   const t = useTranslations("footer");
+  const locale = useLocale();
+  const isAr = locale === "ar";
   const pathname = usePathname();
   const isContactPage = pathname === "/contact";
 
@@ -27,7 +29,7 @@ export function Footer() {
               <div className="col-span-4 md:col-span-8 lg:col-span-12 flex flex-col items-center text-center">
                 <h2 className="font-heading text-[clamp(2.5rem,12vw,10rem)] leading-[0.9] tracking-tighter mb-8 text-foreground uppercase">
                   {t("ctaTitleLine1")}
-                  <br />
+                  {isAr ? " " : <br />}
                   <span className="text-primary italic font-editorial">{t("ctaTitleLine2")}</span>
                 </h2>
                 <p className="text-muted-foreground text-lg md:text-xl max-w-xl mx-auto mb-12">

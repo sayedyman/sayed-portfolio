@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Cairo, IBM_Plex_Sans_Arabic } from "next/font/google";
+import { Inter, Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -9,17 +9,17 @@ import { SITE_URL } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 
-// Latin faces are unchanged. Arabic faces follow the picked §16 Direction 1:
-// Cairo for display type, IBM Plex Sans Arabic for body copy.
+// Latin faces are unchanged. Arabic faces follow Sayed's pick (7 Dec 2026):
+// Alexandria for display type, IBM Plex Sans Arabic for body copy.
 const inter = Inter({
   variable: "--font-sans",
   subsets: ["latin"],
 });
 
-const cairo = Cairo({
+const alexandria = Alexandria({
   variable: "--font-arabic-display",
   subsets: ["arabic"],
-  weight: ["400", "700", "900"],
+  weight: ["400", "600", "700", "800"],
 });
 
 const plexArabic = IBM_Plex_Sans_Arabic({
@@ -135,7 +135,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${inter.variable} ${cairo.variable} ${plexArabic.variable} antialiased`}
+      className={`${inter.variable} ${alexandria.variable} ${plexArabic.variable} antialiased`}
       suppressHydrationWarning
     >
       <head />

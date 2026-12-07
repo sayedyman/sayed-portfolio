@@ -18,15 +18,15 @@ import { urlFor } from "@/lib/sanity/image";
 //
 // The content wrapper carries dir/lang of the CURRENT article language,
 // not the page chrome (§16). When the article language is Arabic, the
-// Direction 1 Arabic faces are scoped to the wrapper with the same three
+// Arabic faces are scoped to the wrapper with the same three
 // custom properties FE-01's html[lang="ar"] rule sets, so flipped Arabic
-// renders in Cairo / IBM Plex Sans Arabic even on the English page.
+// renders in Alexandria / IBM Plex Sans Arabic even on the English page.
 // (Flipped the other way, English on an Arabic page keeps the page's
 // Arabic faces, whose Latin glyphs render correctly.)
 const ARABIC_FONT_VARS = {
   "--font-sans": "var(--font-arabic-sans)",
-  "--font-heading": '"Cairo", var(--font-arabic-sans)',
-  "--font-editorial": '"Cairo", var(--font-arabic-sans)',
+  "--font-heading": '"Alexandria", var(--font-arabic-sans)',
+  "--font-editorial": '"Alexandria", var(--font-arabic-sans)',
 } as CSSProperties;
 
 export function ArticleReader({

@@ -50,7 +50,7 @@ export function AboutSection() {
               })}
               subtitle={<span className="text-accent-text font-medium tracking-wide uppercase text-xs md:text-sm">{t("role")}</span>}
               className="mb-6 md:mb-8"
-              titleClassName="uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-2 md:mb-3"
+              titleClassName="uppercase tracking-tighter leading-[0.9] text-5xl lg:text-7xl mb-4 md:mb-6"
               subtitleClassName="mb-0"
             />
             

@@ -35,7 +35,7 @@ export function JournalSection({ articles }: JournalSectionProps) {
                 </>
               }
               className="mb-0"
-              titleClassName="uppercase tracking-tighter leading-[0.9]"
+              titleClassName="uppercase tracking-tighter leading-[1.1]"
             />
             <div className="hidden md:flex">
               <CtaButton variant="secondary" href="/articles">

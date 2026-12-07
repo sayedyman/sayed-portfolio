@@ -51,13 +51,43 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-/* Direction 1 (§16): Arabic display type is Cairo, Arabic body copy is
-   IBM Plex Sans Arabic. The Latin faces are unchanged; under lang="ar" the
-   font variables point at the Arabic faces instead. */
+/* Sayed's pick (7 Dec 2026): Alexandria for Arabic display type, IBM Plex
+   Sans Arabic for Arabic body copy. The Latin faces are unchanged; under
+   lang="ar" the font variables point at the Arabic faces instead. */
 html[lang="ar"] {
   --font-sans: var(--font-arabic-sans);
-  --font-heading: "Cairo", var(--font-arabic-sans);
-  --font-editorial: "Cairo", var(--font-arabic-sans);
+  --font-heading: "Alexandria", var(--font-arabic-sans);
+  --font-editorial: "Alexandria", var(--font-arabic-sans);
+}
+
+/* Arabic type settings (Sayed's spec, 7 Dec 2026): Arabic needs more
+   vertical room than Latin and no negative letter-spacing, so Arabic
+   headings render at weight 700 with letter-spacing 0, section headings
+   at line-height 1.35, and body copy at line-height 1.8. The hero name
+   (h1) keeps its tight display leading. Specificity (0,1,2) beats the
+   font-medium / tracking-tighter / leading utilities (0,1,0). */
+html[lang="ar"] h1,
+html[lang="ar"] h2,
+html[lang="ar"] h3 {
+  font-weight: 700;
+  letter-spacing: 0;
+}
+
+/* The hero name (h1) is a tight two-line display stack; Latin caps sit
+   fine at 0.85, but Alexandria's tall Arabic ascenders collide there,
+   so Arabic h1s get 1.05 instead. */
+html[lang="ar"] h1 {
+  line-height: 1.05;
+}
+
+html[lang="ar"] h2,
+html[lang="ar"] h3 {
+  line-height: 1.35;
+}
+
+html[lang="ar"] body,
+html[lang="ar"] .text-body {
+  line-height: 1.8;
 }
 
 :root {

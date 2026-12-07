@@ -27,6 +27,7 @@ export const mockFeaturedTestimonials: SanityTestimonial[] = [
     "company": "Smart Code",
     "displayOrder": 2,
     "displayQuote": "The UX audit was accurate, and the recommendations aligned well with our upcoming direction. We’ll be implementing some of the suggested improvements and will share the updated website soon.",
+    "displayQuoteAr": "[MOCK i18n placeholder] كان تقييم تجربة المستخدم دقيقاً، والتوصيات متوافقة مع توجهنا في الفترة القادمة. سننفذ بعض التحسينات المقترحة وسنشارك الموقع المحدّث قريباً.",
     "featured": true,
     "fullQuote": "اهلا بك يا صديقي \nالتقييم سليم والنصائح به سليمة ومتوافقة مع توجهنا فى الفترة القادمة\nهيتم عمل بعض الملاحظات وهارسل ليك رابط الموقع بعد التعديل 🌹"
   },
@@ -44,6 +45,7 @@ export const mockFeaturedTestimonials: SanityTestimonial[] = [
     "company": "Maadar",
     "displayOrder": 3,
     "displayQuote": "I discovered issues I hadn’t noticed before, and the audit made the problems I already knew about much clearer, along with practical solutions. Thank you for helping me see these issues from a different perspective.",
+    "displayQuoteAr": "[MOCK i18n placeholder] اكتشفت مشاكل لم أكن لاحظتها من قبل، والتقييم وضّح المشاكل التي كنت أعرفها بشكل أكبر، مع حلول عملية. شكراً لمساعدتي على رؤية هذه المشاكل من منظور مختلف.",
     "featured": true,
     "fullQuote": "قرأت التقرير يا بشمهندس سيد \nفي اخطاء اول مرة اعرفها بصراحة \nوالاخطاء اللي عارفها مكانتش واضحة كدا قدامي والحلول بتاعتها \nف شكرا انك خليت بعض المشاكل واضحة قدامي بحلها"
   },
@@ -55,6 +57,7 @@ export const mockFeaturedTestimonials: SanityTestimonial[] = [
     "company": "Scoplio",
     "displayOrder": 4,
     "displayQuote": "The audit brought several important UX and design issues to my attention, including problems I hadn’t noticed before. It also raised valuable questions about user flows, task completion, SEO, and overall design quality.",
+    "displayQuoteAr": "[MOCK i18n placeholder] لفت التقييم انتباهي إلى عدة مشاكل مهمة في تجربة المستخدم والتصميم، منها مشاكل لم أكن لاحظتها من قبل. كما أثار أسئلة قيّمة حول تدفقات المستخدم وإتمام المهام وتحسين محركات البحث وجودة التصميم بشكل عام.",
     "featured": true,
     "fullQuote": "The audit brought several important UX and design issues to my attention, including problems I hadn’t noticed before. It also raised valuable questions about user flows, task completion, SEO, and overall design quality."
   }
