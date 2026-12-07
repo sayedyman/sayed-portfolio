@@ -173,6 +173,14 @@ html[lang="ar"] .text-body {
     padding-left: env(safe-area-inset-left);
     padding-right: env(safe-area-inset-right);
   }
+  /* Viewport background follows the theme (Sayed, 7 Dec 2026): the html
+     element was transparent, so any blank moment during a locale switch
+     showed the browser's default white. Kept OUT of the background-color
+     transition above so it snaps to the theme colour instead of fading
+     through white when the theme class is re-applied on navigation. */
+  html {
+    background-color: var(--background);
+  }
   
   h1, h2, h3, h4, h5, h6 {
     @apply font-heading font-medium tracking-tight;
