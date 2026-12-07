@@ -11,6 +11,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { Logo } from "@/components/ui/Logo";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { ArrowUpRight } from "lucide-react";
+import { localeSwitch } from "@/lib/locale-switch";
 
 const menuVariants = {
   closed: {
@@ -80,13 +81,30 @@ export function Navbar() {
   ]);
 
   // Same path in the other locale, keeping any query string and hash.
-  const switchLocale = () => {
+  const targetLocaleUrl = () => {
     const nextLocale = locale === "ar" ? "en" : "ar";
     const suffix =
       typeof window === "undefined"
         ? ""
         : window.location.search + window.location.hash;
-    router.replace(`${pathname}${suffix}`, { locale: nextLocale });
+    return { nextLocale, url: `${pathname}${suffix}` };
+  };
+
+  // Prefetch the other locale so the switch is instant: the RSC payload is
+  // already cached when he clicks. Called on hover/focus of the language
+  // button and again right before the replace.
+  const prefetchLocale = () => {
+    const { nextLocale, url } = targetLocaleUrl();
+    router.prefetch(url, { locale: nextLocale });
+  };
+
+  const switchLocale = () => {
+    // Mark the switch so the new locale's hero/sections skip their enter
+    // animations and appear at full opacity immediately.
+    localeSwitch.justSwitched = true;
+    prefetchLocale();
+    const { nextLocale, url } = targetLocaleUrl();
+    router.replace(url, { locale: nextLocale });
   };
 
   const isLinkActive = (link: (typeof navLinks)[number]) => {
@@ -239,6 +257,8 @@ export function Navbar() {
               <button
                 type="button"
                 onClick={switchLocale}
+                onMouseEnter={prefetchLocale}
+                onFocus={prefetchLocale}
                 aria-label={`${t("switchLanguage")}: ${t("otherLanguage")}`}
                 className="text-sm font-medium px-3 py-2 rounded-full border border-border/50 hover:border-primary/50 transition-colors"
               >
@@ -350,6 +370,8 @@ export function Navbar() {
                       <button
                         type="button"
                         onClick={switchLocale}
+                        onMouseEnter={prefetchLocale}
+                        onFocus={prefetchLocale}
                         aria-label={`${t("switchLanguage")}: ${t("otherLanguage")}`}
                         className="text-sm font-medium px-3 py-2 rounded-full border border-border/50 hover:border-primary/50 transition-colors"
                       >

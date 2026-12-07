@@ -51,6 +51,15 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  // Reuse dynamic-route prefetches for 30s (default 0): the language
+  // switch prefetches the other locale on hover, and the prefetched RSC
+  // payload must still be fresh when he clicks, or the switch re-renders
+  // from scratch (~1.4s). 30s of staleness is negligible for a portfolio.
+  experimental: {
+    staleTimes: {
+      dynamic: 30,
+    },
+  },
 };
 
 const withNextIntl = createNextIntlPlugin();

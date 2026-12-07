@@ -3,8 +3,10 @@ import { Inter, Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
+import { cookies } from "next/headers";
 import { routing } from "@/i18n/routing";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { ThemeCookieSync } from "@/components/ThemeCookieSync";
 import { SITE_URL } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next";
 import { SpeedInsights } from "@vercel/speed-insights/next";
@@ -131,17 +133,26 @@ export default async function LocaleLayout({
 
   const messages = await getMessages();
 
+  // Theme cookie (written by ThemeCookieSync): if the resolved theme is
+  // dark, render "dark" on <html> ourselves so a locale re-render can
+  // never wipe it. Missing or "light" cookie: next-themes handles first
+  // load. Note: reading cookies() makes this layout dynamic (per-request
+  // render instead of static prerender) — the price of a flash-free switch.
+  const themeCookie = (await cookies()).get("theme")?.value;
+  const themeClass = themeCookie === "dark" ? " dark" : "";
+
   return (
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${inter.variable} ${alexandria.variable} ${plexArabic.variable} antialiased`}
+      className={`${inter.variable} ${alexandria.variable} ${plexArabic.variable} antialiased${themeClass}`}
       suppressHydrationWarning
     >
       <head />
       <body className="min-h-dvh selection:bg-primary selection:text-primary-foreground">
         <NextIntlClientProvider messages={messages}>
           <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
+            <ThemeCookieSync />
             {children}
           </ThemeProvider>
           <Analytics />

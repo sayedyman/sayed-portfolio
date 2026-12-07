@@ -6,7 +6,8 @@ import { Grid } from "@/components/layout/Grid";
 import { CtaButton } from "@/components/ui/CtaButton";
 import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { localeSwitch } from "@/lib/locale-switch";
 
 export function HeroSection() {
   const t = useTranslations("hero");
@@ -20,6 +21,16 @@ export function HeroSection() {
     target: heroRef,
     offset: ["start start", "end start"],
   });
+
+  // After a locale switch, skip the mount animations so the hero appears at
+  // full opacity immediately instead of fading in from invisible. Captured
+  // once on mount (lazy state initializer); cleared in an effect so every
+  // component mounting on the new locale sees the flag. Normal mounts still
+  // animate.
+  const [skip] = useState(() => localeSwitch.justSwitched);
+  useEffect(() => {
+    if (skip) localeSwitch.justSwitched = false;
+  }, [skip]);
 
   const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
   const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
@@ -59,7 +70,7 @@ export function HeroSection() {
           {/* Main Typography Layer */}
           <div className="col-span-4 md:col-span-8 lg:col-span-12 z-20 pointer-events-none mt-6 md:mt-0 relative">
             <motion.div
-              initial={{ opacity: 0, y: 20 }}
+              initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.2 }}
               className="mb-8 flex flex-col gap-3 md:gap-4 ps-1 lg:ps-16"
@@ -85,7 +96,7 @@ export function HeroSection() {
             <h1 className={`flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden${isRTL ? " lg:grid lg:grid-cols-[auto_1fr]" : ""}`}>
               <motion.span 
                 className={`block mix-blend-difference z-30 relative${isRTL ? " lg:col-start-1 lg:row-start-1" : ""}`}
-                initial={{ opacity: 0, x: -50 * dirSign }}
+                initial={skip ? false : { opacity: 0, x: -50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
               >
@@ -109,7 +120,7 @@ export function HeroSection() {
                     ? "block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.65em] text-[#8a6d00] dark:text-primary z-30 relative"
                     : "block text-end lg:text-center text-[#8a6d00] dark:text-primary z-30 relative"
                 }
-                initial={{ opacity: 0, x: 50 * dirSign }}
+                initial={skip ? false : { opacity: 0, x: 50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
               >
@@ -122,7 +133,7 @@ export function HeroSection() {
           <motion.div 
             className="col-span-4 md:col-span-8 lg:col-span-none relative lg:absolute end-0 lg:end-12 top-auto lg:top-[40%] translate-y-0 lg:-translate-y-1/2 w-full max-w-[420px] lg:w-[380px] aspect-square sm:aspect-[4/5] z-10 pointer-events-none mt-12 md:mt-16 lg:mt-0 mx-auto lg:mx-0"
             style={{ y }}
-            initial={{ opacity: 0, scale: 0.95 }}
+            initial={skip ? false : { opacity: 0, scale: 0.95 }}
             animate={{ opacity: 1, scale: 1 }}
             transition={{ duration: 1.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
           >
@@ -157,7 +168,7 @@ export function HeroSection() {
           {/* CTA Buttons */}
           <motion.div 
             className="hidden md:flex col-span-4 md:col-span-8 lg:col-span-12 z-30 mt-8 lg:mt-12 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 md:gap-6 ps-1 lg:ps-16 w-full [&>a]:w-full sm:[&>a]:w-auto"
-            initial={{ opacity: 0, y: 20 }}
+            initial={skip ? false : { opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
           >
