@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { MicrosoftClarity } from "@/components/MicrosoftClarity";
 import { AuthRecoveryRedirect } from "@/components/auth/AuthRecoveryRedirect";
 import { SITE_URL } from "@/config/site";
 import { Analytics } from "@vercel/analytics/next";
@@ -100,7 +99,6 @@ export default function RootLayout({
         </ThemeProvider>
         <Analytics />
         <SpeedInsights />
-        <MicrosoftClarity />
       </body>
     </html>
   );
