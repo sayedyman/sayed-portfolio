@@ -92,12 +92,13 @@ export function HeroSection() {
                 // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
                 // on #f8f8f6) so the wordmark passes WCAG AA large-text
                 // contrast; dark mode keeps the brand yellow #FFE500.
-                // -ms-[0.08em] (Sayed, 7 Dec 2026): the grid aligns the text
-                // boxes exactly, but Alexandria's glyph side bearings leave
-                // the الغنام ink ~14px left of the د ink at 1366px; the
-                // negative inline-start margin nudges the ink right so the
-                // visible letterforms meet at the د.
-                className="block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.08em] text-[#8a6d00] dark:text-primary z-30 relative"
+                // -ms-[0.65em] (Sayed, 7 Dec 2026): the ال (alif+lam) of
+                // الغنام sits exactly under the د of السيد. Measured at
+                // 1440px: د spans 760.7-876.5px (centre 818.6), ال spans
+                // 657.7-775.1px (centre 716.4) before the shift; the two
+                // are near-identical in width (~116px), so a 0.65em
+                // inline-start shift centres the ال under the د.
+                className="block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.65em] text-[#8a6d00] dark:text-primary z-30 relative"
                 initial={{ opacity: 0, x: 50 * dirSign }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
