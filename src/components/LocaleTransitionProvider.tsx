@@ -139,6 +139,26 @@ export function LocaleTransitionProvider({
 }) {
   const [phase, setPhase] = useState<Phase>("hidden");
   const [targetLocale, setTargetLocale] = useState<TargetLocale | null>(null);
+  // Overlay theme, captured at switch time (see startTransition): the
+  // overlay's colours are derived from this STATE, not from the `dark`
+  // class on <html>. The `dark` class is briefly wiped on a locale
+  // navigation (React applies a cached RSC payload that can predate the
+  // theme cookie), and every colour on the overlay (bg, title, subtitle)
+  // transitions over 300ms via the global rule in globals.css — so during
+  // a long wipe the overlay would visibly wash out toward light. By
+  // pinning the colours to the theme read at switch time (cookie, falling
+  // back to the system preference), the overlay is immune to the wipe no
+  // matter how long it lasts. Values mirror globals.css (--background,
+  // --foreground, --muted-foreground) for .dark and :root.
+  const [overlayTheme, setOverlayTheme] = useState<"dark" | "light">("dark");
+  const readTheme = useCallback((): "dark" | "light" => {
+    if (typeof document === "undefined") return "dark";
+    const m = document.cookie.match(/(?:^|; )theme=(dark|light)/);
+    if (m) return m[1] as "dark" | "light";
+    return window.matchMedia("(prefers-color-scheme: dark)").matches
+      ? "dark"
+      : "light";
+  }, []);
   const startedAtRef = useRef(0);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitioningRef = useRef(false);
@@ -193,6 +213,9 @@ export function LocaleTransitionProvider({
   }, [startLinkCoolDown]);
 
   const startTransition = useCallback((target: TargetLocale) => {
+    // Capture the theme NOW (before the navigation can wipe `dark`): the
+    // overlay's colours are pinned to this, so they cannot wash out.
+    setOverlayTheme(readTheme());
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current);
       hideTimeoutRef.current = null;
@@ -223,7 +246,7 @@ export function LocaleTransitionProvider({
     // Mount at opacity 0; the effect below flips to "visible" after the
     // browser has painted the start state, so the CSS transition runs.
     setPhase("entering");
-  }, [resolveEnter]);
+  }, [resolveEnter, readTheme]);
 
   const endTransition = useCallback(() => {
     if (!transitioningRef.current) return;
@@ -301,6 +324,14 @@ export function LocaleTransitionProvider({
   const copy = LOADING_TEXT[target];
   const isTransitioning = phase !== "hidden";
   const isVisible = phase === "visible";
+  // Overlay colours pinned to the theme captured at switch time (see the
+  // overlayTheme state above): immune to the `dark`-class wipe on
+  // navigation. The bg-background / text-foreground /
+  // text-muted-foreground classes stay as fallbacks; the inline styles
+  // win and never reference the `dark`-dependent CSS variables.
+  const overlayBg = overlayTheme === "dark" ? "#050505" : "#f8f8f6";
+  const overlayFg = overlayTheme === "dark" ? "#ffffff" : "#111111";
+  const overlayMuted = overlayTheme === "dark" ? "#A0A0A0" : "#666666";
 
   return (
     <LocaleTransitionContext.Provider
@@ -324,21 +355,23 @@ export function LocaleTransitionProvider({
             // the fade stays smooth while the main thread is busy with
             // the navigation. Enter 0.35s ease-out, exit 0.4s ease-in-out.
             // background-color is ALSO transitioned (300ms, matching the
-            // global rule in globals.css) — deliberately. The overlay's
-            // bg is var(--background), which resolves through the `dark`
-            // class on <html>. On a locale navigation React briefly
-            // applies the new locale's <html> className from a cached RSC
-            // payload that can predate the theme cookie, wiping `dark`
-            // for ~1 frame until next-themes re-applies it (measured
-            // 8 Dec 2026). Without a background-color transition here,
-            // this inline `transition` shorthand overrides the global
-            // background-color transition, so the overlay's bg SNAPS to
-            // light for that frame at full opacity — the white flash.
-            // With the transition, a 1-frame wipe moves the bg ~5% toward
-            // light (imperceptible) and it settles back to dark. The
+            // global rule in globals.css). It is now only a safety net:
+            // the overlay's colours are pinned to overlayTheme (captured
+            // at switch time, see above), so they do not depend on the
+            // `dark` class at all and cannot wash out when it is wiped
+            // on navigation — no matter how long the wipe lasts. (An
+            // earlier fix relied on this transition alone to hide a
+            // 1-frame wipe; Sayed still saw the flash on the live
+            // preview, because the wipe can last long enough for the bg
+            // to travel visibly toward light. Pinning the colours to
+            // state removes the dependency instead of racing it.) The
             // transitionend handler below only reacts to `opacity`, so
             // the extra background-color transitionend events are ignored.
             opacity: isVisible ? 1 : 0,
+            // Pinned to the theme captured at switch time (overlayBg): the
+            // overlay's bg can no longer wash out when `dark` is wiped on
+            // navigation, no matter how long the wipe lasts.
+            backgroundColor: overlayBg,
             transform: isVisible
               ? "translateY(0)"
               : phase === "exiting"
@@ -359,6 +392,9 @@ export function LocaleTransitionProvider({
             <p
               className="text-foreground font-heading font-medium text-lg uppercase tracking-widest mb-2"
               style={{
+                // Pinned to the switch-time theme (overlayFg): the title
+                // cannot dim toward the light value when `dark` is wiped.
+                color: overlayFg,
                 // Pin the font to the TARGET language: while the overlay
                 // is up, <html> still carries the OLD locale's lang, so
                 // the font-heading/body variables would resolve to the
@@ -376,6 +412,8 @@ export function LocaleTransitionProvider({
             <p
               className="text-muted-foreground text-sm max-w-sm mx-auto"
               style={{
+                // Pinned to the switch-time theme (overlayMuted).
+                color: overlayMuted,
                 fontFamily:
                   target === "ar"
                     ? "var(--font-arabic-sans)"
