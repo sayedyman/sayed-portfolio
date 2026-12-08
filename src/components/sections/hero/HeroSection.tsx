@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { motion } from "framer-motion";
+import Image from "next/image";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { localeSwitch } from "@/lib/locale-switch";
 import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
@@ -41,9 +42,54 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * تجارب. The Arabic headline is stretched with kashida (tatweel, U+0640)
  * in the dictionary (أصـــمم / رقمية with tatweel, تجارب plain) so the
  * headline fills the page at the original size instead of a bigger font.
+ *
+ * Intro portrait preview (Sayed, 8 Dec 2026): hovering the intro block
+ * (greeting + name + role) shows a small circular portrait at the
+ * cursor, following the mouse. It is a fixed, pointer-events-none
+ * element rendered outside the section (so the section's overflow-hidden
+ * never clips it), gated to fine pointers (mouse only, no touch), and
+ * animated with framer-motion (fade + scale in/out). The portrait is
+ * /hero-portrait-real.jpg, the same cinematic portrait as the About page.
  */
 export function HeroSection() {
   const t = useTranslations("hero");
+  // Intro portrait preview: position lives in motion values so following
+  // the mouse does not re-render the hero on every mousemove; only the
+  // visibility boolean is state. The preview is 112px, offset 24px to the
+  // inline-end side of the cursor and centred on it vertically, clamped
+  // inside the viewport so it never overflows near an edge.
+  const PREVIEW_SIZE = 112;
+  const previewX = useMotionValue(0);
+  const previewY = useMotionValue(0);
+  const [showPreview, setShowPreview] = useState(false);
+  const finePointer = useRef(false);
+  useEffect(() => {
+    finePointer.current = window.matchMedia("(pointer: fine)").matches;
+  }, []);
+  const updatePreviewPos = (e: React.MouseEvent) => {
+    const x = Math.min(
+      e.clientX + 24,
+      window.innerWidth - PREVIEW_SIZE - 16,
+    );
+    const y = Math.max(
+      16,
+      Math.min(
+        e.clientY - PREVIEW_SIZE / 2,
+        window.innerHeight - PREVIEW_SIZE - 16,
+      ),
+    );
+    previewX.set(x);
+    previewY.set(y);
+  };
+  const handleIntroEnter = (e: React.MouseEvent) => {
+    if (!finePointer.current) return;
+    updatePreviewPos(e);
+    setShowPreview(true);
+  };
+  const handleIntroMove = (e: React.MouseEvent) => {
+    updatePreviewPos(e);
+  };
+  const handleIntroLeave = () => setShowPreview(false);
   // Suppress the /contact pill prefetch around a locale switch, like the
   // navbar links and main hero's CTA: after a switch the hero remounts in
   // the new locale and its in-viewport /contact link would otherwise
@@ -64,6 +110,7 @@ export function HeroSection() {
   }, [skip]);
 
   return (
+    <>
     <section
       id="home"
       className="relative overflow-hidden bg-[#050505] text-white"
@@ -130,6 +177,9 @@ export function HeroSection() {
               initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
+              onMouseEnter={handleIntroEnter}
+              onMouseMove={handleIntroMove}
+              onMouseLeave={handleIntroLeave}
             >
               <span className="block">
                 {t("introGreeting")}{" "}
@@ -162,5 +212,37 @@ export function HeroSection() {
         </h1>
       </div>
     </section>
+      {/* Cursor-following portrait preview for the intro hover. Rendered
+          outside the section so it is never clipped, fixed to the
+          viewport, pointer-events-none so it never intercepts clicks. */}
+      <AnimatePresence>
+        {showPreview && (
+          <motion.div
+            aria-hidden="true"
+            className="pointer-events-none fixed left-0 top-0 z-[100]"
+            style={{ x: previewX, y: previewY }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.25, ease: EASE }}
+          >
+            <div className="relative h-[112px] w-[112px] overflow-hidden rounded-full ring-2 ring-white/25 shadow-xl shadow-black/40">
+              {/* Face-centred crop of the full-body portrait (734x1024):
+                  rendered at 258x359 (0.35x) so the ~200px head is ~70px,
+                  then translated so the face centre (130, 81) lands on the
+                  circle centre (56, 56). */}
+              <Image
+                src="/hero-portrait-real.jpg"
+                alt={t("portraitAlt")}
+                width={258}
+                height={359}
+                className="h-[359px] w-[258px] max-w-none"
+                style={{ transform: "translate(-74px, -25px)" }}
+              />
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
