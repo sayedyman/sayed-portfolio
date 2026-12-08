@@ -7,7 +7,6 @@ import {
   mockArticleDetails,
   mockArticleSlugs,
 } from '../mocks'
-import { applyArticleDrafts } from './article-drafts'
 import type { SanityArticle, SanityArticleDetail, SanitySlug } from '@/types'
 
 const allArticlesQuery = groq`
@@ -114,11 +113,7 @@ export async function getArticle(slug: string): Promise<SanityArticleDetail | nu
     { next: { tags: [CACHE_TAGS.ARTICLE] } },
     () => mockArticleDetails.find((a) => a.slug?.current === slug) ?? null
   )
-  // Temporary bilingual drafts (Sayed, 7 Dec 2026): fills the missing
-  // language of the two live articles so the in-article toggle appears.
-  // A real Sanity value always wins; remove once Sayed adds the original
-  // content in Studio (see ./article-drafts.ts).
-  return applyArticleDrafts(article)
+  return article
 }
 
 export async function getAllArticleSlugs(): Promise<SanitySlug[]> {
