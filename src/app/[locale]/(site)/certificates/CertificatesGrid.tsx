@@ -24,10 +24,10 @@ const emptySubscribe = () => () => {};
 export function CertificatesGrid({ certificates }: CertificatesGridProps) {
   const t = useTranslations("certificates");
   const locale = useLocale() === "ar" ? "ar" : "en";
-  // Locale title/description only; issuer and date render as authored in
-  // both locales (no issuerAr / dateAr exists).
-  const certTitle = (cert: SanityCertificate) =>
-    pickLocale(cert.title, cert.titleAr, locale) ?? cert.title;
+  // Title is English-only in both locales (Sayed, 8 Dec 2026); the
+  // description is locale-dependent. Issuer and date render as authored
+  // in both locales (no issuerAr / dateAr exists).
+  const certTitle = (cert: SanityCertificate) => cert.title;
   const certDescription = (cert: SanityCertificate) =>
     pickLocale(cert.description, cert.descriptionAr, locale);
   const [selectedCert, setSelectedCert] = useState<SanityCertificate | null>(null);
@@ -129,7 +129,10 @@ export function CertificatesGrid({ certificates }: CertificatesGridProps) {
                 </div>
 
                 {/* TITLE - Fixed minimum height ensures cards align regardless of 1-line or 2-line title */}
-                <h2 className="text-xl md:text-2xl font-heading font-medium text-foreground tracking-tight leading-snug mb-3 line-clamp-2 min-h-[3.25rem] group-hover:text-primary transition-colors">
+                <h2
+                  dir="ltr"
+                  className="text-left text-xl md:text-2xl font-heading font-medium! text-foreground tracking-tight leading-snug mb-3 line-clamp-2 min-h-[3.25rem] group-hover:text-primary transition-colors"
+                >
                   {title}
                 </h2>
 
@@ -263,7 +266,8 @@ export function CertificatesGrid({ certificates }: CertificatesGridProps) {
                       {/* TITLE */}
                       <h2
                         id="modal-cert-title"
-                        className="text-2xl md:text-3xl font-heading font-medium text-foreground tracking-tight leading-snug mb-5 pe-10"
+                        dir="ltr"
+                        className="text-left text-2xl md:text-3xl font-heading font-medium! text-foreground tracking-tight leading-snug mb-5 pe-10"
                       >
                         {certTitle(selectedCert)}
                       </h2>

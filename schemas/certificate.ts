@@ -23,14 +23,6 @@ export const certificate = defineType({
     }),
 
     defineField({
-      name: 'titleAr',
-      title: 'Certificate Title (Arabic)',
-      type: 'string',
-      group: 'content',
-      description: 'Arabic version of the certificate title, shown on the Arabic site. Optional — falls back to the English title when empty.',
-    }),
-
-    defineField({
       name: 'issuer',
       title: 'Issuing Organization',
       type: 'string',

@@ -11,7 +11,6 @@ const allCertificatesQuery = groq`
     _createdAt,
     _updatedAt,
     title,
-    titleAr,
     issuer,
     date,
     image,

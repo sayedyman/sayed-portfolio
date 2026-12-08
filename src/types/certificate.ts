@@ -5,7 +5,6 @@ export type SanityCertificate = {
   _createdAt?: string
   _updatedAt?: string
   title: string
-  titleAr?: string
   issuer: string
   date?: string
   image?: SanityImage | null

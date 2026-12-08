@@ -18,8 +18,7 @@ export const mockAllCertificates: SanityCertificate[] = [
       }
     },
     "issuer": "DEPI",
-    "title": "Digital Egypt Pioneers Program",
-    "titleAr": "[MOCK i18n placeholder] برنامج رواد مصر الرقمية"
+    "title": "Digital Egypt Pioneers Program"
   },
   {
     "_createdAt": "2026-09-23T09:43:57Z",
