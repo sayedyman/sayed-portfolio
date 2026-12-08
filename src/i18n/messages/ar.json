@@ -264,7 +264,12 @@
  },
  "hero": {
   "eyebrow": "مصمّم UI/UX و مهندس تصميم",
+  "headlineFirst": "أصمّم",
+  "headlineSecond": "رقمية",
+  "headlineThird": "تجارب",
   "intro": "أصمّم مواقع لشركات SaaS والشركات الناشئة والوكالات، تحوّل قيمتها إلى تجارب رقمية واضحة",
+  "introGreeting": "أهلًا، أنا",
+  "introName": "السيد أيمن،",
   "nameFirst": "السيد",
   "nameLast": "الغنام",
   "portraitAlt": "سيد أيمن الغنام — صورة مصمّم UI/UX",

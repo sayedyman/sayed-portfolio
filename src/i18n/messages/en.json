@@ -264,7 +264,12 @@
  },
  "hero": {
   "eyebrow": "UI/UX DESIGNER & DESIGN ENGINEER",
+  "headlineFirst": "I Design",
+  "headlineSecond": "Digital",
+  "headlineThird": "Experiences",
   "intro": "I design websites for SaaS, startups, and agencies that turn their value into clear digital experiences",
+  "introGreeting": "Hey, I'm",
+  "introName": "Sayed Ayman,",
   "nameFirst": "Sayed",
   "nameLast": "Elghanam",
   "portraitAlt": "Sayed Ayman Elghanam - UI/UX Designer Portrait",

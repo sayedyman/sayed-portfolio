@@ -1,7 +1,11 @@
 "use client";
 
+import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { motion } from "framer-motion";
-import Link from "next/link";
+import { Link } from "@/i18n/navigation";
+import { localeSwitch } from "@/lib/locale-switch";
+import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
@@ -17,12 +21,45 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * Alignments (measured against the Figma frame, verified live):
  * - The h1 is shrink-to-fit (w-fit), so DIGITAL's L and EXPERIENCES' S
  *   share the same right edge (the widest line sets the width).
- * - The intro starts under the D of DESIGN: its left offset is the width
- *   of "I " at the headline size (0.51em, measured).
+ * - The intro starts under the D of DESIGN: its inline-start offset is
+ *   the width of "I " at the headline size (0.51em, measured).
  * - The pill spans from the T of DIGITAL to its L: its width is the
  *   T-to-L span (1.94em of the headline size, measured).
+ *
+ * i18n (Sayed, 8 Dec 2026): all visible text comes from the "hero"
+ * dictionary (headlineFirst/Second/Third, introGreeting, introName,
+ * eyebrow, intro, workCta). The layout mirrors in RTL through logical
+ * properties (ms/ps/text-end) and the pill arrow mirrors with
+ * rtl:-scale-x-100. The h1 uses font-heading so the Arabic headline
+ * renders in Alexandria (the html[lang="ar"] rule) while English keeps
+ * Inter (Clash Display is not loaded, so it falls back to Inter); the
+ * intro and pill label use font-sans so the Arabic body/UI text renders
+ * in IBM Plex Sans Arabic. The Arabic h1/h2 letter-spacing-0 and
+ * line-height-1.05 rules in globals.css override the tracking/leading
+ * utilities here, per Sayed's Arabic type spec. The headline Arabic
+ * wording (أصمّم / رقمية / تجارب) is a proposal — Sayed to review.
  */
 export function HeroSection() {
+  const t = useTranslations("hero");
+  // Suppress the /contact pill prefetch around a locale switch, like the
+  // navbar links and main hero's CTA: after a switch the hero remounts in
+  // the new locale and its in-viewport /contact link would otherwise
+  // prefetch immediately — a second prefetch round for a route already
+  // prefetched in the old locale. The cooldown lives in the provider and
+  // starts when the transition finishes; a click still navigates (fetching
+  // on demand).
+  const { isTransitioning, linkPrefetchCoolDown } = useLocaleTransition();
+  const suppressPillPrefetch = isTransitioning || linkPrefetchCoolDown;
+  // After a locale switch, skip the mount animations so the hero appears at
+  // full opacity immediately instead of fading in from invisible. Captured
+  // once on mount (lazy state initializer); cleared in an effect so every
+  // component mounting on the new locale sees the flag. Normal mounts still
+  // animate. Same pattern as main's hero.
+  const [skip] = useState(() => localeSwitch.justSwitched);
+  useEffect(() => {
+    if (skip) localeSwitch.justSwitched = false;
+  }, [skip]);
+
   return (
     <section
       id="home"
@@ -30,29 +67,30 @@ export function HeroSection() {
       style={{ "--hero-size": "clamp(3rem, 13.5vw, 11.25rem)" } as React.CSSProperties}
     >
       <div className="mx-auto w-full max-w-[1332px] px-5 pt-28 pb-16 sm:px-8 md:pt-32 lg:pt-36 lg:pb-20">
-        <h1 className="w-fit font-sans uppercase leading-[0.85] tracking-[-0.05em]">
-          {/* Row 1: I DESIGN + CTA pill */}
+        <h1 className="w-fit font-heading uppercase leading-[0.85] tracking-[-0.05em]">
+          {/* Row 1: headline first line + CTA pill */}
           <span className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <motion.span
               className="block font-bold text-[length:var(--hero-size)]"
-              initial={{ opacity: 0, y: 30 }}
+              initial={skip ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.2, ease: EASE }}
             >
-              I Design
+              {t("headlineFirst")}
             </motion.span>
             <motion.span
               className="block shrink-0 pb-1"
-              initial={{ opacity: 0, y: 20 }}
+              initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
             >
               <Link
                 href="/contact"
-                className="flex flex-col items-start rounded-full bg-[#ffe500] px-6 py-4 text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 lg:pl-[79px] xl:w-[calc(var(--hero-size)*1.94)]"
+                prefetch={suppressPillPrefetch ? false : undefined}
+                className="flex flex-col items-start rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 lg:ps-[79px] xl:w-[calc(var(--hero-size)*1.94)]"
               >
                 <span className="whitespace-nowrap text-sm font-semibold uppercase leading-[1] tracking-[0.1em]">
-                  Let&apos;s Work Together
+                  {t("workCta")}
                 </span>
                 <svg
                   width="22"
@@ -61,7 +99,7 @@ export function HeroSection() {
                   fill="none"
                   xmlns="http://www.w3.org/2000/svg"
                   aria-hidden="true"
-                  className="mt-1"
+                  className="mt-1 rtl:-scale-x-100"
                 >
                   <path
                     d="M6.41667 6.41667H15.5833V15.5833"
@@ -82,44 +120,41 @@ export function HeroSection() {
             </motion.span>
           </span>
 
-          {/* Row 2: intro + DIGITAL */}
+          {/* Row 2: intro + headline second line */}
           <span className="mt-2 flex flex-col gap-6 lg:mt-0 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <motion.span
-              className="block w-full max-w-[391px] text-base normal-case leading-[1.5] tracking-normal text-[#a0a0a0] lg:ml-[calc(var(--hero-size)*0.51)]"
-              initial={{ opacity: 0, y: 20 }}
+              className="block w-full max-w-[391px] font-sans text-base normal-case leading-[1.5] tracking-normal text-[#a0a0a0] lg:ms-[calc(var(--hero-size)*0.51)]"
+              initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
             >
               <span className="block">
-                Hey, I&apos;m{" "}
-                <span className="font-semibold text-white">Sayed Ayman,</span>
+                {t("introGreeting")}{" "}
+                <span className="font-semibold text-white">{t("introName")}</span>
               </span>
               <span className="block font-semibold text-white">
-                UI/UX DESIGNER &amp; DESIGN ENGINEER
+                {t("eyebrow")}
               </span>
-              <span className="block">
-                I design websites for SaaS, startups, and agencies that turn
-                their value into clear digital experiences
-              </span>
+              <span className="block">{t("intro")}</span>
             </motion.span>
             <motion.span
-              className="block text-right font-black text-[#ffe500] text-[length:var(--hero-size)]"
-              initial={{ opacity: 0, y: 30 }}
+              className="block text-end font-black text-[#ffe500] text-[length:var(--hero-size)]"
+              initial={skip ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.3, ease: EASE }}
             >
-              Digital
+              {t("headlineSecond")}
             </motion.span>
           </span>
 
-          {/* Row 3: EXPERIENCES */}
+          {/* Row 3: headline third line */}
           <motion.span
             className="block font-bold text-[length:var(--hero-size)]"
-            initial={{ opacity: 0, y: 30 }}
+            initial={skip ? false : { opacity: 0, y: 30 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 1, delay: 0.4, ease: EASE }}
           >
-            Experiences
+            {t("headlineThird")}
           </motion.span>
         </h1>
       </div>
