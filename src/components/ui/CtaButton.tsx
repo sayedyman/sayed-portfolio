@@ -43,6 +43,12 @@ export interface CtaButtonProps
   showArrow?: boolean;
   loading?: boolean;
   disabled?: boolean;
+  // Passed through to the underlying next-intl Link (via ...props): false
+  // disables its prefetch. The hero uses it to suppress the /contact
+  // prefetch for a grace period after a locale switch (see
+  // LocaleTransitionProvider's linkPrefetchCoolDown); everywhere else it
+  // stays unset and the link prefetches normally.
+  prefetch?: boolean;
 }
 
 export const CtaButton = forwardRef<HTMLButtonElement | HTMLAnchorElement, CtaButtonProps>(

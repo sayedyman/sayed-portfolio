@@ -38,6 +38,20 @@ import { Logo } from "@/components/ui/Logo";
 // browser paints the start state before the transition begins (no pop at
 // the start). `will-change` promotes the overlay to its own layer so the
 // fade does not repaint the page underneath.
+//
+// SEQUENCING (8 Dec 2026): the navigation must NOT run while the overlay
+// is still fading in. The prefetched navigation renders the new page
+// almost immediately, so with only an 80ms head start the new page was
+// already visible while the overlay was at ~0.23 opacity (measured: new
+// page at t=423ms, overlay full opacity only at t=600ms) — the new
+// language ghosted through the semi-transparent overlay, which is the
+// "cut" Sayed saw in his video. The navbar therefore awaits
+// waitForEnter() (resolved by the enter transitionend, 900ms fallback)
+// before calling router.replace: the overlay reaches opacity 1 over the
+// OLD page first, the new page renders underneath it (hidden), and the
+// exit then reveals it. The added wait is ~0.4s; the switch stays ~1.3s.
+// It cannot break prefetch reuse: the prefetch is at most a few seconds
+// old when the navigation runs, far inside staleTimes.dynamic=30.
 
 type TargetLocale = "ar" | "en";
 
@@ -58,6 +72,42 @@ const LOADING_TEXT: Record<
 // Minimum time the overlay stays visible, so a fast (prefetched) switch
 // does not make it flash for a frame.
 const MIN_DISPLAY_MS = 700;
+// Fallback for the enter wait (below): the enter is 350ms after a
+// double-rAF (~2 frames), so it normally completes in ~400ms. If the
+// transitionend event never fires (throttled tab, interrupted transition),
+// resolve the wait anyway so the navigation is never stuck behind it.
+const ENTER_FALLBACK_MS = 900;
+
+type Phase = "hidden" | "entering" | "visible" | "exiting";
+
+interface LocaleTransitionContextValue {
+  isTransitioning: boolean;
+  targetLocale: TargetLocale | null;
+  startTransition: (target: TargetLocale) => void;
+  endTransition: () => void;
+  // Resolves when the enter transition has finished (overlay at opacity 1).
+  // The navbar awaits it before navigating, so the new page never renders
+  // under a semi-transparent overlay. Resolves immediately when no
+  // transition is in progress.
+  waitForEnter: () => Promise<void>;
+  // True for a grace period after a locale switch finishes. In-viewport
+  // links (navbar, hero CTA) read it to suppress their prefetch while it
+  // is true: after a switch, the remounted links point at the new locale's
+  // routes and would otherwise prefetch them immediately — a second
+  // prefetch round for routes already prefetched in the old locale.
+  // 30s matches staleTimes.dynamic: inside that window the old locale's
+  // prefetches are still fresh, so re-prefetching the same routes in the
+  // new locale is duplicate work; after it, normal prefetching resumes.
+  // This lives in the provider (root layout, survives the locale
+  // navigation) rather than in the navbar, because the navbar and the hero
+  // both read it and either may remount on the switch. It is NOT a global
+  // prefetch disable: it only ever applies around a locale switch, and a
+  // click still navigates (fetching on demand) during the cooldown.
+  linkPrefetchCoolDown: boolean;
+}
+
+// Link-prefetch cooldown after a locale switch (see the context field).
+const LINK_PREFETCH_COOLDOWN_MS = 30000;
 // Fallback unmount delay for the exit. The exit normally unmounts via the
 // transitionend event (below); this is only a safety net in case the event
 // never fires (interrupted transition). It is deliberately longer than the
@@ -68,15 +118,6 @@ const MIN_DISPLAY_MS = 700;
 // opacity 0.87 when the timeout fired on schedule but the transition
 // started late).
 const EXIT_FALLBACK_MS = 1000;
-
-type Phase = "hidden" | "entering" | "visible" | "exiting";
-
-interface LocaleTransitionContextValue {
-  isTransitioning: boolean;
-  targetLocale: TargetLocale | null;
-  startTransition: (target: TargetLocale) => void;
-  endTransition: () => void;
-}
 
 const LocaleTransitionContext =
   createContext<LocaleTransitionContextValue | null>(null);
@@ -101,19 +142,88 @@ export function LocaleTransitionProvider({
   const startedAtRef = useRef(0);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitioningRef = useRef(false);
+  // Link-prefetch cooldown state (see the context field): set when a
+  // transition finishes, cleared 30s later.
+  const [linkPrefetchCoolDown, setLinkPrefetchCoolDown] = useState(false);
+  const linkCoolDownTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(
+    null,
+  );
+  // Enter-wait plumbing (see waitForEnter): the pending promise and its
+  // resolver, plus the fallback timeout that resolves it if transitionend
+  // never fires.
+  const enterPromiseRef = useRef<Promise<void> | null>(null);
+  const enterResolveRef = useRef<(() => void) | null>(null);
+  const enterFallbackRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const resolveEnter = useCallback(() => {
+    if (enterFallbackRef.current) {
+      clearTimeout(enterFallbackRef.current);
+      enterFallbackRef.current = null;
+    }
+    enterResolveRef.current?.();
+    enterResolveRef.current = null;
+    enterPromiseRef.current = null;
+  }, []);
+
+  const waitForEnter = useCallback(() => {
+    return enterPromiseRef.current ?? Promise.resolve();
+  }, []);
+
+  // Start the post-switch link-prefetch cooldown (see the context field).
+  const startLinkCoolDown = useCallback(() => {
+    setLinkPrefetchCoolDown(true);
+    if (linkCoolDownTimeoutRef.current) {
+      clearTimeout(linkCoolDownTimeoutRef.current);
+    }
+    linkCoolDownTimeoutRef.current = setTimeout(() => {
+      setLinkPrefetchCoolDown(false);
+      linkCoolDownTimeoutRef.current = null;
+    }, LINK_PREFETCH_COOLDOWN_MS);
+  }, []);
+
+  // Shared finish path for both exit completions (transitionend and the
+  // fallback timeout): unmount the overlay AND start the link-prefetch
+  // cooldown in the same batched update, so no render ever sees the
+  // overlay gone with the cooldown still off — that one-render gap is
+  // when the remounted links would prefetch in the new locale.
+  const finishTransition = useCallback(() => {
+    setPhase("hidden");
+    setTargetLocale(null);
+    startLinkCoolDown();
+  }, [startLinkCoolDown]);
 
   const startTransition = useCallback((target: TargetLocale) => {
     if (hideTimeoutRef.current) {
       clearTimeout(hideTimeoutRef.current);
       hideTimeoutRef.current = null;
     }
+    // A previous enter wait, if any, is superseded by this new transition:
+    // drop it WITHOUT resolving, so a stale await can never fire a
+    // navigation to the old target (the newer flow navigates instead).
+    // Its fallback timeout is cleared with it.
+    if (enterFallbackRef.current) {
+      clearTimeout(enterFallbackRef.current);
+      enterFallbackRef.current = null;
+    }
+    enterResolveRef.current = null;
+    enterPromiseRef.current = null;
     startedAtRef.current = Date.now();
     transitioningRef.current = true;
     setTargetLocale(target);
+    // The navbar awaits this promise before navigating, so the new page
+    // only renders once the overlay is fully opaque. Resolved by the enter
+    // transitionend (below), or by the fallback if that never fires.
+    enterPromiseRef.current = new Promise<void>((resolve) => {
+      enterResolveRef.current = resolve;
+    });
+    enterFallbackRef.current = setTimeout(
+      resolveEnter,
+      ENTER_FALLBACK_MS,
+    );
     // Mount at opacity 0; the effect below flips to "visible" after the
     // browser has painted the start state, so the CSS transition runs.
     setPhase("entering");
-  }, []);
+  }, [resolveEnter]);
 
   const endTransition = useCallback(() => {
     if (!transitioningRef.current) return;
@@ -125,8 +235,7 @@ export function LocaleTransitionProvider({
       // finishes. This timeout only covers a transitionend that never
       // fires; it is long enough never to cut the fade short.
       hideTimeoutRef.current = setTimeout(() => {
-        setPhase("hidden");
-        setTargetLocale(null);
+        finishTransition();
       }, EXIT_FALLBACK_MS);
     };
     const elapsed = Date.now() - startedAtRef.current;
@@ -136,22 +245,29 @@ export function LocaleTransitionProvider({
     } else {
       hideTimeoutRef.current = setTimeout(hide, remaining);
     }
-  }, []);
+  }, [finishTransition]);
 
   // Unmount when the exit fade actually finishes. transitionend fires once
-  // per transitioned property; only the opacity one unmounts.
+  // per transitioned property; only the opacity one unmounts. The same
+  // event also resolves the enter wait: when the phase is "visible" and the
+  // opacity transition ends, the overlay is at opacity 1 and the navbar
+  // may navigate (the new page then renders under the opaque overlay).
   const handleTransitionEnd = useCallback(
     (e: React.TransitionEvent<HTMLDivElement>) => {
-      if (phase === "exiting" && e.propertyName === "opacity") {
+      if (e.propertyName !== "opacity") return;
+      if (phase === "visible") {
+        resolveEnter();
+        return;
+      }
+      if (phase === "exiting") {
         if (hideTimeoutRef.current) {
           clearTimeout(hideTimeoutRef.current);
           hideTimeoutRef.current = null;
         }
-        setPhase("hidden");
-        setTargetLocale(null);
+        finishTransition();
       }
     },
-    [phase],
+    [phase, resolveEnter, finishTransition],
   );
 
   // After the overlay mounts at opacity 0, flip it to visible on the next
@@ -169,10 +285,15 @@ export function LocaleTransitionProvider({
     };
   }, [phase]);
 
-  // Clear any pending hide if the provider unmounts mid-transition.
+  // Clear any pending hide / enter fallback / link cooldown if the
+  // provider unmounts mid-transition.
   useEffect(() => {
     return () => {
       if (hideTimeoutRef.current) clearTimeout(hideTimeoutRef.current);
+      if (enterFallbackRef.current) clearTimeout(enterFallbackRef.current);
+      if (linkCoolDownTimeoutRef.current) {
+        clearTimeout(linkCoolDownTimeoutRef.current);
+      }
     };
   }, []);
 
@@ -183,7 +304,14 @@ export function LocaleTransitionProvider({
 
   return (
     <LocaleTransitionContext.Provider
-      value={{ isTransitioning, targetLocale, startTransition, endTransition }}
+      value={{
+        isTransitioning,
+        targetLocale,
+        startTransition,
+        endTransition,
+        waitForEnter,
+        linkPrefetchCoolDown,
+      }}
     >
       {children}
       {phase !== "hidden" && (

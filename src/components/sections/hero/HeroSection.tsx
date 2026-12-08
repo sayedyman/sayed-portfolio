@@ -8,11 +8,20 @@ import { motion, useScroll, useTransform } from "framer-motion";
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import { localeSwitch } from "@/lib/locale-switch";
+import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
 
 export function HeroSection() {
   const t = useTranslations("hero");
   const locale = useLocale();
   const isRTL = locale === "ar";
+  // Suppress the /contact CTA prefetch around a locale switch, like the
+  // navbar links: after a switch the hero remounts in the new locale and
+  // its in-viewport /contact link would otherwise prefetch immediately —
+  // a second prefetch round for a route already prefetched in the old
+  // locale. The cooldown lives in the provider and starts when the
+  // transition finishes; a click still navigates (fetching on demand).
+  const { isTransitioning, linkPrefetchCoolDown } = useLocaleTransition();
+  const suppressCtaPrefetch = isTransitioning || linkPrefetchCoolDown;
   // Mirror the horizontal entrance direction in RTL: the name spans enter
   // from the outer edge (right in RTL, left in LTR).
   const dirSign = isRTL ? -1 : 1;
@@ -172,7 +181,11 @@ export function HeroSection() {
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.8, delay: 0.7 }}
           >
-            <CtaButton variant="primary" href="/contact">
+            <CtaButton
+              variant="primary"
+              href="/contact"
+              prefetch={suppressCtaPrefetch ? false : undefined}
+            >
               {t("workCta")}
             </CtaButton>
             <CtaButton variant="secondary" href="/#work">

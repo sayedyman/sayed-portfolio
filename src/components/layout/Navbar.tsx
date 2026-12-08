@@ -83,7 +83,8 @@ export function Navbar() {
   const [isOpen, setIsOpen] = useState(false);
   const pathname = usePathname();
   const lenis = useLenis();
-  const { startTransition, isTransitioning } = useLocaleTransition();
+  const { startTransition, waitForEnter, isTransitioning, linkPrefetchCoolDown } =
+    useLocaleTransition();
   const { activeId, setManualActiveId } = useActiveSection([
     "home",
     "work",
@@ -129,7 +130,16 @@ export function Navbar() {
     router.prefetch(url, { kind: "full" });
   };
 
-  const switchLocale = () => {
+  // Links prefetch only when neither the overlay nor the post-switch
+  // cooldown suppresses them. The cooldown lives in the provider (root
+  // layout, survives the locale navigation) and starts the moment a
+  // transition finishes, in the same batched update that unmounts the
+  // overlay — so no render ever sees the overlay gone with the cooldown
+  // still off, which is when the remounted links would prefetch in the
+  // new locale. See the provider for why the window is 30s.
+  const suppressLinkPrefetch = isTransitioning || linkPrefetchCoolDown;
+
+  const switchLocale = async () => {
     // Mark the switch so the new locale's hero/sections skip their enter
     // animations and appear at full opacity immediately.
     localeSwitch.justSwitched = true;
@@ -139,18 +149,17 @@ export function Navbar() {
     // language; it fades out when the new locale's page loads, revealing
     // the new language as it disappears.
     startTransition(nextLocale);
-    // Let the overlay's enter transition start before the navigation
-    // render blocks the main thread: the enter is kicked off by a double
-    // requestAnimationFrame (~2 frames), and the prefetched navigation
-    // renders the new page immediately, starving that rAF — measured: the
-    // enter had not started 500ms after the click, so the 700ms minimum
-    // expired first and the exit cut the enter short (overlay peaked at
-    // 0.84, never reaching full opacity). An 80ms head start is enough for
-    // the enter to begin on the compositor, after which it runs smoothly
-    // regardless of main-thread work.
-    setTimeout(() => {
-      router.replace(url);
-    }, 80);
+    // Wait until the overlay has FULLY faded in (opacity 1) before
+    // navigating. The prefetched navigation renders the new page almost
+    // immediately, so navigating earlier shows the new page through the
+    // still-transparent overlay (measured: new page visible at overlay
+    // opacity 0.23, full opacity only ~180ms later). The enter is 0.35s,
+    // so this adds ~0.4s and the switch stays ~1.3s total. The wait is
+    // resolved by the enter transitionend (900ms fallback), and it cannot
+    // break prefetch reuse: the prefetch is at most a few seconds old
+    // when the navigation runs, far inside staleTimes.dynamic=30.
+    await waitForEnter();
+    router.replace(url);
   };
 
   const isLinkActive = (link: (typeof navLinks)[number]) => {
@@ -213,7 +222,14 @@ export function Navbar() {
     const isHome = pathname === "/";
 
     if (hashIndex === -1) {
-      if (isHome) {
+      // Only the logo (href "/" or "/ar") scrolls to top on the homepage.
+      // Any other non-hash link (/certificates, /contact) must navigate
+      // normally: the previous check intercepted every non-hash href on the
+      // homepage, so Certificates and Contact did nothing there (they just
+      // scrolled to top). This restores origin/main's behaviour (main only
+      // intercepted href === "/" and "/#" links), adapted for the /ar prefix.
+      const isLogo = href === "/" || href === "/ar";
+      if (isLogo && isHome) {
         e.preventDefault();
         if (lenis) {
           lenis.start();
@@ -270,7 +286,7 @@ export function Navbar() {
               ? "mt-3 sm:mt-5 max-w-4xl bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6" 
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
-            <Link href="/" prefetch={isTransitioning ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
+            <Link href="/" prefetch={suppressLinkPrefetch ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
               <Logo 
                 className="h-full w-auto max-w-full text-foreground group-hover:scale-[1.03] group-hover:opacity-90 touch-active transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-md"
                 preserveAspectRatio="xMinYMid meet"
@@ -284,13 +300,14 @@ export function Navbar() {
                   <Link 
                     key={link.key}
                     href={link.href} 
-                    // While the locale-switch overlay is up, do not let the
-                    // navbar links prefetch their routes (certificates,
-                    // contact, home): the switch remounts the navbar and
-                    // the links would otherwise fire a prefetch round in
-                    // the new locale mid-switch. Prefetch resumes normally
-                    // once the transition ends.
-                    prefetch={isTransitioning ? false : undefined}
+                    // While the locale-switch overlay is up (and for a
+                    // grace period after it ends), do not let the navbar
+                    // links prefetch their routes (certificates, contact,
+                    // home): the switch remounts the navbar and the links
+                    // would otherwise fire a prefetch round in the new
+                    // locale. Prefetch resumes normally 30s after the
+                    // transition ends (see linkPrefetchCoolDown).
+                    prefetch={suppressLinkPrefetch ? false : undefined}
                     onClick={(e) => {
                       handleScroll(e);
                       if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -318,7 +335,7 @@ export function Navbar() {
                 {t("otherLanguage")}
               </button>
               <ThemeToggle />
-              <Link href="/contact" prefetch={isTransitioning ? false : undefined} passHref className="cursor-pointer">
+              <Link href="/contact" prefetch={suppressLinkPrefetch ? false : undefined} passHref className="cursor-pointer">
                 <motion.div
                   initial="idle"
                   whileHover="hover"
@@ -401,7 +418,7 @@ export function Navbar() {
                     <motion.div key={link.key} variants={linkVariants}>
                       <Link 
                         href={link.href} 
-                        prefetch={isTransitioning ? false : undefined}
+                        prefetch={suppressLinkPrefetch ? false : undefined}
                         onClick={(e) => {
                           handleMobileLinkClick(e);
                           if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -435,7 +452,7 @@ export function Navbar() {
                     </div>
                   </motion.div>
                   <motion.div variants={linkVariants} className="flex flex-col gap-4 w-full">
-                    <Link href="/contact" prefetch={isTransitioning ? false : undefined} passHref onClick={handleMobileLinkClick} className="w-full">
+                    <Link href="/contact" prefetch={suppressLinkPrefetch ? false : undefined} passHref onClick={handleMobileLinkClick} className="w-full">
                       <MagneticButton className="w-full justify-center px-8 py-4 text-xs font-semibold tracking-widest uppercase touch-active">
                         {t("menuCta")}
                       </MagneticButton>
