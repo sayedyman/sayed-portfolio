@@ -323,6 +323,21 @@ export function LocaleTransitionProvider({
             // Compositor-driven transition: opacity + transform only, so
             // the fade stays smooth while the main thread is busy with
             // the navigation. Enter 0.35s ease-out, exit 0.4s ease-in-out.
+            // background-color is ALSO transitioned (300ms, matching the
+            // global rule in globals.css) — deliberately. The overlay's
+            // bg is var(--background), which resolves through the `dark`
+            // class on <html>. On a locale navigation React briefly
+            // applies the new locale's <html> className from a cached RSC
+            // payload that can predate the theme cookie, wiping `dark`
+            // for ~1 frame until next-themes re-applies it (measured
+            // 8 Dec 2026). Without a background-color transition here,
+            // this inline `transition` shorthand overrides the global
+            // background-color transition, so the overlay's bg SNAPS to
+            // light for that frame at full opacity — the white flash.
+            // With the transition, a 1-frame wipe moves the bg ~5% toward
+            // light (imperceptible) and it settles back to dark. The
+            // transitionend handler below only reacts to `opacity`, so
+            // the extra background-color transitionend events are ignored.
             opacity: isVisible ? 1 : 0,
             transform: isVisible
               ? "translateY(0)"
@@ -331,8 +346,8 @@ export function LocaleTransitionProvider({
                 : "translateY(16px)",
             transition:
               phase === "exiting"
-                ? "opacity 400ms ease-in-out, transform 400ms ease-in-out"
-                : "opacity 350ms ease-out, transform 350ms ease-out",
+                ? "opacity 400ms ease-in-out, transform 400ms ease-in-out, background-color 300ms cubic-bezier(0.4, 0, 0.2, 1)"
+                : "opacity 350ms ease-out, transform 350ms ease-out, background-color 300ms cubic-bezier(0.4, 0, 0.2, 1)",
             willChange: "opacity, transform",
           }}
           onTransitionEnd={handleTransitionEnd}
