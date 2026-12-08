@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { motion } from "framer-motion";
 import { Link } from "@/i18n/navigation";
 import { localeSwitch } from "@/lib/locale-switch";
@@ -36,11 +36,24 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * intro and pill label use font-sans so the Arabic body/UI text renders
  * in IBM Plex Sans Arabic. The Arabic h1/h2 letter-spacing-0 and
  * line-height-1.05 rules in globals.css override the tracking/leading
- * utilities here, per Sayed's Arabic type spec. The headline Arabic
- * wording (أصمّم / رقمية / تجارب) is a proposal — Sayed to review.
+ * utilities here, per Sayed's Arabic type spec. Arabic headline order is
+ * أصمّم / تجارب / رقمية (Sayed's call, 8 Dec 2026) with the yellow on
+ * تجارب. The hero h1 carries the .hero-headline class so Arabic renders
+ * in the wide Changa face (globals.css), because Alexandria left the
+ * Arabic headline too narrow to fill the page; nothing else uses Changa.
  */
 export function HeroSection() {
   const t = useTranslations("hero");
+  // Arabic hero size (Sayed, 8 Dec 2026): the Arabic headline words are
+  // much shorter than the English ones, so at the English --hero-size the
+  // Arabic h1 only reached ~973px vs the English 1235px (container 1332px)
+  // and the hero looked sparse. The Arabic size is ~18vw (259px at 1440px)
+  // so the h1 fills the page like the English one. The intro offset and
+  // pill width are proportional (0.51em / 1.94em), so they scale with it.
+  // English keeps the original 13.5vw.
+  const locale = useLocale();
+  const heroSize =
+    locale === "ar" ? "clamp(3rem, 18vw, 16.25rem)" : "clamp(3rem, 13.5vw, 11.25rem)";
   // Suppress the /contact pill prefetch around a locale switch, like the
   // navbar links and main hero's CTA: after a switch the hero remounts in
   // the new locale and its in-viewport /contact link would otherwise
@@ -64,10 +77,10 @@ export function HeroSection() {
     <section
       id="home"
       className="relative overflow-hidden bg-[#050505] text-white"
-      style={{ "--hero-size": "clamp(3rem, 13.5vw, 11.25rem)" } as React.CSSProperties}
+      style={{ "--hero-size": heroSize } as React.CSSProperties}
     >
       <div className="mx-auto w-full max-w-[1332px] px-5 pt-28 pb-16 sm:px-8 md:pt-32 lg:pt-36 lg:pb-20">
-        <h1 className="w-fit font-heading uppercase leading-[0.85] tracking-[-0.05em]">
+        <h1 className="hero-headline w-fit font-heading uppercase leading-[0.85] tracking-[-0.05em]">
           {/* Row 1: headline first line + CTA pill */}
           <span className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
             <motion.span
