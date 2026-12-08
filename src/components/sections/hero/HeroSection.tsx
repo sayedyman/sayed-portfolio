@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { useTranslations } from "next-intl";
+import { useTranslations, useLocale } from "next-intl";
 import Image from "next/image";
 import { AnimatePresence, motion, useMotionValue } from "framer-motion";
 import { Link } from "@/i18n/navigation";
@@ -53,6 +53,11 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  */
 export function HeroSection() {
   const t = useTranslations("hero");
+  const locale = useLocale();
+  // AR only (Sayed, 8 Dec 2026): raise the pill ~8px above تجارب — the
+  // wrapper's bottom padding goes from pb-1 (4px) to pb-3 (12px) in Arabic
+  // so the pill sits clear of the yellow word below it. English keeps pb-1.
+  const pillWrapPadding = locale === "ar" ? "pb-3" : "pb-1";
   // Intro portrait preview: position lives in motion values so following
   // the mouse does not re-render the hero on every mousemove; only the
   // visibility boolean is state. The preview is 112px, offset 24px to the
@@ -129,7 +134,7 @@ export function HeroSection() {
               {t("headlineFirst")}
             </motion.span>
             <motion.span
-              className="block shrink-0 pb-1"
+              className={`block shrink-0 ${pillWrapPadding}`}
               initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
@@ -219,6 +224,7 @@ export function HeroSection() {
         {showPreview && (
           <motion.div
             aria-hidden="true"
+            dir="ltr"
             className="pointer-events-none fixed left-0 top-0 z-[100]"
             style={{ x: previewX, y: previewY }}
             initial={{ opacity: 0, scale: 0.8 }}
@@ -230,13 +236,18 @@ export function HeroSection() {
               {/* Face-centred crop of the full-body portrait (734x1024):
                   rendered at 258x359 (0.35x) so the ~200px head is ~70px,
                   then translated so the face centre (130, 81) lands on the
-                  circle centre (56, 56). */}
+                  circle centre (56, 56). The img is absolutely positioned
+                  at the circle's physical top-left (and the subtree is
+                  dir="ltr") so the crop anchors the same in RTL: an inline
+                  img would sit at the inline-start (right in Arabic) and
+                  the -74px translate would crop the photo's far right edge
+                  instead of the face. */}
               <Image
                 src="/hero-portrait-real.jpg"
                 alt={t("portraitAlt")}
                 width={258}
                 height={359}
-                className="h-[359px] w-[258px] max-w-none"
+                className="absolute left-0 top-0 h-[359px] w-[258px] max-w-none"
                 style={{ transform: "translate(-74px, -25px)" }}
               />
             </div>
