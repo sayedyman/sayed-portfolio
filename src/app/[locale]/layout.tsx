@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Inter, Alexandria, IBM_Plex_Sans_Arabic, Changa } from "next/font/google";
+import { Inter, Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
 import { getMessages, getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
@@ -29,18 +29,6 @@ const plexArabic = IBM_Plex_Sans_Arabic({
   variable: "--font-arabic-sans",
   subsets: ["arabic"],
   weight: ["400", "500", "600", "700"],
-});
-
-// Changa (ExtraBold) is the wide Arabic display face for the hero headline
-// ONLY (Sayed, 8 Dec 2026): the Arabic headline words are much narrower
-// than the English ones, so Alexandria left the hero looking sparse. Changa
-// is loaded at 700 + 800 (it tops out at 800; the yellow line's font-black
-// 900 renders at 800). It is scoped to the hero h1 via .hero-headline in
-// globals.css — no other Arabic text uses it.
-const changa = Changa({
-  variable: "--font-arabic-hero",
-  subsets: ["arabic"],
-  weight: ["700", "800"],
 });
 
 export const dynamicParams = false;
@@ -158,7 +146,7 @@ export default async function LocaleLayout({
     <html
       lang={locale}
       dir={locale === "ar" ? "rtl" : "ltr"}
-      className={`${inter.variable} ${alexandria.variable} ${plexArabic.variable} ${changa.variable} antialiased${themeClass}`}
+      className={`${inter.variable} ${alexandria.variable} ${plexArabic.variable} antialiased${themeClass}`}
       suppressHydrationWarning
     >
       <head />
