@@ -59,11 +59,14 @@ export function HeroSection() {
   // so the pill sits clear of the yellow word below it. English keeps pb-1.
   const pillWrapPadding = locale === "ar" ? "pb-3" : "pb-1";
   // AR only (Sayed, 9 Dec 2026): the pill label "لنعمل معا" is
-  // font-weight 700 at 17px, and the label + arrow are centred in the
-  // pill (items-center + justify-center, symmetric padding) instead of
-  // left-aligned. English keeps text-sm / font-semibold and the
-  // left-aligned layout.
-  const pillAlign = locale === "ar" ? "items-center justify-center" : "items-start";
+  // font-weight 700 at 17px. The label is centred in the pill, but the
+  // arrow is NOT centred under it: it sits at the label's right edge
+  // (inline-start), like the "كل المشاريع" CtaButton style Sayed pointed
+  // to. So the label + arrow live in a fit-content wrapper that is
+  // centred in the pill, and the arrow aligns to the wrapper's start
+  // (self-start = right in RTL). English keeps the left-aligned stacked
+  // layout (text-sm / font-semibold).
+  const pillLayout = locale === "ar" ? "items-center justify-center" : "flex-col items-start";
   const pillPadding = locale === "ar" ? "lg:ps-[56px]" : "lg:ps-[79px]";
   const pillLabel = locale === "ar" ? "text-[17px] font-bold" : "text-sm font-semibold";
   // Intro portrait preview: position lives in motion values so following
@@ -150,20 +153,21 @@ export function HeroSection() {
               <Link
                 href="/contact"
                 prefetch={suppressPillPrefetch ? false : undefined}
-                className={`flex flex-col ${pillAlign} rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
+                className={`flex ${pillLayout} rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
               >
-                <span className={`whitespace-nowrap ${pillLabel} uppercase leading-[1] tracking-[0.1em]`}>
-                  {t("workCta")}
-                </span>
-                <svg
-                  width="22"
-                  height="22"
-                  viewBox="0 0 22 22"
-                  fill="none"
-                  xmlns="http://www.w3.org/2000/svg"
-                  aria-hidden="true"
-                  className="mt-1 rtl:-scale-x-100"
-                >
+                <span className={locale === "ar" ? "flex flex-col" : "contents"}>
+                  <span className={`whitespace-nowrap ${pillLabel} uppercase leading-[1] tracking-[0.1em]`}>
+                    {t("workCta")}
+                  </span>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    className={`mt-1 rtl:-scale-x-100 ${locale === "ar" ? "self-start" : ""}`}
+                  >
                   <path
                     d="M6.41667 6.41667H15.5833V15.5833"
                     stroke="#050505"
@@ -179,6 +183,7 @@ export function HeroSection() {
                     strokeLinejoin="round"
                   />
                 </svg>
+                </span>
               </Link>
             </motion.span>
           </span>
