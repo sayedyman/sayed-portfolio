@@ -14,7 +14,13 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * Hero section rebuilt from the Figma design "Nwe-Hero section"
  * (file xh39O4wodawwyrmiNUbYmu, node 31:3).
  *
- * Dark-only section (#050505) with the giant Inter headline
+ * Theme-aware section (Sayed, 9 Dec 2026): it follows the site theme
+ * instead of staying dark. Background and headline use bg-background /
+ * text-foreground (#f8f8f6 / #111111 in light, #050505 / white in dark),
+ * the yellow DIGITAL uses text-primary (#F4CC00 in light, #FFE500 in
+ * dark), the intro uses text-muted-foreground, and the pill uses the
+ * primary tokens. The old hero on main was already theme-aware; this
+ * brings the new hero in line.
  * "I DESIGN / DIGITAL / EXPERIENCES", the intro paragraph and the
  * yellow "Let's Work Together" pill. The site Navbar is kept as-is;
  * this component is only the headline block.
@@ -129,7 +135,7 @@ export function HeroSection() {
     <>
     <section
       id="home"
-      className="relative overflow-hidden bg-[#050505] text-white"
+      className="relative overflow-hidden bg-background text-foreground"
       style={{ "--hero-size": "clamp(3rem, 13.5vw, 11.25rem)" } as React.CSSProperties}
     >
       <div className="mx-auto w-full max-w-[1332px] px-5 pt-28 pb-16 sm:px-8 md:pt-32 lg:pt-36 lg:pb-20">
@@ -153,7 +159,7 @@ export function HeroSection() {
               <Link
                 href="/contact"
                 prefetch={suppressPillPrefetch ? false : undefined}
-                className={`flex ${pillLayout} rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
+                className={`flex ${pillLayout} rounded-full bg-primary px-6 py-4 font-sans text-primary-foreground transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
               >
                 <span className={locale === "ar" ? "flex flex-col" : "contents"}>
                   <span className={`whitespace-nowrap ${pillLabel} uppercase leading-[1] tracking-[0.1em]`}>
@@ -170,14 +176,14 @@ export function HeroSection() {
                   >
                   <path
                     d="M6.41667 6.41667H15.5833V15.5833"
-                    stroke="#050505"
+                    stroke="currentColor"
                     strokeWidth="1.375"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
                   <path
                     d="M6.41667 15.5833L15.5833 6.41667"
-                    stroke="#050505"
+                    stroke="currentColor"
                     strokeWidth="1.375"
                     strokeLinecap="round"
                     strokeLinejoin="round"
@@ -191,7 +197,7 @@ export function HeroSection() {
           {/* Row 2: intro + headline second line */}
           <span className="mt-2 flex flex-col gap-6 lg:mt-0 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <motion.span
-              className="block w-full max-w-[391px] font-sans text-base normal-case leading-[1.5] tracking-normal text-[#a0a0a0] lg:ms-[calc(var(--hero-size)*0.51)]"
+              className="block w-full max-w-[391px] font-sans text-base normal-case leading-[1.5] tracking-normal text-muted-foreground lg:ms-[calc(var(--hero-size)*0.51)]"
               initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
@@ -201,15 +207,15 @@ export function HeroSection() {
             >
               <span className="block">
                 {t("introGreeting")}{" "}
-                <span className="font-semibold text-white">{t("introName")}</span>
+                <span className="font-semibold text-foreground">{t("introName")}</span>
               </span>
-              <span className="block font-semibold text-white">
+              <span className="block font-semibold text-foreground">
                 {t("eyebrow")}
               </span>
               <span className="block">{t("intro")}</span>
             </motion.span>
             <motion.span
-              className="block text-end font-black text-[#ffe500] text-[length:var(--hero-size)]"
+              className="block text-end font-black text-primary text-[length:var(--hero-size)]"
               initial={skip ? false : { opacity: 0, y: 30 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 1, delay: 0.3, ease: EASE }}
@@ -245,7 +251,7 @@ export function HeroSection() {
             exit={{ opacity: 0, scale: 0.8 }}
             transition={{ duration: 0.25, ease: EASE }}
           >
-            <div className="relative h-[112px] w-[112px] overflow-hidden rounded-full ring-2 ring-white/25 shadow-xl shadow-black/40">
+            <div className="relative h-[112px] w-[112px] overflow-hidden rounded-full ring-2 ring-foreground/20 shadow-xl shadow-black/40">
               {/* Face-centred crop of the full-body portrait (734x1024):
                   rendered at 258x359 (0.35x) so the ~200px head is ~70px,
                   then translated so the face centre (130, 81) lands on the
