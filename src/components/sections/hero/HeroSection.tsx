@@ -250,6 +250,22 @@ export function HeroSection() {
         </h1>
       </div>
     </section>
+      {/* Preload the portrait (Sayed, 9 Dec 2026): the hover portrait only
+          mounts on first hover, so without this the browser would have to
+          fetch + optimize the image at hover time (2.4s locally, 5-10s on
+          Vercel cold), leaving an empty circle. This hidden priority Image
+          warms the cache at page load, so the hover portrait appears
+          instantly. Same src/dimensions as the visible portrait so the
+          cached optimized image is reused. */}
+      <div aria-hidden="true" className="hidden">
+        <Image
+          src="/hero-portrait-real.jpg"
+          alt=""
+          width={258}
+          height={359}
+          priority
+        />
+      </div>
       {/* Cursor-following portrait preview for the intro hover. Rendered
           outside the section so it is never clipped, fixed to the
           viewport, pointer-events-none so it never intercepts clicks. */}
