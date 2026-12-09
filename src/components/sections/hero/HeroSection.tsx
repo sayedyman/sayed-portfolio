@@ -58,6 +58,14 @@ export function HeroSection() {
   // wrapper's bottom padding goes from pb-1 (4px) to pb-3 (12px) in Arabic
   // so the pill sits clear of the yellow word below it. English keeps pb-1.
   const pillWrapPadding = locale === "ar" ? "pb-3" : "pb-1";
+  // AR only (Sayed, 9 Dec 2026): the pill label "لنعمل معا" is
+  // font-weight 700 at 17px, and the label + arrow are centred in the
+  // pill (items-center + justify-center, symmetric padding) instead of
+  // left-aligned. English keeps text-sm / font-semibold and the
+  // left-aligned layout.
+  const pillAlign = locale === "ar" ? "items-center justify-center" : "items-start";
+  const pillPadding = locale === "ar" ? "lg:ps-[56px]" : "lg:ps-[79px]";
+  const pillLabel = locale === "ar" ? "text-[17px] font-bold" : "text-sm font-semibold";
   // Intro portrait preview: position lives in motion values so following
   // the mouse does not re-render the hero on every mousemove; only the
   // visibility boolean is state. The preview is 112px, offset 24px to the
@@ -142,9 +150,9 @@ export function HeroSection() {
               <Link
                 href="/contact"
                 prefetch={suppressPillPrefetch ? false : undefined}
-                className="flex flex-col items-start rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 lg:ps-[79px] xl:w-[calc(var(--hero-size)*1.94)]"
+                className={`flex flex-col ${pillAlign} rounded-full bg-[#ffe500] px-6 py-4 font-sans text-[#050505] transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
               >
-                <span className="whitespace-nowrap text-sm font-semibold uppercase leading-[1] tracking-[0.1em]">
+                <span className={`whitespace-nowrap ${pillLabel} uppercase leading-[1] tracking-[0.1em]`}>
                   {t("workCta")}
                 </span>
                 <svg
