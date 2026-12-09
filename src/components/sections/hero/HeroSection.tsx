@@ -56,6 +56,11 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * never clips it), gated to fine pointers (mouse only, no touch), and
  * animated with framer-motion (fade + scale in/out). The portrait is
  * /hero-portrait-real.jpg, the same cinematic portrait as the About page.
+ *
+ * Discoverability (Sayed, 9 Dec 2026): the hover is a hidden
+ * interaction, so the name carries a subtle dotted underline and the
+ * intro block uses cursor-pointer, signalling that hovering the name
+ * reveals the portrait.
  */
 export function HeroSection() {
   const t = useTranslations("hero");
@@ -197,7 +202,7 @@ export function HeroSection() {
           {/* Row 2: intro + headline second line */}
           <span className="mt-2 flex flex-col gap-6 lg:mt-0 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
             <motion.span
-              className="block w-full max-w-[391px] font-sans text-base normal-case leading-[1.5] tracking-normal text-muted-foreground lg:ms-[calc(var(--hero-size)*0.51)]"
+              className="block w-full max-w-[391px] cursor-pointer font-sans text-base normal-case leading-[1.5] tracking-normal text-muted-foreground lg:ms-[calc(var(--hero-size)*0.51)]"
               initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
@@ -207,7 +212,7 @@ export function HeroSection() {
             >
               <span className="block">
                 {t("introGreeting")}{" "}
-                <span className="font-semibold text-foreground">{t("introName")}</span>
+                <span className="font-semibold text-foreground underline decoration-dotted underline-offset-4 decoration-foreground/40">{t("introName")}</span>
               </span>
               <span className="block font-semibold text-foreground">
                 {t("eyebrow")}
