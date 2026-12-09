@@ -310,6 +310,30 @@ html.lenis, html.lenis body {
   }
 }
 
+/* Hero intro name (Sayed, 9 Dec 2026): pulse the dotted underline so it
+   draws the eye to the hidden portrait-on-hover interaction. Only the
+   decoration colour animates, not the name text; theme-aware via
+   color-mix on --foreground. Stops on first hover (the component removes
+   the class), so it never animates forever. */
+@keyframes underline-pulse {
+  0%, 100% {
+    text-decoration-color: color-mix(in srgb, var(--foreground) 40%, transparent);
+  }
+  50% {
+    text-decoration-color: color-mix(in srgb, var(--foreground) 6%, transparent);
+  }
+}
+
+.animate-underline-pulse {
+  animation: underline-pulse 1.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-underline-pulse {
+    animation: none;
+  }
+}
+
 /* Case study prose paragraph spacing */
 .prose-p > p {
   margin-bottom: 1.75em;

@@ -60,7 +60,10 @@ const EASE = [0.16, 1, 0.3, 1] as const;
  * Discoverability (Sayed, 9 Dec 2026): the hover is a hidden
  * interaction, so the name carries a subtle dotted underline and the
  * intro block uses cursor-pointer, signalling that hovering the name
- * reveals the portrait.
+ * reveals the portrait. The underline also pulses (underline-pulse
+ * keyframes in globals.css, decoration colour only) until the visitor
+ * hovers the intro once, then it goes back to its static dotted state;
+ * disabled for prefers-reduced-motion.
  */
 export function HeroSection() {
   const t = useTranslations("hero");
@@ -89,6 +92,11 @@ export function HeroSection() {
   const previewX = useMotionValue(0);
   const previewY = useMotionValue(0);
   const [showPreview, setShowPreview] = useState(false);
+  // Pulse the name's dotted underline until the visitor hovers the intro
+  // once (Sayed, 9 Dec 2026): the pulse draws the eye to the hidden
+  // portrait-on-hover; once they have hovered they have discovered it, so
+  // the underline goes back to its static dotted state.
+  const [hasHoveredIntro, setHasHoveredIntro] = useState(false);
   const finePointer = useRef(false);
   useEffect(() => {
     finePointer.current = window.matchMedia("(pointer: fine)").matches;
@@ -110,6 +118,7 @@ export function HeroSection() {
   };
   const handleIntroEnter = (e: React.MouseEvent) => {
     if (!finePointer.current) return;
+    setHasHoveredIntro(true);
     updatePreviewPos(e);
     setShowPreview(true);
   };
@@ -212,7 +221,7 @@ export function HeroSection() {
             >
               <span className="block">
                 {t("introGreeting")}{" "}
-                <span className="font-semibold text-foreground underline decoration-dotted underline-offset-4 decoration-foreground/40">{t("introName")}</span>
+                <span className={`font-semibold text-foreground underline decoration-dotted underline-offset-4 decoration-foreground/40 ${hasHoveredIntro ? "" : "animate-underline-pulse"}`}>{t("introName")}</span>
               </span>
               <span className="block font-semibold text-foreground">
                 {t("eyebrow")}
