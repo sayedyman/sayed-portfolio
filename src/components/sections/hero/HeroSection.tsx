@@ -1,203 +1,278 @@
 "use client";
 
-import { useTranslations, useLocale } from "next-intl";
-import { Container } from "@/components/layout/Container";
-import { Grid } from "@/components/layout/Grid";
-import { CtaButton } from "@/components/ui/CtaButton";
-import { motion, useScroll, useTransform } from "framer-motion";
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations, useLocale } from "next-intl";
+import Image from "next/image";
+import { AnimatePresence, motion, useMotionValue } from "framer-motion";
+import { Link } from "@/i18n/navigation";
 import { localeSwitch } from "@/lib/locale-switch";
 import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
 
+const EASE = [0.16, 1, 0.3, 1] as const;
+
+/**
+ * Hero section rebuilt from the Figma design "Nwe-Hero section"
+ * (file xh39O4wodawwyrmiNUbYmu, node 31:3).
+ *
+ * Theme-aware section (Sayed, 9 Dec 2026): it follows the site theme
+ * instead of staying dark. Background and headline use bg-background /
+ * text-foreground (#f8f8f6 / #111111 in light, #050505 / white in dark),
+ * the yellow DIGITAL uses text-primary (#F4CC00 in light, #FFE500 in
+ * dark), the intro uses text-muted-foreground, and the pill uses the
+ * primary tokens. The old hero on main was already theme-aware; this
+ * brings the new hero in line.
+ * "I DESIGN / DIGITAL / EXPERIENCES", the intro paragraph and the
+ * yellow "Let's Work Together" pill. The site Navbar is kept as-is;
+ * this component is only the headline block.
+ *
+ * Alignments (measured against the Figma frame, verified live):
+ * - The h1 is shrink-to-fit (w-fit), so DIGITAL's L and EXPERIENCES' S
+ *   share the same right edge (the widest line sets the width).
+ * - The intro starts under the D of DESIGN: its inline-start offset is
+ *   the width of "I " at the headline size (0.51em, measured).
+ * - The pill spans from the T of DIGITAL to its L: its width is the
+ *   T-to-L span (1.94em of the headline size, measured).
+ *
+ * i18n (Sayed, 8 Dec 2026): all visible text comes from the "hero"
+ * dictionary (headlineFirst/Second/Third, introGreeting, introName,
+ * eyebrow, intro, workCta). The layout mirrors in RTL through logical
+ * properties (ms/ps/text-end) and the pill arrow mirrors with
+ * rtl:-scale-x-100. The h1 uses font-heading so the Arabic headline
+ * renders in Alexandria (the html[lang="ar"] rule) while English keeps
+ * Inter (Clash Display is not loaded, so it falls back to Inter); the
+ * intro and pill label use font-sans so the Arabic body/UI text renders
+ * in IBM Plex Sans Arabic. The Arabic h1/h2 letter-spacing-0 and
+ * line-height-1.05 rules in globals.css override the tracking/leading
+ * utilities here, per Sayed's Arabic type spec. Arabic headline order is
+ * أصمّم / تجارب / رقمية (Sayed's call, 8 Dec 2026) with the yellow on
+ * تجارب. The Arabic headline is stretched with kashida (tatweel, U+0640)
+ * in the dictionary (أصـــمم / رقمية with tatweel, تجارب plain) so the
+ * headline fills the page at the original size instead of a bigger font.
+ *
+ * Intro portrait preview (Sayed, 8 Dec 2026): hovering the intro block
+ * (greeting + name + role) shows a small circular portrait at the
+ * cursor, following the mouse. It is a fixed, pointer-events-none
+ * element rendered outside the section (so the section's overflow-hidden
+ * never clips it), gated to fine pointers (mouse only, no touch), and
+ * animated with framer-motion (fade + scale in/out). The portrait is
+ * /hero-portrait-real.jpg, the same cinematic portrait as the About page.
+ */
 export function HeroSection() {
   const t = useTranslations("hero");
   const locale = useLocale();
-  const isRTL = locale === "ar";
-  // Suppress the /contact CTA prefetch around a locale switch, like the
-  // navbar links: after a switch the hero remounts in the new locale and
-  // its in-viewport /contact link would otherwise prefetch immediately —
-  // a second prefetch round for a route already prefetched in the old
-  // locale. The cooldown lives in the provider and starts when the
-  // transition finishes; a click still navigates (fetching on demand).
+  // AR only (Sayed, 8 Dec 2026): raise the pill ~8px above تجارب — the
+  // wrapper's bottom padding goes from pb-1 (4px) to pb-3 (12px) in Arabic
+  // so the pill sits clear of the yellow word below it. English keeps pb-1.
+  const pillWrapPadding = locale === "ar" ? "pb-3" : "pb-1";
+  // AR only (Sayed, 9 Dec 2026): the pill label "لنعمل معا" is
+  // font-weight 700 at 17px. The label is centred in the pill, but the
+  // arrow is NOT centred under it: it sits at the label's right edge
+  // (inline-start), like the "كل المشاريع" CtaButton style Sayed pointed
+  // to. So the label + arrow live in a fit-content wrapper that is
+  // centred in the pill, and the arrow aligns to the wrapper's start
+  // (self-start = right in RTL). English keeps the left-aligned stacked
+  // layout (text-sm / font-semibold).
+  const pillLayout = locale === "ar" ? "items-center justify-center" : "flex-col items-start";
+  const pillPadding = locale === "ar" ? "lg:ps-[56px]" : "lg:ps-[79px]";
+  const pillLabel = locale === "ar" ? "text-[17px] font-bold" : "text-sm font-semibold";
+  // Intro portrait preview: position lives in motion values so following
+  // the mouse does not re-render the hero on every mousemove; only the
+  // visibility boolean is state. The preview is 112px, offset 24px to the
+  // inline-end side of the cursor and centred on it vertically, clamped
+  // inside the viewport so it never overflows near an edge.
+  const PREVIEW_SIZE = 112;
+  const previewX = useMotionValue(0);
+  const previewY = useMotionValue(0);
+  const [showPreview, setShowPreview] = useState(false);
+  const finePointer = useRef(false);
+  useEffect(() => {
+    finePointer.current = window.matchMedia("(pointer: fine)").matches;
+  }, []);
+  const updatePreviewPos = (e: React.MouseEvent) => {
+    const x = Math.min(
+      e.clientX + 24,
+      window.innerWidth - PREVIEW_SIZE - 16,
+    );
+    const y = Math.max(
+      16,
+      Math.min(
+        e.clientY - PREVIEW_SIZE / 2,
+        window.innerHeight - PREVIEW_SIZE - 16,
+      ),
+    );
+    previewX.set(x);
+    previewY.set(y);
+  };
+  const handleIntroEnter = (e: React.MouseEvent) => {
+    if (!finePointer.current) return;
+    updatePreviewPos(e);
+    setShowPreview(true);
+  };
+  const handleIntroMove = (e: React.MouseEvent) => {
+    updatePreviewPos(e);
+  };
+  const handleIntroLeave = () => setShowPreview(false);
+  // Suppress the /contact pill prefetch around a locale switch, like the
+  // navbar links and main hero's CTA: after a switch the hero remounts in
+  // the new locale and its in-viewport /contact link would otherwise
+  // prefetch immediately — a second prefetch round for a route already
+  // prefetched in the old locale. The cooldown lives in the provider and
+  // starts when the transition finishes; a click still navigates (fetching
+  // on demand).
   const { isTransitioning, linkPrefetchCoolDown } = useLocaleTransition();
-  const suppressCtaPrefetch = isTransitioning || linkPrefetchCoolDown;
-  // Mirror the horizontal entrance direction in RTL: the name spans enter
-  // from the outer edge (right in RTL, left in LTR).
-  const dirSign = isRTL ? -1 : 1;
-  const heroRef = useRef(null);
-  const { scrollYProgress } = useScroll({
-    target: heroRef,
-    offset: ["start start", "end start"],
-  });
-
+  const suppressPillPrefetch = isTransitioning || linkPrefetchCoolDown;
   // After a locale switch, skip the mount animations so the hero appears at
   // full opacity immediately instead of fading in from invisible. Captured
   // once on mount (lazy state initializer); cleared in an effect so every
   // component mounting on the new locale sees the flag. Normal mounts still
-  // animate.
+  // animate. Same pattern as main's hero.
   const [skip] = useState(() => localeSwitch.justSwitched);
   useEffect(() => {
     if (skip) localeSwitch.justSwitched = false;
   }, [skip]);
 
-  const y = useTransform(scrollYProgress, [0, 1], ["0%", "50%"]);
-  const opacity = useTransform(scrollYProgress, [0, 1], [1, 0]);
-
   return (
-    <section 
+    <>
+    <section
       id="home"
-      ref={heroRef}   
-      className="relative min-h-auto lg:min-h-[100dvh] flex flex-col justify-start lg:justify-center pt-20 md:pt-24 lg:pt-28 pb-20 md:pb-28 lg:pb-12 overflow-hidden bg-background"
+      className="relative overflow-hidden bg-background text-foreground"
+      style={{ "--hero-size": "clamp(3rem, 13.5vw, 11.25rem)" } as React.CSSProperties}
     >
-      <Container className="relative z-10 flex-1 flex flex-col justify-start lg:justify-center">
-        <Grid className="h-full items-center relative">
-          
-          {/* Social Links - Absolute Start */}
-          <motion.div 
-            className="absolute start-0 top-1/2 -translate-y-1/2 hidden lg:flex flex-col gap-8 text-[10px] font-medium text-muted-foreground uppercase tracking-[0.2em]"
-            style={{ opacity }}
-          >
-            {[
-              { name: "LinkedIn", href: "https://www.linkedin.com/in/sayed-ayman/" },
-              { name: "Behance", href: "https://www.behance.net/sayedelghanam1" },
-              { name: "GitHub", href: "https://github.com/sayedyman" }
-            ].map((social) => (
-              <a 
-                key={social.name}
-                href={social.href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={t("socialProfileLabel", { name: social.name })}
-                className="opacity-70 hover:opacity-100 hover:text-foreground dark:hover:text-primary transition-all duration-300 ease-out hover:-translate-x-0.5 rtl:hover:translate-x-0.5 dark:hover:drop-shadow-[0_0_8px_rgba(255,229,0,0.25)] [writing-mode:vertical-lr] rotate-180"
-              >
-                {social.name}
-              </a>
-            ))}
-          </motion.div>
-
-          {/* Main Typography Layer */}
-          <div className="col-span-4 md:col-span-8 lg:col-span-12 z-20 pointer-events-none mt-6 md:mt-0 relative">
-            <motion.div
+      <div className="mx-auto w-full max-w-[1332px] px-5 pt-28 pb-16 sm:px-8 md:pt-32 lg:pt-36 lg:pb-20">
+        <h1 className="w-fit font-heading uppercase leading-[0.85] tracking-[-0.05em]">
+          {/* Row 1: headline first line + CTA pill */}
+          <span className="flex flex-col items-start gap-6 lg:flex-row lg:items-end lg:justify-between lg:gap-8">
+            <motion.span
+              className="block font-bold text-[length:var(--hero-size)]"
+              initial={skip ? false : { opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.2, ease: EASE }}
+            >
+              {t("headlineFirst")}
+            </motion.span>
+            <motion.span
+              className={`block shrink-0 ${pillWrapPadding}`}
               initial={skip ? false : { opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.8, delay: 0.2 }}
-              className="mb-8 flex flex-col gap-3 md:gap-4 ps-1 lg:ps-16"
+              transition={{ duration: 0.8, delay: 0.5, ease: EASE }}
             >
-              <div className="flex items-center gap-4 text-[10px] md:text-xs font-medium uppercase tracking-[0.2em] text-muted-foreground">
-                <span className="w-8 md:w-12 h-[1px] bg-primary"></span>
-                <span>{t("eyebrow")}</span>
-              </div>
-              <div className="text-sm md:text-base text-muted-foreground max-w-[85vw] md:max-w-xl lg:max-w-2xl leading-relaxed font-editorial ps-12 md:ps-16 text-balance">
-                {t("intro")}
-              </div>
-            </motion.div>
-            
-            {/* Hero name — ARABIC ONLY grid (Sayed, 8 Dec 2026): on large
-                screens the two Arabic lines form a grid so ال of الغنام
-                sits exactly under the د of السيد — the first line (auto
-                column) sits at the inline start (right in RTL) and the
-                second line (1fr column) aligns its inline-start edge
-                (right in RTL) to the column boundary. English keeps the
-                original main layout (flex column, second line centred);
-                the grid classes must NOT leak into English. Mobile keeps
-                the stacked/centered layout in both locales. */}
-            <h1 className={`flex flex-col font-heading font-medium uppercase leading-[0.85] tracking-tighter text-[clamp(2.5rem,14vw,12.5vw)] md:text-[13vw] lg:text-[12.5vw] lg:ps-12 overflow-hidden${isRTL ? " lg:grid lg:grid-cols-[auto_1fr]" : ""}`}>
-              <motion.span 
-                className={`block mix-blend-difference z-30 relative${isRTL ? " lg:col-start-1 lg:row-start-1" : ""}`}
-                initial={skip ? false : { opacity: 0, x: -50 * dirSign }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 1.2, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+              <Link
+                href="/contact"
+                prefetch={suppressPillPrefetch ? false : undefined}
+                className={`flex ${pillLayout} rounded-full bg-primary px-6 py-4 font-sans text-primary-foreground transition-transform duration-300 hover:scale-[1.03] lg:px-[56px] lg:py-4 ${pillPadding} xl:w-[calc(var(--hero-size)*1.94)]`}
               >
-                {t("nameFirst")}
-              </motion.span>
-              <motion.span
-                // FINDING-011: light-mode-only darker gold (#8a6d00, 4.63:1
-                // on #f8f8f6) so the wordmark passes WCAG AA large-text
-                // contrast; dark mode keeps the brand yellow #FFE500.
-                // Kept in BOTH locales (approved fix, do not revert).
-                // -ms-[0.65em] is ARABIC ONLY (Sayed, 7 Dec 2026): the ال
-                // (alif+lam) of الغنام sits exactly under the د of السيد.
-                // Measured at 1440px: د spans 760.7-876.5px (centre 818.6),
-                // ال spans 657.7-775.1px (centre 716.4) before the shift;
-                // the two are near-identical in width (~116px), so a 0.65em
-                // inline-start shift centres the ال under the د. English
-                // keeps the original main layout (lg:text-center, no grid,
-                // no -ms shift).
-                className={
-                  isRTL
-                    ? "block text-end lg:col-start-2 lg:row-start-2 lg:justify-self-start lg:-ms-[0.65em] text-[#8a6d00] dark:text-primary z-30 relative"
-                    : "block text-end lg:text-center text-[#8a6d00] dark:text-primary z-30 relative"
-                }
-                initial={skip ? false : { opacity: 0, x: 50 * dirSign }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 1.2, delay: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              >
-                {t("nameLast")}
-              </motion.span>
-            </h1>
-          </div>
+                <span className={locale === "ar" ? "flex flex-col" : "contents"}>
+                  <span className={`whitespace-nowrap ${pillLabel} uppercase leading-[1] tracking-[0.1em]`}>
+                    {t("workCta")}
+                  </span>
+                  <svg
+                    width="22"
+                    height="22"
+                    viewBox="0 0 22 22"
+                    fill="none"
+                    xmlns="http://www.w3.org/2000/svg"
+                    aria-hidden="true"
+                    className={`mt-1 rtl:-scale-x-100 ${locale === "ar" ? "self-start" : ""}`}
+                  >
+                  <path
+                    d="M6.41667 6.41667H15.5833V15.5833"
+                    stroke="currentColor"
+                    strokeWidth="1.375"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                  <path
+                    d="M6.41667 15.5833L15.5833 6.41667"
+                    stroke="currentColor"
+                    strokeWidth="1.375"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                </svg>
+                </span>
+              </Link>
+            </motion.span>
+          </span>
 
-          {/* Portrait Image Layer */}
-          <motion.div 
-            className="col-span-4 md:col-span-8 lg:col-span-none relative lg:absolute end-0 lg:end-12 top-auto lg:top-[40%] translate-y-0 lg:-translate-y-1/2 w-full max-w-[420px] lg:w-[380px] aspect-square sm:aspect-[4/5] z-10 pointer-events-none mt-12 md:mt-16 lg:mt-0 mx-auto lg:mx-0"
-            style={{ y }}
-            initial={skip ? false : { opacity: 0, scale: 0.95 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 1.5, delay: 0.1, ease: [0.16, 1, 0.3, 1] }}
+          {/* Row 2: intro + headline second line */}
+          <span className="mt-2 flex flex-col gap-6 lg:mt-0 lg:flex-row lg:items-center lg:justify-between lg:gap-8">
+            <motion.span
+              className="block w-full max-w-[391px] font-sans text-base normal-case leading-[1.5] tracking-normal text-muted-foreground lg:ms-[calc(var(--hero-size)*0.51)]"
+              initial={skip ? false : { opacity: 0, y: 20 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.8, delay: 0.4, ease: EASE }}
+              onMouseEnter={handleIntroEnter}
+              onMouseMove={handleIntroMove}
+              onMouseLeave={handleIntroLeave}
+            >
+              <span className="block">
+                {t("introGreeting")}{" "}
+                <span className="font-semibold text-foreground">{t("introName")}</span>
+              </span>
+              <span className="block font-semibold text-foreground">
+                {t("eyebrow")}
+              </span>
+              <span className="block">{t("intro")}</span>
+            </motion.span>
+            <motion.span
+              className="block text-end font-black text-primary text-[length:var(--hero-size)]"
+              initial={skip ? false : { opacity: 0, y: 30 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 1, delay: 0.3, ease: EASE }}
+            >
+              {t("headlineSecond")}
+            </motion.span>
+          </span>
+
+          {/* Row 3: headline third line */}
+          <motion.span
+            className="block font-bold text-[length:var(--hero-size)]"
+            initial={skip ? false : { opacity: 0, y: 30 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.4, ease: EASE }}
           >
-            <div className="relative w-full h-full overflow-hidden rounded-sm filter contrast-[1.05] saturate-[1.1] transition-all duration-1000">
-              <Image 
-                src="/sayed-portrait.jpg" 
-                alt={t("portraitAlt")} 
-                fill 
-                sizes="(max-width: 768px) 65vw, (max-width: 1024px) 40vw, 380px"
-                className="object-cover object-[center_15%]"
-                priority
-                fetchPriority="high"
+            {t("headlineThird")}
+          </motion.span>
+        </h1>
+      </div>
+    </section>
+      {/* Cursor-following portrait preview for the intro hover. Rendered
+          outside the section so it is never clipped, fixed to the
+          viewport, pointer-events-none so it never intercepts clicks. */}
+      <AnimatePresence>
+        {showPreview && (
+          <motion.div
+            aria-hidden="true"
+            dir="ltr"
+            className="pointer-events-none fixed left-0 top-0 z-[100]"
+            style={{ x: previewX, y: previewY }}
+            initial={{ opacity: 0, scale: 0.8 }}
+            animate={{ opacity: 1, scale: 1 }}
+            exit={{ opacity: 0, scale: 0.8 }}
+            transition={{ duration: 0.25, ease: EASE }}
+          >
+            <div className="relative h-[112px] w-[112px] overflow-hidden rounded-full ring-2 ring-foreground/20 shadow-xl shadow-black/40">
+              {/* Face-centred crop of the full-body portrait (734x1024):
+                  rendered at 258x359 (0.35x) so the ~200px head is ~70px,
+                  then translated so the face centre (130, 81) lands on the
+                  circle centre (56, 56). The img is absolutely positioned
+                  at the circle's physical top-left (and the subtree is
+                  dir="ltr") so the crop anchors the same in RTL: an inline
+                  img would sit at the inline-start (right in Arabic) and
+                  the -74px translate would crop the photo's far right edge
+                  instead of the face. */}
+              <Image
+                src="/hero-portrait-real.jpg"
+                alt={t("portraitAlt")}
+                width={258}
+                height={359}
+                className="absolute left-0 top-0 h-[359px] w-[258px] max-w-none"
+                style={{ transform: "translate(-74px, -25px)" }}
               />
-              <div className="absolute inset-0 bg-grain opacity-10 mix-blend-overlay pointer-events-none hidden lg:block" />
-              
-              {/* Dark Mode Overlay Treatment (Exactly as original) */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center_20%,transparent_25%,rgba(5,5,5,0.7)_60%,rgba(5,5,5,0.95)_100%)] hidden dark:block pointer-events-none" />
-              <div className="absolute bottom-0 left-0 right-0 h-3/5 bg-gradient-to-t from-background via-background/70 to-transparent hidden dark:block pointer-events-none" />
-              <div className="absolute top-0 left-0 right-0 h-[30%] bg-gradient-to-b from-background via-background/50 to-transparent hidden dark:block pointer-events-none" />
-              <div className="absolute top-0 bottom-0 left-0 w-2/5 bg-gradient-to-r from-background via-background/50 to-transparent hidden dark:block pointer-events-none" />
-              <div className="absolute top-0 bottom-0 right-0 w-2/5 bg-gradient-to-l from-background via-background/50 to-transparent hidden dark:block pointer-events-none" />
-
-              {/* Light Mode Overlay Treatment (Edge-only fade, clear center) */}
-              <div className="absolute inset-0 bg-[radial-gradient(circle_at_center_30%,transparent_45%,rgba(248,248,246,0.4)_75%,rgba(248,248,246,1)_100%)] dark:hidden pointer-events-none" />
-              <div className="absolute bottom-0 left-0 right-0 h-[25%] bg-gradient-to-t from-background via-background/80 to-transparent dark:hidden pointer-events-none" />
-              <div className="absolute top-0 left-0 right-0 h-[10%] bg-gradient-to-b from-background to-transparent dark:hidden pointer-events-none" />
-              <div className="absolute top-0 bottom-0 left-0 w-[10%] bg-gradient-to-r from-background to-transparent dark:hidden pointer-events-none" />
-              <div className="absolute top-0 bottom-0 right-0 w-[10%] bg-gradient-to-l from-background to-transparent dark:hidden pointer-events-none" />
             </div>
           </motion.div>
-
-          {/* CTA Buttons */}
-          <motion.div 
-            className="hidden md:flex col-span-4 md:col-span-8 lg:col-span-12 z-30 mt-8 lg:mt-12 flex flex-col sm:flex-row items-center gap-3 sm:gap-4 md:gap-6 ps-1 lg:ps-16 w-full [&>a]:w-full sm:[&>a]:w-auto"
-            initial={skip ? false : { opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.7 }}
-          >
-            <CtaButton
-              variant="primary"
-              href="/contact"
-              prefetch={suppressCtaPrefetch ? false : undefined}
-            >
-              {t("workCta")}
-            </CtaButton>
-            <CtaButton variant="secondary" href="/#work">
-              {t("projectsCta")}
-            </CtaButton>
-          </motion.div>
-
-        </Grid>
-      </Container>
-
-      {/* Mobile Next Section continuation gradient */}
-      <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-secondary/10 to-transparent pointer-events-none lg:hidden z-10" />
-    </section>
+        )}
+      </AnimatePresence>
+    </>
   );
 }
