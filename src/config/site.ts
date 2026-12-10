@@ -23,5 +23,5 @@ export function openGraphLocale(locale: string): 'en_US' | 'ar_AR' {
 
 export const siteConfig = {
   url: SITE_URL,
-  resumeUrl: "https://drive.google.com/file/d/1NOFKBUYVlEBckmq1eWVUZfRA3tnUug-Y/view?usp=sharing",
+  resumeUrl: "https://drive.google.com/file/d/1M4NrRNXvgCLXybWFLb_fKkN5HV5KT20A/view?usp=sharing",
 };
