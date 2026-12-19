@@ -1,6 +1,6 @@
 # Sayed Elghanam — UI/UX Designer & Design Engineer
 
-> Sayed Ayman Elghanam is a UI/UX Designer and Design Engineer based in Damanhour, Egypt. He designs websites, landing pages, and web apps, with a focus on SaaS companies, startups, digital agencies, and businesses.
+> Sayed Ayman Elghanam is a UI/UX Designer and Design Engineer based in Damanhour, Egypt. He designs SaaS products that turn complex workflows into clear experiences, from research and product logic to shipped interface. He led a 4-designer team at DEPI.
 
 ## About
 
@@ -17,7 +17,7 @@
 - Landing page design
 - App design
 - UX audit: usability reviews, website and web app design reviews, and UX and business analysis
-- Design work is delivered in Figma. Code and programming implementation is not currently a service.
+- Design and frontend implementation: I design in Figma and turn any design into working frontend code. I specialize in SaaS products and interfaces, and I also build websites, online stores, portfolios, and landing pages.
 
 ## Featured case study
 

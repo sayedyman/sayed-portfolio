@@ -1,27 +1,19 @@
 {
  "about": {
-  "currentNote": "Currently transitioning into Design Engineering, combining design thinking with front-end development to build products that are both beautiful and functional",
+  "currentNote": "I design in Figma and turn any design into working frontend code. I specialize in SaaS products and interfaces, and I also build websites, online stores, portfolios, and landing pages.",
   "eyebrow": "About Sayed",
   "faq": [
    {
-    "answer": "Website design, landing page design, app design, and UX audits — including usability reviews, website and web app design reviews, and UX and business analysis.",
-    "question": "What services do you offer?"
+    "answer": "Yes. I am a UI/UX designer and design engineer from Egypt, and I specialize in SaaS products and interfaces. I design in Figma and turn any design into working frontend code, from research and product logic to a shipped interface.",
+    "question": "Can you help me build a SaaS, in design and code?"
    },
    {
-    "answer": "Design work is delivered in Figma. Code and programming implementation is not currently one of my services. I am transitioning into Design Engineering, combining design thinking with front-end development.",
-    "question": "What do you deliver, and do you write code?"
+    "answer": "I led a team of four designers at the Digital Egypt Pioneers Initiative (DEPI) from November 2025 to July 2026, and we built ClinicFlow and Skillora, 50+ screens. I also build NASAQ, a SaaS product for merchants who sell through chat. I made its landing page, and when first-week signups came in lower than expected, just 5 merchants, I reviewed the page and found it was listing features instead of communicating value, so I rebuilt it around the merchant's problem, the product's value, and a clearer signup journey.",
+    "question": "What is your experience?"
    },
    {
-    "answer": "SaaS companies, startups, digital agencies, and businesses that need clear, usable websites and web apps.",
-    "question": "Who do you work with?"
-   },
-   {
-    "answer": "I studied Sociology at Damanhour University and graduated in 2026. I was a UI/UX Designer and Team Leader at DEPI (Digital Egypt Pioneers Initiative) from November 2025 to July 2026, leading a team of four designers.",
-    "question": "What is your background?"
-   },
-   {
-    "answer": "Use the contact page to describe your project, or reach out on LinkedIn.",
-    "question": "How do I start a project with you?"
+    "answer": "I specialize in SaaS, and I also build websites, online stores, portfolios, and landing pages, designing and implementing the frontend.",
+    "question": "What kinds of projects do you work on?"
    }
   ],
   "faqTitle": "FAQ",
@@ -215,9 +207,9 @@
   "jobs": [
    {
     "company": "Digital Egypt Pioneers Initiative (DEPI)",
-    "desc": "Participating in intensive UX/UI training focused on user research, wireframing, prototyping, usability, and product thinking while developing real-world UX case studies",
-    "period": "2026 — Present",
-    "role": "UI/UX Trainee"
+    "desc": "I led a team of four designers building ClinicFlow and Skillora, 50+ screens across user research, wireframes, and UX flows.",
+    "period": "Nov 2025 - Jul 2026",
+    "role": "UI/UX Designer & Team Leader"
    },
    {
     "company": "Freelance & Personal Projects",
@@ -267,7 +259,7 @@
   "headlineFirst": "I Design",
   "headlineSecond": "Digital",
   "headlineThird": "Experiences",
-  "intro": "I design websites for SaaS, startups, and agencies that turn their value into clear digital experiences",
+  "intro": "I design SaaS products that turn complex workflows into clear experiences, from research and product logic to shipped interface. Led a 4-designer team at DEPI.",
   "introGreeting": "Hey, I'm",
   "introName": "Sayed Ayman,",
   "nameFirst": "Sayed",
