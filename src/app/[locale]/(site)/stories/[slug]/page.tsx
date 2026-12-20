@@ -6,6 +6,10 @@ import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
 import { StoryViewsBadge } from "@/components/stories/StoryViews";
 import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
 
+// Novels/chapters added in Sanity after a deploy must render on demand;
+// the [locale] layout sets dynamicParams=false, so opt back in here.
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const data = await getStoriesData();
   return data.stories.map((s) => ({ slug: s.slug }));

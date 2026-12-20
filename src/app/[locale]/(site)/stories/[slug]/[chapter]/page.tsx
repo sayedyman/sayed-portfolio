@@ -4,6 +4,10 @@ import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
 import { ChapterReader } from "@/components/stories/ChapterReader";
 import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
 
+// Novels/chapters added in Sanity after a deploy must render on demand;
+// the [locale] layout sets dynamicParams=false, so opt back in here.
+export const dynamicParams = true;
+
 export async function generateStaticParams() {
   const data = await getStoriesData();
   return data.stories.flatMap((s) =>
