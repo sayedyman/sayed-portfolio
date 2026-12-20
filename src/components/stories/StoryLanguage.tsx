@@ -1,5 +1,7 @@
 "use client";
 
+import { StoryInline } from "@/components/stories/StoryMarkdown";
+
 // Chapter language switcher. The chapter follows the site language by
 // default, and this switcher changes the chapter text independently of
 // the site UI. It lives inside the chapter page only — the novel page
@@ -65,7 +67,7 @@ export function StoriesQuoteFooter({
   const q = locale === "en" ? quote.en : quote.ar;
   return (
     <footer className="border-t border-white/10 py-14 text-center">
-      <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200">{q.text}</p>
+      <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200"><StoryInline text={q.text} /></p>
       <p className="mt-3 text-amber-400">{q.author}</p>
     </footer>
   );

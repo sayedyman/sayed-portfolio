@@ -2,7 +2,7 @@ import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
-import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
+import { StoryMarkdown, StoryInline } from "@/components/stories/StoryMarkdown";
 import { StoryViewsBadge } from "@/components/stories/StoryViews";
 import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
 
@@ -103,7 +103,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                 <div className="p-5">
                   <p className="text-xs font-bold text-amber-400">{loc(ch.kicker, locale)}</p>
                   <h3 className="mt-1 text-lg font-extrabold leading-snug">{loc(ch.title, locale)}</h3>
-                  <p className="mt-2 text-sm leading-7 text-neutral-400">{loc(ch.teaser, locale)}</p>
+                  <p className="mt-2 text-sm leading-7 text-neutral-400"><StoryInline text={loc(ch.teaser, locale)} /></p>
                   {available && (
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
                       <span className="text-amber-300 group-hover:text-amber-200">{en ? "Read chapter →" : "اقرأ الفصل ←"}</span>

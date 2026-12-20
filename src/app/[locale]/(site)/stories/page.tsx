@@ -1,6 +1,7 @@
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
+import { StoryInline } from "@/components/stories/StoryMarkdown";
 import { getStoriesData, getFeaturedStory, loc } from "@/lib/sanity/queries/stories";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
@@ -49,7 +50,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
           <span className="inline-block rounded-full border border-amber-500/60 px-4 py-1 text-sm text-amber-300">{en ? "Educational novel · in Arabic" : "رواية تعليمية"}</span>
           <h2 className="mt-5 text-4xl font-extrabold md:text-5xl">{loc(story.title, locale)}</h2>
           <p className="mt-3 text-neutral-400">{loc(story.subtitle, locale)} · {loc(story.sourceBook, locale)}</p>
-          <p className="mt-6 text-lg leading-9 text-neutral-200">{loc(story.blurb, locale)}</p>
+          <p className="mt-6 text-lg leading-9 text-neutral-200"><StoryInline text={loc(story.blurb, locale)} /></p>
           <div className="mt-8 flex flex-wrap gap-4">
             <Link href={`/stories/${story.slug}`} className="rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
               {en ? "View the novel" : "عرض الرواية"}
@@ -69,7 +70,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
                   {s.status === "completed" ? (en ? "Completed" : "مكتملة") : (en ? "Ongoing" : "مستمرة")}
                 </span>
                 <h3 className="mt-3 text-xl font-bold group-hover:text-amber-300">{loc(s.title, locale)}</h3>
-                <p className="mt-1 text-sm text-neutral-400">{loc(s.blurb, locale)}</p>
+                <p className="mt-1 text-sm text-neutral-400"><StoryInline text={loc(s.blurb, locale)} /></p>
               </div>
             </Link>
           ))}

@@ -26,6 +26,12 @@ function inline(text: string, keyPrefix: string): React.ReactNode[] {
   });
 }
 
+// Inline-only markdown for short dashboard fields (blurb, teaser, quote):
+// pasted **bold**, *italic* and [links](url) render with site styling.
+export function StoryInline({ text }: { text: string }) {
+  return <>{inline(text, "in")}</>;
+}
+
 export function StoryMarkdown({ markdown }: { markdown: string }) {
   const blocks: React.ReactNode[] = [];
   // Dashboard text fields are plain text: pasting paragraphs separated by a
@@ -42,6 +48,14 @@ export function StoryMarkdown({ markdown }: { markdown: string }) {
   while (i < lines.length) {
     const line = lines[i].trim();
     if (!line) { i++; continue; }
+    if (/^-{3,}$/.test(line)) {
+      blocks.push(<hr key={k++} className="my-8 border-white/10" />);
+      i++; continue;
+    }
+    if (line.startsWith("# ")) {
+      blocks.push(<h2 key={k++} className="mt-12 mb-4 text-2xl font-extrabold text-amber-100">{inline(line.slice(2), `h${k}`)}</h2>);
+      i++; continue;
+    }
     if (line.startsWith("### ")) {
       blocks.push(<h3 key={k++} dir="ltr" className="mt-10 mb-3 text-left text-xl font-bold text-amber-300">{line.slice(4)}</h3>);
       i++; continue;
@@ -75,7 +89,7 @@ export function StoryMarkdown({ markdown }: { markdown: string }) {
       continue;
     }
     const buf = [line]; i++;
-    while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|>\s|[-*]\s)/.test(lines[i].trim())) {
+    while (i < lines.length && lines[i].trim() && !/^(#{1,3}\s|>\s|[-*]\s|-{3,}$)/.test(lines[i].trim())) {
       buf.push(lines[i].trim()); i++;
     }
     blocks.push(<p key={k++} className="my-4 text-lg leading-9 text-neutral-200">{inline(buf.join(" "), `p${k}`)}</p>);
