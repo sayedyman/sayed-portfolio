@@ -425,7 +425,22 @@ html.lenis, html.lenis body {
     scroll-behavior: auto !important;
   }
 }
-/* Stories pages are always dark literary; keep the shared navbar readable. */
-body:has(.stories-dark) header a,
-body:has(.stories-dark) header button { color: #f5f0e6 !important; }
-body:has(.stories-dark) header { background: rgba(10, 9, 6, 0.85); backdrop-filter: blur(12px); }
+/* Stories pages are always dark literary. The header itself does not
+   change: same site font and same link styling as everywhere else
+   (Sayed, 20 Dec 2026). Only its backdrop darkens so the unchanged
+   header stays readable, and the default text colour lightens by
+   inheritance so the active tab can still turn primary yellow. */
+body:has(.stories-dark) header {
+  background: rgba(10, 9, 6, 0.85);
+  backdrop-filter: blur(12px);
+  color: #f5f0e6;
+  font-family: var(--font-sans);
+}
+/* Scrolled pill bar follows the dark backdrop instead of light bg. */
+body:has(.stories-dark) header .bg-background\/80 {
+  background-color: rgba(10, 9, 6, 0.85);
+}
+/* Logo mark (direct svg child of its link) lightens on the dark bar. */
+body:has(.stories-dark) header a:has(> svg) svg { color: #f5f0e6; }
+/* The Hire Me CTA keeps its light pill, so its label must stay dark. */
+body:has(.stories-dark) header .animate-idle-shimmer { color: #171410 !important; }

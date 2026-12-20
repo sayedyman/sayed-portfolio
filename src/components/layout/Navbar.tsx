@@ -164,8 +164,8 @@ export function Navbar() {
   };
 
   const isLinkActive = (link: (typeof navLinks)[number]) => {
-    if (link.href === "/certificates") {
-      return pathname === "/certificates" || pathname.startsWith("/certificates/");
+    if (link.href === "/certificates" || link.href === "/stories") {
+      return pathname === link.href || pathname.startsWith(`${link.href}/`);
     }
     if (link.href.startsWith("/#")) {
       return pathname === "/" && activeId === link.id;
