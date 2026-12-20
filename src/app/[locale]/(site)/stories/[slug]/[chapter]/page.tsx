@@ -34,14 +34,15 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
     <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
       <section className="mx-auto max-w-3xl px-5 pt-36 pb-24">
         <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">{en ? "← Back to the novel" : "← العودة إلى صفحة الرواية"}</Link>
-        <span className="mt-8 block w-fit rounded-full border border-amber-500/60 px-4 py-1 text-sm text-amber-300">{ch.kicker} · {en ? "Available now" : "متاح الآن"}</span>
-        <h1 className="mt-4 text-3xl font-extrabold leading-snug md:text-5xl">{ch.title}</h1>
+        <h1 className="mt-8 text-3xl font-extrabold leading-snug md:text-5xl">{ch.title}</h1>
         <p className="mt-3 text-neutral-400">{story.title} · {story.subtitle}</p>
-        <div className="mt-5"><StoryLanguageSwitcher story={story} locale={locale} /></div>
-        {ch.pdf && (
-        <a href={ch.pdf} download className="mt-6 inline-block rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
-          {en ? "Download chapter as PDF" : "تحميل الفصل بصيغة PDF"}
-        </a>)}
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
+          <StoryLanguageSwitcher story={story} locale={locale} />
+          {ch.pdf && (
+          <a href={ch.pdf} download className="rounded-xl border border-amber-500/60 px-6 py-2 font-bold text-amber-300 transition hover:bg-amber-500/10">
+            {en ? "Download as PDF" : "تحميل بصيغة PDF"}
+          </a>)}
+        </div>
         <div className="mt-10 overflow-hidden rounded-2xl ring-1 ring-white/10">
           <Image src={ch.openerImage} alt={`افتتاحية ${ch.kicker}: ${ch.title}`} width={1000} height={1414} className="h-auto w-full" priority />
         </div>

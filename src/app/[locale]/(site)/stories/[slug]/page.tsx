@@ -4,6 +4,7 @@ import { Link } from "@/i18n/navigation";
 import { getStory, stories } from "@/data/stories";
 import { StoriesQuoteFooter, StoryLanguageSwitcher } from "@/components/stories/StoryLanguage";
 import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
+import { StoryViewsBadge } from "@/components/stories/StoryViews";
 
 export function generateStaticParams() {
   return stories.map((s) => ({ slug: s.slug }));
@@ -31,7 +32,13 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
             <h1 className="text-4xl font-extrabold leading-snug md:text-6xl">
               حين تكذب <span className="text-amber-400">الأشياء</span>
             </h1>
-            <p className="mt-4 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
+            <p className="mt-8 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
+            <div className="mt-6 flex flex-wrap gap-2" aria-label={en ? "Novel details" : "تفاصيل الرواية"}>
+              {[en ? "Ongoing" : "مستمرة", en ? `${story.chapters.length} chapters` : `${story.chapters.length} فصل`, en ? "Mystery and learning novel" : "رواية غموض وتعلّم"].map((b) => (
+                <span key={b} className="rounded-full border border-amber-500/50 px-4 py-1 text-sm font-bold text-amber-300">{b}</span>
+              ))}
+              <StoryViewsBadge slug={story.slug} locale={locale} />
+            </div>
             <div dir="rtl" className="mt-6 max-w-2xl text-start [&_p]:my-3">
               <StoryMarkdown markdown={story.blurbFull} />
             </div>
@@ -85,7 +92,6 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                   {available && (
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
                       <Link href={`/stories/${story.slug}/chapter-${ch.number}`} className="text-amber-300 hover:text-amber-200">{en ? "Read chapter →" : "اقرأ الفصل ←"}</Link>
-                      {ch.pdf && <a href={ch.pdf} download className="text-neutral-300 underline decoration-amber-500/60 underline-offset-4 hover:text-amber-200">{en ? "Download PDF" : "تحميل PDF"}</a>}
                     </div>
                   )}
                 </div>
