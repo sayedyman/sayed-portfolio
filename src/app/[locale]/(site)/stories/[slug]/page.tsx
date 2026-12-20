@@ -92,7 +92,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
 
       <footer className="border-t border-white/10 py-14 text-center">
         <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200">
-          «بعض الكتب لا تكتفي بأن تُعلمك، بل تأخذك في رحلة تجعل المعرفة تجربة لا تُنسى.»
+          «ليست كل الرحلات تحتاج إلى طريق؛ بعضها يبدأ بصفحة، وينتهي بعالم لا تريد مغادرته.»
         </p>
         <p className="mt-3 text-amber-400">— السيد الغنام</p>
       </footer>
