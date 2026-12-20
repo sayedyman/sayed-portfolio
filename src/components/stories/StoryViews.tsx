@@ -26,7 +26,7 @@ export function StoryViewsBadge({ slug, locale }: { slug: string; locale: string
   }, [slug]);
   return (
     <span className="rounded-full border border-amber-500/50 px-4 py-1 text-sm font-bold text-amber-300">
-      {en ? "Views" : "المشاهدات"}{views !== null ? ` · ${views.toLocaleString(en ? "en" : "ar-EG")}` : ""}
+      {en ? "Views" : "المشاهدات"}{views !== null ? `: ${views.toLocaleString(en ? "en" : "ar-EG")}` : ""}
     </span>
   );
 }
