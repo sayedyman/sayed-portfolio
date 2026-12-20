@@ -134,12 +134,14 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
               <StoryMarkdown markdown={loc(story.whyNovel, locale)} />
             </div>
           </div>
+          {loc(data.author.body, locale).trim() && (
           <div>
             <h2 className="text-2xl font-extrabold md:text-3xl">{loc(data.author.heading, locale)}</h2>
             <div dir={dir} className="mt-4 text-start">
               <StoryMarkdown markdown={loc(data.author.body, locale)} />
             </div>
           </div>
+          )}
         </div>
       </section>
 

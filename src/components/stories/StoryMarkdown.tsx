@@ -28,7 +28,15 @@ function inline(text: string, keyPrefix: string): React.ReactNode[] {
 
 export function StoryMarkdown({ markdown }: { markdown: string }) {
   const blocks: React.ReactNode[] = [];
-  const lines = markdown.split("\n");
+  // Dashboard text fields are plain text: pasting paragraphs separated by a
+  // single Enter (no blank line) must still render as separate paragraphs,
+  // matching the template look. Proper markdown (blank lines present, as in
+  // chapter bodies) is left untouched.
+  const normalized =
+    markdown.includes("\n") && !markdown.includes("\n\n")
+      ? markdown.replace(/\n(?!\n)/g, "\n\n")
+      : markdown;
+  const lines = normalized.split("\n");
   let i = 0;
   let k = 0;
   while (i < lines.length) {
