@@ -42,7 +42,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
         <Link href="/stories" className="text-amber-400 hover:text-amber-300">{en ? "← Back to novels" : "← العودة إلى الروايات"}</Link>
         <div className="mt-8 grid items-center gap-10 md:grid-cols-[1fr_320px]">
           <div>
-            <h1 className="text-4xl font-extrabold leading-snug md:text-6xl">{loc(story.title, locale)}</h1>
+            <h1 className="text-4xl font-extrabold stories-title leading-[1.55] md:text-6xl md:leading-[1.45]">{loc(story.title, locale)}</h1>
             <p className="mt-10 text-neutral-400">{loc(story.subtitle, locale)} · {loc(story.sourceBook, locale)}</p>
             <div className="mt-6 flex flex-wrap gap-2" aria-label={en ? "Novel details" : "تفاصيل الرواية"}>
               {[
@@ -102,7 +102,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                 </div>
                 <div className="p-5">
                   <p className="text-xs font-bold text-amber-400">{loc(ch.kicker, locale)}</p>
-                  <h3 className="mt-1 text-lg font-extrabold leading-snug">{loc(ch.title, locale)}</h3>
+                  <h3 className="mt-1 text-lg font-extrabold leading-[1.7]">{loc(ch.title, locale)}</h3>
                   <p className="mt-2 text-sm leading-7 text-neutral-400"><StoryInline text={loc(ch.teaser, locale)} /></p>
                   {available && (
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">

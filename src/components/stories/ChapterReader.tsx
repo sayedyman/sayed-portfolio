@@ -40,7 +40,7 @@ export function ChapterReader({
   return (
     <>
       <div dir={english ? "ltr" : "rtl"} className="text-start">
-        <h1 className="mt-10 text-3xl font-extrabold leading-snug md:text-5xl">
+        <h1 className="mt-10 text-3xl font-extrabold stories-title leading-[1.6] md:text-5xl md:leading-[1.5]">
           {english ? chapterTitleEn : chapterTitleAr}
         </h1>
         <p className="mt-6 text-neutral-400">

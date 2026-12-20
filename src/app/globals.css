@@ -100,6 +100,12 @@ html[lang="ar"] h3 {
   line-height: 1.35;
 }
 
+/* Stories headings wrap to two Arabic lines on phones; the tight hero
+   leading above makes the lines collide, so story titles get room. */
+html[lang="ar"] .stories-title {
+  line-height: 1.55;
+}
+
 html[lang="ar"] body,
 html[lang="ar"] .text-body {
   line-height: 1.8;

@@ -287,14 +287,14 @@ export function Navbar() {
               ? "mt-3 sm:mt-5 max-w-4xl bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6" 
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
-            <Link href="/" prefetch={suppressLinkPrefetch ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative h-[36px] md:h-[48px] w-[140px] md:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
+            <Link href="/" prefetch={suppressLinkPrefetch ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative shrink-0 h-[36px] md:h-[48px] w-[140px] lg:w-[150px] xl:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
               <Logo 
                 className="h-full w-auto max-w-full text-foreground group-hover:scale-[1.03] group-hover:opacity-90 touch-active transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-md"
                 preserveAspectRatio="xMinYMid meet"
               />
             </Link>
 
-            <nav className="hidden lg:flex items-center gap-6 dark:mix-blend-difference absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2">
+            <nav className="hidden lg:flex flex-1 items-center justify-center gap-5 xl:gap-6 px-4 dark:mix-blend-difference">
               {navLinks.map((link) => {
                 const active = isLinkActive(link);
                 return (
@@ -313,7 +313,7 @@ export function Navbar() {
                       handleScroll(e);
                       if (link.href.startsWith("/#")) setManualActiveId(link.id);
                     }} 
-                    className={`text-sm transition-all duration-300 touch-active hover:opacity-70 ${
+                    className={`text-sm whitespace-nowrap transition-all duration-300 touch-active hover:opacity-70 ${
                       active ? "text-primary font-bold" : "font-medium"
                     }`}
                   >
@@ -324,7 +324,7 @@ export function Navbar() {
             </nav>
 
             {/* Desktop CTA Only */}
-            <div className="hidden lg:flex items-center gap-4">
+            <div className="hidden lg:flex shrink-0 items-center gap-3 xl:gap-4">
               <button
                 type="button"
                 onClick={switchLocale}

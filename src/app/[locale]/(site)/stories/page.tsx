@@ -27,7 +27,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
     <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
       <section className="mx-auto max-w-6xl px-5 pt-36 pb-16 text-center">
         <p className="text-sm tracking-widest text-amber-400">Books &amp; Stories</p>
-        <h1 className="mt-4 text-4xl font-extrabold leading-snug md:text-6xl">
+        <h1 className="mt-4 text-4xl font-extrabold stories-title leading-[1.55] md:text-6xl md:leading-[1.45]">
           {en ? <>Design books... <span className="text-amber-400">as novels</span></> : <>كتب تصميم... <span className="text-amber-400">بس روايات</span></>}
         </h1>
         <p className="mx-auto mt-5 max-w-2xl text-lg leading-9 text-neutral-300">
@@ -48,7 +48,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
         </div>
         <div>
           <span className="inline-block rounded-full border border-amber-500/60 px-4 py-1 text-sm text-amber-300">{en ? "Educational novel · in Arabic" : "رواية تعليمية"}</span>
-          <h2 className="mt-5 text-4xl font-extrabold md:text-5xl">{loc(story.title, locale)}</h2>
+          <h2 className="mt-5 text-4xl font-extrabold stories-title leading-[1.55] md:text-5xl md:leading-[1.45]">{loc(story.title, locale)}</h2>
           <p className="mt-3 text-neutral-400">{loc(story.subtitle, locale)} · {loc(story.sourceBook, locale)}</p>
           <p className="mt-6 text-lg leading-9 text-neutral-200"><StoryInline text={loc(story.blurb, locale)} /></p>
           <div className="mt-8 flex flex-wrap gap-4">
