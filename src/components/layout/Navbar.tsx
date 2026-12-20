@@ -411,7 +411,7 @@ export function Navbar() {
                 onClick={() => setIsOpen(false)} 
                 className="absolute inset-0 z-0 bg-transparent"
               />
-              <div className="relative z-10 flex-1 flex flex-col justify-between pt-[calc(max(env(safe-area-inset-top),1.5rem)+5.5rem)] px-6 pb-[calc(max(env(safe-area-inset-bottom),2rem)+1.5rem)] overflow-y-auto w-full">
+              <div data-lenis-prevent className="relative z-10 flex-1 min-h-0 flex flex-col justify-between pt-[calc(max(env(safe-area-inset-top),1.5rem)+5.5rem)] px-6 pb-[calc(max(env(safe-area-inset-bottom),2rem)+1.5rem)] overflow-y-auto overscroll-contain touch-pan-y w-full">
                 <div className="flex flex-col gap-8 mt-4">
                   {navLinks.map((link, idx) => {
                     const active = isLinkActive(link);
