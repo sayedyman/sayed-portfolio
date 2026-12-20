@@ -32,9 +32,9 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
             <h1 className="text-4xl font-extrabold leading-snug md:text-6xl">
               حين تكذب <span className="text-amber-400">الأشياء</span>
             </h1>
-            <p className="mt-8 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
+            <p className="mt-10 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
             <div className="mt-6 flex flex-wrap gap-2" aria-label={en ? "Novel details" : "تفاصيل الرواية"}>
-              {[en ? "Ongoing" : "مستمرة", en ? `${story.chapters.length} chapters` : `${story.chapters.length} فصل`, en ? "Mystery and learning novel" : "رواية غموض وتعلّم"].map((b) => (
+              {[en ? "Ongoing" : "مستمرة", en ? `${story.chapters.length} chapters` : `${story.chapters.length} فصل`, en ? "Genre: Mystery and learning" : "النوع: غموض وتعلّم"].map((b) => (
                 <span key={b} className="rounded-full border border-amber-500/50 px-4 py-1 text-sm font-bold text-amber-300">{b}</span>
               ))}
               <StoryViewsBadge slug={story.slug} locale={locale} />
@@ -91,7 +91,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                   <p className="mt-2 text-sm leading-7 text-neutral-400">{ch.teaser}</p>
                   {available && (
                     <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
-                      <Link href={`/stories/${story.slug}/chapter-${ch.number}`} className="text-amber-300 hover:text-amber-200">{en ? "Read chapter →" : "اقرأ الفصل ←"}</Link>
+                      <span className="text-amber-300 group-hover:text-amber-200">{en ? "Read chapter →" : "اقرأ الفصل ←"}</span>
                     </div>
                   )}
                 </div>
@@ -99,9 +99,9 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
             );
             const classes = "group block overflow-hidden rounded-2xl border bg-white/[0.02] text-start";
             return available ? (
-              <div key={ch.number} className={`${classes} border-amber-500/50 transition hover:border-amber-400 hover:bg-amber-500/5`}>
+              <Link key={ch.number} href={`/stories/${story.slug}/chapter-${ch.number}`} aria-label={`${ch.kicker}: ${ch.title}`} className={`${classes} border-amber-500/50 transition hover:border-amber-400 hover:bg-amber-500/5`}>
                 {card}
-              </div>
+              </Link>
             ) : (
               <div key={ch.number} aria-disabled="true" className={`${classes} cursor-not-allowed border-white/10 opacity-80`}>
                 {card}
@@ -112,7 +112,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pb-24">
-        <div className="grid gap-12 border-t border-white/10 pt-14 md:grid-cols-2">
+        <div className="space-y-16 border-t border-white/10 pt-14">
           <div>
             <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Why this novel? <span className="text-amber-400">· ليه عملت الرواية دي؟</span></> : <>ليه عملت <span className="text-amber-400">الرواية دي؟</span></>}</h2>
             <div dir="rtl" className="mt-4 text-start">

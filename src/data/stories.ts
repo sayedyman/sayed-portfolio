@@ -14,8 +14,8 @@ export interface Story {
   whyNovel: string; aboutAuthor: string;
   cover: string; chapterOneOpener: string;
   // Story content language is independent of the site UI language.
-  // Arabic is the only published content language today; English is
-  // declared here so the switcher and future Sanity schema are ready.
+  // Arabic and English editions of chapter one are published; the
+  // switcher changes the story text itself, not the site UI.
   contentLanguage: StoryLanguageCode; languages: StoryLanguage[];
   chapters: StoryChapter[]; chapterOneBody: string;
 }
@@ -51,7 +51,7 @@ export const stories: Story[] = [{
   contentLanguage: "ar",
   languages: [
     { code: "ar", label: "العربية", status: "available" },
-    { code: "en", label: "English", status: "coming-soon" },
+    { code: "en", label: "English", status: "available" },
   ],
   chapterOneOpener: "/stories/chapter-1-opener.png",
   chapters: [

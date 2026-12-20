@@ -1,9 +1,9 @@
-import Image from "next/image";
 import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getStory, stories } from "@/data/stories";
-import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
-import { StoriesQuoteFooter, StoryLanguageSwitcher } from "@/components/stories/StoryLanguage";
+import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
+import { ChapterReader } from "@/components/stories/ChapterReader";
+import { chapterOneBodyEn } from "@/data/chapter-one-en";
 
 export function generateStaticParams() {
   return stories.flatMap((s) =>
@@ -34,21 +34,17 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
     <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
       <section className="mx-auto max-w-3xl px-5 pt-36 pb-24">
         <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">{en ? "← Back to the novel" : "← العودة إلى صفحة الرواية"}</Link>
-        <h1 className="mt-8 text-3xl font-extrabold leading-snug md:text-5xl">{ch.title}</h1>
-        <p className="mt-3 text-neutral-400">{story.title} · {story.subtitle}</p>
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4">
-          <StoryLanguageSwitcher story={story} locale={locale} />
-          {ch.pdf && (
-          <a href={ch.pdf} download className="rounded-xl border border-amber-500/60 px-6 py-2 font-bold text-amber-300 transition hover:bg-amber-500/10">
-            {en ? "Download as PDF" : "تحميل بصيغة PDF"}
-          </a>)}
-        </div>
-        <div className="mt-10 overflow-hidden rounded-2xl ring-1 ring-white/10">
-          <Image src={ch.openerImage} alt={`افتتاحية ${ch.kicker}: ${ch.title}`} width={1000} height={1414} className="h-auto w-full" priority />
-        </div>
-        <div dir="rtl" className="mt-8">
-          <StoryMarkdown markdown={story.chapterOneBody} />
-        </div>
+        <ChapterReader
+          story={story}
+          locale={locale}
+          chapterTitleAr={ch.title}
+          chapterTitleEn="The Door That Defeated the Designer"
+          openerImage={ch.openerImage}
+          openerAlt={`افتتاحية ${ch.kicker}: ${ch.title}`}
+          pdf={ch.pdf}
+          bodyAr={story.chapterOneBody}
+          bodyEn={chapterOneBodyEn}
+        />
         <nav className="mt-14 flex items-center justify-between gap-4 border-t border-white/10 pt-8">
           <Link href={`/stories/${story.slug}`} className="rounded-xl border border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-300">
             {en ? "All chapters" : "كل الفصول"}

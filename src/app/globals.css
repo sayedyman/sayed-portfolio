@@ -442,10 +442,12 @@ body:has(.stories-dark) header .bg-background\/80 {
 }
 /* Logo mark (direct svg child of its link) lightens on the dark bar. */
 body:has(.stories-dark) header a:has(> svg) svg { color: #f5f0e6; }
-/* The Hire Me CTA is always a light pill with a dark label on Stories
-   pages, in both site themes: in dark theme bg-secondary turns dark,
-   which made the forced dark label invisible (Sayed, 20 Dec 2026). */
+/* Hire Me on Stories pages looks exactly like the rest of the
+   portfolio in its dark bar (Sayed, 20 Dec 2026): a quiet dark pill
+   with a light label and a subtle border, no white capsule drawing
+   attention and nothing hidden, in both site themes. */
 body:has(.stories-dark) header .animate-idle-shimmer {
-  background-color: #ebebe8 !important;
-  color: #171410 !important;
+  background-color: #111111 !important;
+  color: #f5f0e6 !important;
+  border-color: rgba(245, 240, 230, 0.25) !important;
 }
