@@ -6,11 +6,21 @@
 // chapter only means flipping its status and adding its pdf/body.
 export type ChapterStatus = "available" | "coming-soon";
 export interface StoryChapter { number: number; kicker: string; title: string; status: ChapterStatus; teaser: string; openerImage: string; pdf?: string; }
+export type StoryLanguageCode = "ar" | "en";
+export interface StoryLanguage { code: StoryLanguageCode; label: string; status: ChapterStatus; }
 export interface Story {
   slug: string; title: string; subtitle: string; sourceBook: string;
   blurb: string; cover: string; chapterOneOpener: string;
+  // Story content language is independent of the site UI language.
+  // Arabic is the only published content language today; English is
+  // declared here so the switcher and future Sanity schema are ready.
+  contentLanguage: StoryLanguageCode; languages: StoryLanguage[];
   chapters: StoryChapter[]; chapterOneBody: string;
 }
+export const storiesQuote = {
+  ar: { text: "«ليست كل الرحلات تحتاج إلى طريق؛ بعضها يبدأ بصفحة، وينتهي بعالم لا تريد مغادرته.»", author: "— السيد الغنام" },
+  en: { text: "\u201cNot every journey needs a road; some begin with a page, and end in a world you never want to leave.\u201d", author: "— Sayed Elghanam" },
+} as const;
 export const stories: Story[] = [{
   slug: "when-things-lie",
   title: "حين تكذب الأشياء",
@@ -18,6 +28,11 @@ export const stories: Story[] = [{
   sourceBook: "مستوحاة من كتاب The Design of Everyday Things لـ Don Norman",
   blurb: "باب لا يفتح لمن يشد، ولا لمن يدفع. وشاشة تصمت بعد أهم ضغطة. ورجل يقف بعيدًا، يكتب عنك شيئًا لا تراه. محمد دخل نقابة مصممي المنتجات ليجتاز اختباراتها، لكنه لم يسأل السؤال الأهم: ماذا تفعل النقابة بمن يجتاز؟",
   cover: "/stories/cover.png",
+  contentLanguage: "ar",
+  languages: [
+    { code: "ar", label: "العربية", status: "available" },
+    { code: "en", label: "English", status: "coming-soon" },
+  ],
   chapterOneOpener: "/stories/chapter-1-opener.png",
   chapters: [
   {
