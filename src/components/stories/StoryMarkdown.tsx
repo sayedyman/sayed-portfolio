@@ -3,14 +3,17 @@ import React from "react";
 // Minimal renderer for the story markdown subset used in chapter files:
 // ## / ### headings, **bold**, *italic*, [text](url), > blockquotes, - lists.
 function inline(text: string, keyPrefix: string): React.ReactNode[] {
-  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g);
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|\[{1,2}[^\]]+\]{1,2}\([^)]+\))/g);
   return parts.map((part, i) => {
     const key = `${keyPrefix}-${i}`;
     if (part.startsWith("**") && part.endsWith("**"))
       return <strong key={key} className="text-amber-200 font-semibold">{inline(part.slice(2, -2), key)}</strong>;
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2)
       return <em key={key}>{part.slice(1, -1)}</em>;
-    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    // Tolerate doubled brackets pasted from the dashboard, e.g.
+    // [[my portfolio]](https://sayedportfolio.online), as well as the
+    // standard [my portfolio](url) form.
+    const link = part.match(/^\[{1,2}([^\]]+)\]{1,2}\(([^)]+)\)$/);
     if (link) {
       // Only safe protocols become links (dashboard text is trusted, but
       // a javascript:/data: URL must never render as a clickable href).
