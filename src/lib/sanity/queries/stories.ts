@@ -1,14 +1,13 @@
 import { groq } from 'next-sanity'
 import { client } from '../client'
-import { stories as localStories, storiesQuote } from '@/data/stories'
-import { chapterOneBodyEn } from '@/data/chapter-one-en'
-import { storyEn, authorEn, chaptersEn } from '@/data/stories-en'
+import { storiesQuote } from '@/data/stories'
 
-// Stories data layer. Sanity is the dashboard source (storiesPage
-// singleton, story, storyChapter, storyAuthor); every field exists in
-// English and Arabic. Until the documents are seeded in Sanity — or if
-// Sanity is unreachable — the local data in src/data is used as a safe
-// fallback so the pages never break.
+// Stories data layer. Sanity is the only source for displayed novels
+// (storiesPage singleton, story, storyChapter, storyAuthor); every
+// field exists in English and Arabic. With no published novels in
+// Sanity — or if Sanity is unreachable — pages show a clean empty
+// state. The local template data in src/data is never shown to
+// visitors; Sayed adds novels himself from the dashboard.
 //
 // Featured novel: no manual pin. Score = views + recency boost (full
 // for the first days, fading to zero), so new novels get hero time
@@ -65,55 +64,20 @@ const pair = (en: unknown, ar: unknown): Pair => {
   return { en: e || a, ar: a || e }
 }
 
-function localFallback(): StoriesData {
-  const stories: StoryData[] = localStories.map((s) => ({
-    slug: s.slug,
-    cover: s.cover,
-    status: 'ongoing',
-    publishedAt: '2026-12-20T00:00:00.000Z',
-    genre: { ar: 'غموض وتعلّم', en: storyEn.genre },
-    title: { ar: s.title, en: storyEn.title },
-    subtitle: { ar: s.subtitle, en: storyEn.subtitle },
-    sourceBook: { ar: s.sourceBook, en: storyEn.sourceBook },
-    blurb: { ar: s.blurb, en: storyEn.blurb },
-    blurbFull: { ar: s.blurbFull, en: storyEn.blurbFull },
-    aboutWork: { ar: s.aboutWork, en: storyEn.aboutWork },
-    whyNovel: { ar: s.whyNovel, en: storyEn.whyNovel },
-    quote: storiesQuote,
-    seo: {
-      ar: { title: `${s.title} | القصص`, description: s.blurb },
-      en: { title: storyEn.seoTitle, description: storyEn.seoDescription },
-    },
-    chapters: s.chapters.map((ch) => ({
-      number: ch.number,
-      status: ch.status,
-      openerImage: ch.openerImage,
-      pdf: ch.pdf,
-      kicker: { ar: ch.kicker, en: chaptersEn[ch.number]?.kicker ?? ch.kicker },
-      title: { ar: ch.title, en: chaptersEn[ch.number]?.title ?? ch.title },
-      teaser: { ar: ch.teaser, en: chaptersEn[ch.number]?.teaser ?? ch.teaser },
-      body:
-        ch.number === 1 && ch.status === 'available'
-          ? { ar: s.chapterOneBody, en: chapterOneBodyEn }
-          : { ar: '', en: '' },
-    })),
-  }))
+function emptyData(): StoriesData {
   return {
     pageQuote: storiesQuote,
     featuredBoost: { views: 500, fullDays: 14, fadeDays: 30 },
-    author: {
-      heading: { ar: 'مين السيد الغنام؟', en: authorEn.heading },
-      body: { ar: localStories[0]?.aboutAuthor ?? '', en: authorEn.body },
-    },
-    stories,
+    author: { heading: { ar: '', en: '' }, body: { ar: '', en: '' } },
+    stories: [],
     seo: {
       ar: {
-        title: 'القصص | حين تكذب الأشياء',
-        description: 'كتب تصميم وتجربة مستخدم في صورة روايات عربية مشوقة، تبدأ برواية حين تكذب الأشياء.',
+        title: 'القصص',
+        description: 'روايات عربية مستوحاة من كتب التصميم وتجربة المستخدم.',
       },
       en: {
-        title: 'Stories | When Things Lie',
-        description: 'Design and UX books retold as gripping Arabic novels, starting with When Things Lie.',
+        title: 'Stories',
+        description: 'Arabic novels inspired by design and UX books.',
       },
     },
   }
@@ -158,15 +122,13 @@ const storiesQuery = groq`{
 type Raw = Record<string, unknown> | null
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
 
-function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData | null {
-  if (!raw.stories?.length) return null
-  const fallback = localFallback()
-  const stories: StoryData[] = raw.stories.map((s) => {
-    const local = fallback.stories.find((l) => l.slug === s!.slug)
+function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData {
+  const fallback = emptyData()
+  const stories: StoryData[] = (raw.stories ?? []).map((s) => {
     const chaptersRaw = (s!.chapters as Raw[]) ?? []
     return {
       slug: str(s!.slug),
-      cover: str(s!.cover) || local?.cover || '',
+      cover: str(s!.cover),
       status: s!.status === 'completed' ? 'completed' : 'ongoing',
       publishedAt: str(s!.publishedAt) || str(s!._createdAt) || new Date(0).toISOString(),
       genre: pair(s!.genre, s!.genreAr),
@@ -249,9 +211,9 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
 export async function getStoriesData(): Promise<StoriesData> {
   try {
     const raw = await client.fetch(storiesQuery, {}, { next: { tags: ['story'] } })
-    return mapSanity(raw) ?? localFallback()
+    return mapSanity(raw)
   } catch {
-    return localFallback()
+    return emptyData()
   }
 }
 
@@ -297,7 +259,8 @@ export function featuredScore(
   return views + boost.views * factor
 }
 
-export async function getFeaturedStory(data: StoriesData): Promise<StoryData> {
+export async function getFeaturedStory(data: StoriesData): Promise<StoryData | null> {
+  if (!data.stories.length) return null
   const counts = await getStoryViewCounts(data.stories.map((s) => s.slug))
   const scored = data.stories.map((s) => ({
     story: s,

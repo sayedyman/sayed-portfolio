@@ -34,6 +34,13 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
         </p>
       </section>
 
+      {!story ? (
+        <section className="mx-auto max-w-2xl px-5 pb-24 text-center">
+          <span className="rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-neutral-300">{en ? "Coming soon" : "قريبًا"}</span>
+          <p className="mt-5 text-lg leading-9 text-neutral-400">{en ? "The novels are on their way. The first story will appear here soon." : "الروايات في الطريق، وأول قصة هتظهر هنا قريبًا."}</p>
+        </section>
+      ) : (
+      <>
       <section className="mx-auto grid max-w-6xl items-center gap-10 px-5 pb-20 md:grid-cols-2">
         <div className="mx-auto w-full max-w-md overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-amber-500/30">
           <Image src={story.cover} alt={en ? `Cover of ${story.title.en}` : `غلاف رواية ${story.title.ar}`} width={900} height={1273} className="h-auto w-full" priority />
@@ -73,6 +80,8 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
           </div>
         </div>
       </section>
+      </>
+      )}
 
       <StoriesQuoteFooter locale={locale} quote={data.pageQuote} />
     </div>
