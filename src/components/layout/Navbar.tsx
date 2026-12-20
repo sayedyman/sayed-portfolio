@@ -63,6 +63,7 @@ const navLinks = [
   { key: "about", href: "/#about", id: "about" },
   { key: "articles", href: "/#journal", id: "journal" },
   { key: "certificates", href: "/certificates", id: "certificates" },
+  { key: "stories", href: "/stories", id: "stories" },
 ] as const;
 
 export function Navbar() {

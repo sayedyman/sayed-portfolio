@@ -425,3 +425,7 @@ html.lenis, html.lenis body {
     scroll-behavior: auto !important;
   }
 }
+/* Stories pages are always dark literary; keep the shared navbar readable. */
+body:has(.stories-dark) header a,
+body:has(.stories-dark) header button { color: #f5f0e6 !important; }
+body:has(.stories-dark) header { background: rgba(10, 9, 6, 0.85); backdrop-filter: blur(12px); }

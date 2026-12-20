@@ -308,7 +308,8 @@
   "theme": "Theme",
   "work": "Work",
   "otherLanguage": "العربية",
-  "switchLanguage": "Switch language"
+  "switchLanguage": "Switch language",
+  "stories": "Stories"
  },
  "notFound": {
   "home": "BACK TO HOME",

@@ -1,0 +1,71 @@
+import React from "react";
+
+// Minimal renderer for the story markdown subset used in chapter files:
+// ## / ### headings, **bold**, *italic*, [text](url), > blockquotes, - lists.
+function inline(text: string, keyPrefix: string): React.ReactNode[] {
+  const parts = text.split(/(\*\*[^*]+\*\*|\*[^*\n]+\*|\[[^\]]+\]\([^)]+\))/g);
+  return parts.map((part, i) => {
+    const key = `${keyPrefix}-${i}`;
+    if (part.startsWith("**") && part.endsWith("**"))
+      return <strong key={key} className="text-amber-200 font-semibold">{part.slice(2, -2)}</strong>;
+    if (part.startsWith("*") && part.endsWith("*") && part.length > 2)
+      return <em key={key}>{part.slice(1, -1)}</em>;
+    const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
+    if (link)
+      return (
+        <a key={key} href={link[2]} className="text-amber-300 underline underline-offset-4 hover:text-amber-200">
+          {link[1]}
+        </a>
+      );
+    return <React.Fragment key={key}>{part}</React.Fragment>;
+  });
+}
+
+export function StoryMarkdown({ markdown }: { markdown: string }) {
+  const blocks: React.ReactNode[] = [];
+  const lines = markdown.split("\n");
+  let i = 0;
+  let k = 0;
+  while (i < lines.length) {
+    const line = lines[i].trim();
+    if (!line) { i++; continue; }
+    if (line.startsWith("### ")) {
+      blocks.push(<h3 key={k++} dir="ltr" className="mt-10 mb-3 text-left text-xl font-bold text-amber-300">{line.slice(4)}</h3>);
+      i++; continue;
+    }
+    if (line.startsWith("## ")) {
+      blocks.push(
+        <h2 key={k++} className="mt-14 mb-5 text-center text-2xl font-bold text-amber-100">
+          <span className="text-amber-500/70">❦ </span>{line.slice(3)}<span className="text-amber-500/70"> ❦</span>
+        </h2>
+      );
+      i++; continue;
+    }
+    if (line.startsWith("> ")) {
+      const buf: string[] = [];
+      while (i < lines.length && lines[i].trim().startsWith("> ")) { buf.push(lines[i].trim().slice(2)); i++; }
+      blocks.push(
+        <blockquote key={k++} className="my-6 border-s-2 border-amber-500/60 bg-white/5 px-5 py-4 text-center text-lg leading-9 text-amber-50">
+          {buf.map((b, j) => <p key={j}>{inline(b, `q${k}-${j}`)}</p>)}
+        </blockquote>
+      );
+      continue;
+    }
+    if (/^[-*]\s+/.test(line)) {
+      const buf: string[] = [];
+      while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) { buf.push(lines[i].trim().replace(/^[-*]\s+/, "")); i++; }
+      blocks.push(
+        <ul key={k++} className="my-5 list-disc space-y-2 ps-6 leading-8 text-neutral-200">
+          {buf.map((b, j) => <li key={j}>{inline(b, `li${k}-${j}`)}</li>)}
+        </ul>
+      );
+      continue;
+    }
+    const buf = [line]; i++;
+    while (i < lines.length && lines[i].trim() && !/^(#{2,3}\s|>\s|[-*]\s)/.test(lines[i].trim())) {
+      buf.push(lines[i].trim()); i++;
+    }
+    blocks.push(<p key={k++} className="my-4 text-lg leading-9 text-neutral-200">{inline(buf.join(" "), `p${k}`)}</p>);
+  }
+  return <div>{blocks}</div>;
+}
