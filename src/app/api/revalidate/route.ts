@@ -64,6 +64,15 @@ export async function POST(request: NextRequest) {
       revalidatePath('/certificates')
 
       console.log(`[Webhook] Revalidating certificate tags and paths`)
+    } else if (type === 'story' || type === 'storyChapter' || type === 'storiesPage' || type === 'storyAuthor') {
+      revalidateTag(CACHE_TAGS.STORY, { expire: 0 })
+      revalidatePath('/ar/stories')
+      revalidatePath('/en/stories')
+      if (slug) {
+        revalidatePath(`/ar/stories/${slug}`)
+        revalidatePath(`/en/stories/${slug}`)
+      }
+      console.log(`[Webhook] Revalidating story tags and paths for: ${slug || type}`)
     } else {
       console.log(`[Webhook] Unrecognized type: ${type}`)
       return Response.json({ message: 'Unrecognized type' }, { status: 400 })

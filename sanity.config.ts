@@ -40,9 +40,34 @@ export default defineConfig({
                   .filter('_type == "certificate"')
                   .defaultOrdering([{ field: 'displayOrder', direction: 'asc' }])
               ),
+            S.listItem()
+              .title('Stories Page')
+              .child(S.document().schemaType('storiesPage').documentId('storiesPage')),
+            S.listItem()
+              .title('Novels')
+              .child(
+                S.documentList()
+                  .title('All Novels')
+                  .filter('_type == "story"')
+                  .defaultOrdering([{ field: 'displayOrder', direction: 'asc' }])
+              ),
+            S.listItem()
+              .title('Chapters')
+              .child(
+                S.documentList()
+                  .title('All Chapters')
+                  .filter('_type == "storyChapter"')
+                  .defaultOrdering([{ field: 'number', direction: 'asc' }])
+              ),
+            S.listItem()
+              .title('Who Is Sayed Elghanam')
+              .child(S.document().schemaType('storyAuthor').documentId('storyAuthor')),
             // Scalable rendering for all other document types (e.g., Articles, Categories)
             ...S.documentTypeListItems().filter(
-              (listItem) => !['project', 'testimonial', 'certificate'].includes(listItem.getId() as string)
+              (listItem) =>
+                !['project', 'testimonial', 'certificate', 'storiesPage', 'story', 'storyChapter', 'storyAuthor'].includes(
+                  listItem.getId() as string
+                )
             ),
           ]),
     }),
