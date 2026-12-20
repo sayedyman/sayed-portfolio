@@ -31,12 +31,10 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
             <p className="mt-4 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
             <p className="mt-6 max-w-2xl text-lg leading-9 text-neutral-200">{story.blurb}</p>
             <div className="mt-8 flex flex-wrap gap-4">
-              <Link href={`/stories/${story.slug}/chapter-1`} className="inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
+              {(() => { const first = story.chapters.find((c) => c.status === "available"); return first ? (
+              <Link href={`/stories/${story.slug}/chapter-${first.number}`} className="inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
                 ابدأ بالفصل الأول
-              </Link>
-              <a href={story.chapterOnePdf} download className="inline-block rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
-                تحميل PDF الفصل الأول
-              </a>
+              </Link>) : null; })()}
             </div>
           </div>
           <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-amber-500/30">
@@ -61,7 +59,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                     className={`aspect-[3/4] w-full object-cover transition duration-500 ${available ? "group-hover:scale-105" : "opacity-70 grayscale-[35%]"}`}
                   />
                   <span className={`absolute top-3 right-3 rounded-full px-3 py-1 text-xs font-bold ${available ? "bg-amber-400 text-black" : "bg-black/70 text-neutral-300 ring-1 ring-white/20"}`}>
-                    {available ? "متاح" : "قريبًا 🔒"}
+                    {available ? "متاح" : "قريبًا"}
                   </span>
                   <span className="absolute bottom-3 left-3 text-2xl font-extrabold text-white/90 drop-shadow">{String(ch.number).padStart(2, "0")}</span>
                 </div>
@@ -69,17 +67,20 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
                   <p className="text-xs font-bold text-amber-400">{ch.kicker}</p>
                   <h3 className="mt-1 text-lg font-extrabold leading-snug">{ch.title}</h3>
                   <p className="mt-2 text-sm leading-7 text-neutral-400">{ch.teaser}</p>
-                  <p className={`mt-4 text-sm font-bold ${available ? "text-amber-300" : "text-neutral-500"}`}>
-                    {available ? "اقرأ الفصل ←" : "قريبًا"}
-                  </p>
+                  {available && (
+                    <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-sm font-bold">
+                      <Link href={`/stories/${story.slug}/chapter-${ch.number}`} className="text-amber-300 hover:text-amber-200">اقرأ الفصل ←</Link>
+                      {ch.pdf && <a href={ch.pdf} download className="text-neutral-300 underline decoration-amber-500/60 underline-offset-4 hover:text-amber-200">تحميل PDF</a>}
+                    </div>
+                  )}
                 </div>
               </>
             );
             const classes = "group block overflow-hidden rounded-2xl border bg-white/[0.02] text-right";
             return available ? (
-              <Link key={ch.number} href={`/stories/${story.slug}/chapter-${ch.number}`} className={`${classes} border-amber-500/50 transition hover:border-amber-400 hover:bg-amber-500/5`}>
+              <div key={ch.number} className={`${classes} border-amber-500/50 transition hover:border-amber-400 hover:bg-amber-500/5`}>
                 {card}
-              </Link>
+              </div>
             ) : (
               <div key={ch.number} aria-disabled="true" className={`${classes} cursor-not-allowed border-white/10 opacity-80`}>
                 {card}

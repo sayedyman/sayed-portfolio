@@ -35,9 +35,10 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
         <span className="mt-8 block w-fit rounded-full border border-amber-500/60 px-4 py-1 text-sm text-amber-300">{ch.kicker} · متاح الآن</span>
         <h1 className="mt-4 text-3xl font-extrabold leading-snug md:text-5xl">{ch.title}</h1>
         <p className="mt-3 text-neutral-400">{story.title} · {story.subtitle}</p>
-        <a href={story.chapterOnePdf} download className="mt-6 inline-block rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
+        {ch.pdf && (
+        <a href={ch.pdf} download className="mt-6 inline-block rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
           تحميل الفصل بصيغة PDF
-        </a>
+        </a>)}
         <div className="mt-10 overflow-hidden rounded-2xl ring-1 ring-white/10">
           <Image src={ch.openerImage} alt={`افتتاحية ${ch.kicker}: ${ch.title}`} width={1000} height={1414} className="h-auto w-full" priority />
         </div>
@@ -53,9 +54,10 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
             الفصل التالي · قريبًا
           </span>
         </nav>
-        <a href={story.chapterOnePdf} download className="mt-6 inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
+        {ch.pdf && (
+        <a href={ch.pdf} download className="mt-6 inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
           تحميل الفصل بصيغة PDF
-        </a>
+        </a>)}
       </section>
 
       <footer className="border-t border-white/10 py-14 text-center">

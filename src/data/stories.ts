@@ -1,11 +1,14 @@
 // Local story data. Structured to map 1:1 onto future Sanity documents:
-// story (title, slug, cover, blurb, sourceBook, pdf) and chapter
-// (number, kicker, title, status: available | coming-soon, body, openerImage).
+// story (title, slug, cover, blurb, sourceBook) and chapter
+// (number, kicker, title, status: available | coming-soon, teaser,
+// openerImage, pdf?). Download logic: each available chapter carries its
+// own pdf; there is no story-level chapter PDF button, so publishing a new
+// chapter only means flipping its status and adding its pdf/body.
 export type ChapterStatus = "available" | "coming-soon";
-export interface StoryChapter { number: number; kicker: string; title: string; status: ChapterStatus; teaser: string; openerImage: string; }
+export interface StoryChapter { number: number; kicker: string; title: string; status: ChapterStatus; teaser: string; openerImage: string; pdf?: string; }
 export interface Story {
   slug: string; title: string; subtitle: string; sourceBook: string;
-  blurb: string; cover: string; chapterOnePdf: string; chapterOneOpener: string;
+  blurb: string; cover: string; chapterOneOpener: string;
   chapters: StoryChapter[]; chapterOneBody: string;
 }
 export const stories: Story[] = [{
@@ -15,7 +18,6 @@ export const stories: Story[] = [{
   sourceBook: "مستوحاة من كتاب The Design of Everyday Things لـ Don Norman",
   blurb: "باب لا يفتح لمن يشد، ولا لمن يدفع. وشاشة تصمت بعد أهم ضغطة. ورجل يقف بعيدًا، يكتب عنك شيئًا لا تراه. محمد دخل نقابة مصممي المنتجات ليجتاز اختباراتها، لكنه لم يسأل السؤال الأهم: ماذا تفعل النقابة بمن يجتاز؟",
   cover: "/stories/cover.png",
-  chapterOnePdf: "/stories/chapter-1.pdf",
   chapterOneOpener: "/stories/chapter-1-opener.png",
   chapters: [
   {
@@ -24,7 +26,8 @@ export const stories: Story[] = [{
     "title": "الباب الذي هزم المصمم",
     "status": "available",
     "teaser": "باب لا يفتح لمن يشد ولا لمن يدفع، ورجل بعيد يسجل كل شيء.",
-    "openerImage": "/stories/chapter-1-opener.webp"
+    "openerImage": "/stories/chapter-1-opener.webp",
+    "pdf": "/stories/chapter-1.pdf"
   },
   {
     "number": 2,

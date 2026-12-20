@@ -41,9 +41,6 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
             <Link href={`/stories/${story.slug}`} className="rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
               عرض الرواية
             </Link>
-            <a href={story.chapterOnePdf} download className="rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
-              تحميل PDF الفصل الأول
-            </a>
           </div>
         </div>
       </section>
