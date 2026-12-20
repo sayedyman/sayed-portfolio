@@ -7,7 +7,7 @@ function inline(text: string, keyPrefix: string): React.ReactNode[] {
   return parts.map((part, i) => {
     const key = `${keyPrefix}-${i}`;
     if (part.startsWith("**") && part.endsWith("**"))
-      return <strong key={key} className="text-amber-200 font-semibold">{part.slice(2, -2)}</strong>;
+      return <strong key={key} className="text-amber-200 font-semibold">{inline(part.slice(2, -2), key)}</strong>;
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2)
       return <em key={key}>{part.slice(1, -1)}</em>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);

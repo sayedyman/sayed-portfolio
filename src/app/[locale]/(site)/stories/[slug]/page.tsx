@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { getStory, stories } from "@/data/stories";
 import { StoriesQuoteFooter, StoryLanguageSwitcher } from "@/components/stories/StoryLanguage";
+import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
 
 export function generateStaticParams() {
   return stories.map((s) => ({ slug: s.slug }));
@@ -31,7 +32,9 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
               حين تكذب <span className="text-amber-400">الأشياء</span>
             </h1>
             <p className="mt-4 text-neutral-400">{story.subtitle} · {story.sourceBook}</p>
-            <p dir="rtl" className="mt-6 max-w-2xl text-lg leading-9 text-neutral-200">{story.blurb}</p>
+            <div dir="rtl" className="mt-6 max-w-2xl text-start [&_p]:my-3">
+              <StoryMarkdown markdown={story.blurbFull} />
+            </div>
             <div className="mt-6"><StoryLanguageSwitcher story={story} locale={locale} /></div>
             <div className="mt-8 flex flex-wrap gap-4">
               {(() => { const first = story.chapters.find((c) => c.status === "available"); return first ? (
@@ -42,6 +45,15 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
           </div>
           <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-amber-500/30">
             <Image src={story.cover} alt={`غلاف رواية ${story.title}`} width={640} height={905} className="h-auto w-full" priority />
+          </div>
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-16">
+        <div className="rounded-2xl border border-amber-500/25 bg-white/[0.02] p-6 md:p-8">
+          <h2 className="text-xl font-extrabold md:text-2xl">{en ? <>About this work <span className="text-amber-400">· عن هذا العمل</span></> : <>عن <span className="text-amber-400">هذا العمل</span></>}</h2>
+          <div dir="rtl" className="mt-3 text-start [&_p]:my-0">
+            <StoryMarkdown markdown={story.aboutWork} />
           </div>
         </div>
       </section>
@@ -90,6 +102,23 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
               </div>
             );
           })}
+        </div>
+      </section>
+
+      <section className="mx-auto max-w-6xl px-5 pb-24">
+        <div className="grid gap-10 border-t border-white/10 pt-14 lg:grid-cols-[1.4fr_1fr]">
+          <div>
+            <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Why this novel? <span className="text-amber-400">· ليه عملت الرواية دي؟</span></> : <>ليه عملت <span className="text-amber-400">الرواية دي؟</span></>}</h2>
+            <div dir="rtl" className="mt-4 text-start">
+              <StoryMarkdown markdown={story.whyNovel} />
+            </div>
+          </div>
+          <div>
+            <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Who is Sayed Elghanam? <span className="text-amber-400">· مين السيد الغنام؟</span></> : <>مين <span className="text-amber-400">السيد الغنام؟</span></>}</h2>
+            <div dir="rtl" className="mt-4 text-start">
+              <StoryMarkdown markdown={story.aboutAuthor} />
+            </div>
+          </div>
         </div>
       </section>
 
