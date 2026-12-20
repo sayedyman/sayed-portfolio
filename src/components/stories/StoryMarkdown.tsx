@@ -64,8 +64,18 @@ export function StoryMarkdown({ markdown }: { markdown: string }) {
       i++; continue;
     }
     if (line.startsWith("## ")) {
+      // Scene break: a wider gap and a small centred ornament before every
+      // scene heading except the first, so scenes never read as glued
+      // together. Automatic from the markdown; dashboard text is untouched.
+      if (blocks.length > 0) {
+        blocks.push(
+          <div key={k++} aria-hidden="true" className="mt-20 mb-2 text-center text-lg tracking-[0.6em] text-amber-500/80">
+            ···
+          </div>
+        );
+      }
       blocks.push(
-        <h2 key={k++} className="mt-14 mb-5 text-center text-2xl font-bold text-amber-100">
+        <h2 key={k++} className={`${blocks.length > 1 ? "mt-6" : "mt-14"} mb-6 text-center text-2xl font-bold text-amber-100`}>
           <span className="text-amber-500/70">❦ </span>{line.slice(3)}<span className="text-amber-500/70"> ❦</span>
         </h2>
       );
