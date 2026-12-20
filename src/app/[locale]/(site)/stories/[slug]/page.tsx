@@ -58,6 +58,15 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
         </div>
       </section>
 
+      <section className="mx-auto max-w-6xl px-5 pb-16">
+        <div className="max-w-3xl">
+            <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Why this novel? <span className="text-amber-400">· ليه عملت الرواية دي؟</span></> : <>ليه عملت <span className="text-amber-400">الرواية دي؟</span></>}</h2>
+            <div dir="rtl" className="mt-4 text-start">
+              <StoryMarkdown markdown={story.whyNovel} />
+            </div>
+        </div>
+      </section>
+
       <section className="mx-auto max-w-6xl px-5 pb-24">
         <h2 className="mb-8 text-2xl font-extrabold md:text-3xl">{en ? <>Novel <span className="text-amber-400">chapters</span></> : <>فصول <span className="text-amber-400">الرواية</span></>}</h2>
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
@@ -106,13 +115,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
       </section>
 
       <section className="mx-auto max-w-6xl px-5 pb-24">
-        <div className="grid gap-10 border-t border-white/10 pt-14 lg:grid-cols-[1.4fr_1fr]">
-          <div>
-            <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Why this novel? <span className="text-amber-400">· ليه عملت الرواية دي؟</span></> : <>ليه عملت <span className="text-amber-400">الرواية دي؟</span></>}</h2>
-            <div dir="rtl" className="mt-4 text-start">
-              <StoryMarkdown markdown={story.whyNovel} />
-            </div>
-          </div>
+        <div className="border-t border-white/10 pt-14">
           <div>
             <h2 className="text-2xl font-extrabold md:text-3xl">{en ? <>Who is Sayed Elghanam? <span className="text-amber-400">· مين السيد الغنام؟</span></> : <>مين <span className="text-amber-400">السيد الغنام؟</span></>}</h2>
             <div dir="rtl" className="mt-4 text-start">
