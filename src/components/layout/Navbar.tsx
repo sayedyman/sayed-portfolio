@@ -284,7 +284,7 @@ export function Navbar() {
         <Container>
           <div className={`pointer-events-auto relative mx-auto w-full transition-all duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] flex items-center justify-between ${
             isScrolled 
-              ? "mt-3 sm:mt-5 max-w-4xl bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6" 
+              ? "mt-3 sm:mt-5 max-w-[960px] bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6"
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
             <Link href="/" prefetch={suppressLinkPrefetch ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative shrink-0 h-[36px] md:h-[48px] w-[140px] lg:w-[150px] xl:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
