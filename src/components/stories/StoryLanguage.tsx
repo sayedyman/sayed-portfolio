@@ -1,58 +1,39 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
-import { storiesQuote, type Story, type StoryLanguageCode } from "@/data/stories";
-
-// The story's own language, independent of the site UI language.
-// Arabic and English editions of chapter one are published; the choice
-// is remembered in localStorage so it carries between the novel page
-// and chapter pages.
-const STORAGE_KEY = "story-language";
-
-const listeners = new Set<() => void>();
-function subscribe(onChange: () => void) {
-  listeners.add(onChange);
-  return () => { listeners.delete(onChange); };
-}
-function snapshot(): StoryLanguageCode {
-  return window.localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "ar";
-}
-export function useStoryLanguage(): [StoryLanguageCode, (code: StoryLanguageCode) => void] {
-  const lang = useSyncExternalStore(subscribe, snapshot, () => "ar" as StoryLanguageCode);
-  const choose = (code: StoryLanguageCode) => {
-    window.localStorage.setItem(STORAGE_KEY, code);
-    listeners.forEach((notify) => notify());
-  };
-  return [lang, choose];
-}
+// Chapter language switcher. The chapter follows the site language by
+// default, and this switcher changes the chapter text independently of
+// the site UI. It lives inside the chapter page only — the novel page
+// follows the site language with no switcher.
+export type StoryLanguageCode = "ar" | "en";
 
 export function StoryLanguageSwitcher({
-  story,
   locale,
   value,
   onChange,
+  englishAvailable,
 }: {
-  story: Story;
   locale: string;
-  value?: StoryLanguageCode;
-  onChange?: (code: StoryLanguageCode) => void;
+  value: StoryLanguageCode;
+  onChange: (code: StoryLanguageCode) => void;
+  englishAvailable: boolean;
 }) {
   const en = locale === "en";
-  const [internal, setInternal] = useStoryLanguage();
-  const current = value ?? internal;
-  const choose = onChange ?? setInternal;
+  const options: { code: StoryLanguageCode; label: string; available: boolean }[] = [
+    { code: "ar", label: "العربية", available: true },
+    { code: "en", label: "English", available: englishAvailable },
+  ];
   return (
     <div className="flex flex-wrap items-center gap-3" aria-label={en ? "Story language" : "لغة الرواية"}>
       <span className="text-sm text-neutral-400">{en ? "Story language:" : "لغة الرواية:"}</span>
-      {story.languages.map((lang) =>
-        lang.status === "available" ? (
+      {options.map((lang) =>
+        lang.available ? (
           <button
             key={lang.code}
             type="button"
-            onClick={() => choose(lang.code)}
-            aria-pressed={current === lang.code}
+            onClick={() => onChange(lang.code)}
+            aria-pressed={value === lang.code}
             className={
-              current === lang.code
+              value === lang.code
                 ? "rounded-full bg-amber-400 px-4 py-1 text-sm font-bold text-black"
                 : "rounded-full border border-white/15 px-4 py-1 text-sm text-neutral-300 transition hover:border-amber-500/60 hover:text-amber-300"
             }
@@ -74,12 +55,18 @@ export function StoryLanguageSwitcher({
   );
 }
 
-export function StoriesQuoteFooter({ locale }: { locale: string }) {
-  const quote = locale === "en" ? storiesQuote.en : storiesQuote.ar;
+export function StoriesQuoteFooter({
+  locale,
+  quote,
+}: {
+  locale: string;
+  quote: { ar: { text: string; author: string }; en: { text: string; author: string } };
+}) {
+  const q = locale === "en" ? quote.en : quote.ar;
   return (
     <footer className="border-t border-white/10 py-14 text-center">
-      <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200">{quote.text}</p>
-      <p className="mt-3 text-amber-400">{quote.author}</p>
+      <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200">{q.text}</p>
+      <p className="mt-3 text-amber-400">{q.author}</p>
     </footer>
   );
 }

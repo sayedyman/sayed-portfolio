@@ -11,12 +11,17 @@ function inline(text: string, keyPrefix: string): React.ReactNode[] {
     if (part.startsWith("*") && part.endsWith("*") && part.length > 2)
       return <em key={key}>{part.slice(1, -1)}</em>;
     const link = part.match(/^\[([^\]]+)\]\(([^)]+)\)$/);
-    if (link)
+    if (link) {
+      // Only safe protocols become links (dashboard text is trusted, but
+      // a javascript:/data: URL must never render as a clickable href).
+      const href = link[2].trim();
+      if (!/^(https?:\/\/|mailto:|\/)/i.test(href)) return <React.Fragment key={key}>{link[1]}</React.Fragment>;
       return (
-        <a key={key} href={link[2]} className="text-amber-300 underline underline-offset-4 hover:text-amber-200">
+        <a key={key} href={href} className="text-amber-300 underline underline-offset-4 hover:text-amber-200">
           {link[1]}
         </a>
       );
+    }
     return <React.Fragment key={key}>{part}</React.Fragment>;
   });
 }

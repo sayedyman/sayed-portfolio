@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { createAnonClient } from "@/lib/supabase/server";
-import { stories } from "@/data/stories";
+import { getStoriesData } from "@/lib/sanity/queries/stories";
 
 // Story views counter. One row per counted view in Supabase table
 // `story_views` (slug text, created_at timestamptz default now()).
@@ -21,6 +21,11 @@ import { stories } from "@/data/stories";
 //     for insert to anon with check (true);
 //   create policy "anon read views" on public.story_views
 //     for select to anon using (true);
+//   create index story_views_slug_idx on public.story_views (slug);
+// Hardening: only known novel slugs are accepted, and counted inserts
+// are rate-limited per IP below. Residual risk: anon insert is public
+// by design, so a determined script can still inflate counts slowly;
+// RLS limits damage to this table only (insert/select, no update/delete).
 export async function POST(request: Request) {
   let slug = "";
   let count = false;
@@ -31,8 +36,15 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, views: null }, { status: 400 });
   }
-  if (!stories.some((s) => s.slug === slug)) {
+  // Each novel has its own counter keyed by slug. Only slugs of novels
+  // that actually exist are accepted (no arbitrary row pollution).
+  if (slug.length > 96 || !/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) {
     return NextResponse.json({ ok: false, views: null }, { status: 404 });
+  }
+  const known = (await getStoriesData()).stories.some((s) => s.slug === slug);
+  if (!known) return NextResponse.json({ ok: false, views: null }, { status: 404 });
+  if (count && !allowCount(request)) {
+    return NextResponse.json({ ok: false, views: null }, { status: 429 });
   }
   try {
     const supabase = createAnonClient();
@@ -49,4 +61,19 @@ export async function POST(request: Request) {
   } catch {
     return NextResponse.json({ ok: false, views: null });
   }
+}
+
+// Best-effort in-memory rate limit for counted inserts (per instance):
+// at most 5 counted views per IP per minute. The browser already
+// dedupes to one per day; this only slows scripted inflation.
+const countHits = new Map<string, number[]>();
+function allowCount(request: Request): boolean {
+  const ip = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
+  const now = Date.now();
+  const hits = (countHits.get(ip) ?? []).filter((t) => now - t < 60_000);
+  if (hits.length >= 5) return false;
+  hits.push(now);
+  countHits.set(ip, hits);
+  if (countHits.size > 10_000) countHits.clear();
+  return true;
 }

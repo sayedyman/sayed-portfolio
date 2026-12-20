@@ -3,4 +3,5 @@ export const CACHE_TAGS = {
   ARTICLE: 'article',
   TESTIMONIAL: 'testimonial',
   CERTIFICATE: 'certificate',
+  STORY: 'story',
 }
