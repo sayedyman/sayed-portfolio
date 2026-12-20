@@ -1,0 +1,69 @@
+import Image from "next/image";
+import { notFound } from "next/navigation";
+import { Link } from "@/i18n/navigation";
+import { getStory, stories } from "@/data/stories";
+import { StoryMarkdown } from "@/components/stories/StoryMarkdown";
+
+export function generateStaticParams() {
+  return stories.flatMap((s) =>
+    s.chapters
+      .filter((ch) => ch.status === "available")
+      .map((ch) => ({ slug: s.slug, chapter: `chapter-${ch.number}` }))
+  );
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ locale: string; slug: string; chapter: string }> }) {
+  const { slug, chapter } = await params;
+  const story = getStory(slug);
+  const num = Number(chapter.replace("chapter-", ""));
+  const ch = story?.chapters.find((c) => c.number === num);
+  if (!story || !ch) return {};
+  return { title: `${ch.kicker}: ${ch.title} | ${story.title}`, description: ch.teaser };
+}
+
+export default async function ChapterPage({ params }: { params: Promise<{ locale: string; slug: string; chapter: string }> }) {
+  const { slug, chapter } = await params;
+  const story = getStory(slug);
+  const num = Number(chapter.replace("chapter-", ""));
+  const ch = story?.chapters.find((c) => c.number === num);
+  if (!story || !ch || ch.status !== "available") notFound();
+
+  return (
+    <div dir="rtl" className="stories-dark bg-[#0a0906] text-neutral-100">
+      <section className="mx-auto max-w-3xl px-5 pt-36 pb-24">
+        <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">← العودة إلى صفحة الرواية</Link>
+        <span className="mt-8 block w-fit rounded-full border border-amber-500/60 px-4 py-1 text-sm text-amber-300">{ch.kicker} · متاح الآن</span>
+        <h1 className="mt-4 text-3xl font-extrabold leading-snug md:text-5xl">{ch.title}</h1>
+        <p className="mt-3 text-neutral-400">{story.title} · {story.subtitle}</p>
+        <a href={story.chapterOnePdf} download className="mt-6 inline-block rounded-xl border border-amber-500/60 px-7 py-3 font-bold text-amber-300 transition hover:bg-amber-500/10">
+          تحميل الفصل بصيغة PDF
+        </a>
+        <div className="mt-10 overflow-hidden rounded-2xl ring-1 ring-white/10">
+          <Image src={ch.openerImage} alt={`افتتاحية ${ch.kicker}: ${ch.title}`} width={1000} height={1414} className="h-auto w-full" priority />
+        </div>
+        <div className="mt-8">
+          <StoryMarkdown markdown={story.chapterOneBody} />
+        </div>
+        <nav className="mt-14 flex items-center justify-between gap-4 border-t border-white/10 pt-8">
+          <Link href={`/stories/${story.slug}`} className="rounded-xl border border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-300">
+            كل الفصول
+          </Link>
+          <span className="text-sm text-neutral-400">١ / ١٦</span>
+          <span className="cursor-not-allowed rounded-xl border border-white/10 px-6 py-3 text-neutral-400" title="الفصل الثاني قريبًا">
+            الفصل التالي · قريبًا
+          </span>
+        </nav>
+        <a href={story.chapterOnePdf} download className="mt-6 inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
+          تحميل الفصل بصيغة PDF
+        </a>
+      </section>
+
+      <footer className="border-t border-white/10 py-14 text-center">
+        <p className="mx-auto max-w-xl px-5 text-xl leading-10 text-neutral-200">
+          «بعض الكتب لا تكتفي بأن تُعلمك، بل تأخذك في رحلة تجعل المعرفة تجربة لا تُنسى.»
+        </p>
+        <p className="mt-3 text-amber-400">— السيد الغنام</p>
+      </footer>
+    </div>
+  );
+}
