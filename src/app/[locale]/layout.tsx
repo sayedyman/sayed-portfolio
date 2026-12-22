@@ -1,3 +1,4 @@
+import Script from "next/script";
 import type { Metadata } from "next";
 import { Inter, Alexandria, IBM_Plex_Sans_Arabic } from "next/font/google";
 import { NextIntlClientProvider, hasLocale } from "next-intl";
@@ -159,6 +160,7 @@ export default async function LocaleLayout({
           </ThemeProvider>
           <Analytics />
           <SpeedInsights />
+          <Script async src="https://bestportfolio.in/badge.js" data-portfolio="sayed-ayman-elghanam" strategy="afterInteractive" />
         </NextIntlClientProvider>
       </body>
     </html>
