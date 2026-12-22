@@ -66,6 +66,16 @@ export function Footer() {
               ))}
             </div>
           </div>
+          <p className="mt-6 text-center text-xs text-muted-foreground">
+            <a
+              href="https://bestportfolio.in/portfolio/sayed-ayman-elghanam"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="underline-offset-4 transition-colors hover:text-foreground hover:underline"
+            >
+              Verified by BestPortfolio
+            </a>
+          </p>
         </Section>
       </Container>
     </footer>
