@@ -11,13 +11,13 @@ import createNextIntlPlugin from 'next-intl/plugin';
 // Production never evals, so its CSP drops it.
 const isDev = process.env.NODE_ENV === 'development'
 const scriptSrc = isDev
-  ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com"
-  : "'self' 'unsafe-inline' https://va.vercel-scripts.com"
+  ? "'self' 'unsafe-inline' 'unsafe-eval' https://va.vercel-scripts.com https://bestportfolio.in"
+  : "'self' 'unsafe-inline' https://va.vercel-scripts.com https://bestportfolio.in"
 const securityHeaders = [
   {
     key: "Content-Security-Policy",
     value:
-      `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://*.sanity.io https://va.vercel-scripts.com https://vitals.vercel-insights.com; frame-ancestors 'none';`,
+      `default-src 'self'; script-src ${scriptSrc}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https:; font-src 'self'; connect-src 'self' https://*.supabase.co https://*.sanity.io https://va.vercel-scripts.com https://vitals.vercel-insights.com https://bestportfolio.in; frame-ancestors 'none';`,
   },
   { key: "X-Frame-Options", value: "DENY" },
   {
