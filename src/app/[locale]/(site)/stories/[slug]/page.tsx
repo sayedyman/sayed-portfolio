@@ -5,6 +5,9 @@ import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
 import { StoryMarkdown, StoryInline } from "@/components/stories/StoryMarkdown";
 import { StoryViewsBadge } from "@/components/stories/StoryViews";
 import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, localizedUrl } from "@/config/site";
+import { storyPageMetadata } from "../seo";
 
 // Novels/chapters added in Sanity after a deploy must render on demand;
 // the [locale] layout sets dynamicParams=false, so opt back in here.
@@ -20,11 +23,14 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const { story } = await getStoryData(slug);
   if (!story) return {};
   const seo = locale === "en" ? story.seo.en : story.seo.ar;
-  return {
+  return storyPageMetadata({
+    locale,
+    path: `/stories/${slug}`,
     title: seo.title,
     description: seo.description,
-    ...(seo.image ? { openGraph: { images: [seo.image] } } : {}),
-  };
+    image: seo.image || story.cover || undefined,
+    type: "book",
+  });
 }
 
 // The novel page follows the site language (Arabic/English); there is no
@@ -36,8 +42,37 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
   if (!story) notFound();
   const dir = en ? "ltr" : "rtl";
 
+  const novelUrl = localizedUrl(locale, `/stories/${story.slug}`);
   return (
     <div dir={dir} className="stories-dark bg-[#0a0906] text-neutral-100">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Book",
+          name: loc(story.title, locale),
+          description: loc(story.blurb, locale),
+          image: story.cover || undefined,
+          inLanguage: en ? "en" : "ar",
+          genre: loc(story.genre, locale) || undefined,
+          url: novelUrl,
+          mainEntityOfPage: { "@type": "WebPage", "@id": novelUrl },
+          author: {
+            "@type": "Person",
+            "@id": `${SITE_URL}/#person`,
+            name: "Sayed Ayman Elghanam",
+          },
+          datePublished: story.publishedAt,
+          dateModified: story.updatedAt || story.publishedAt,
+          hasPart: story.chapters
+            .filter((ch) => ch.status === "available")
+            .map((ch) => ({
+              "@type": "Chapter",
+              name: `${loc(ch.kicker, locale)}: ${loc(ch.title, locale)}`,
+              position: ch.number,
+              url: localizedUrl(locale, `/stories/${story.slug}/chapter-${ch.number}`),
+            })),
+        }}
+      />
       <section className="mx-auto max-w-6xl px-5 pt-36 pb-12">
         <Link href="/stories" className="text-amber-400 hover:text-amber-300">{en ? "← Back to novels" : "← العودة إلى الروايات"}</Link>
         <div className="mt-8 grid items-center gap-10 md:grid-cols-[1fr_320px]">

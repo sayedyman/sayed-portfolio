@@ -27,6 +27,11 @@ export interface StoryChapterData {
   title: Pair
   teaser: Pair
   body: Pair
+  updatedAt?: string
+  seo: {
+    ar: { title: string; description: string; image?: string }
+    en: { title: string; description: string; image?: string }
+  }
 }
 
 export interface StoryData {
@@ -34,6 +39,7 @@ export interface StoryData {
   cover: string
   status: 'ongoing' | 'completed'
   publishedAt: string
+  updatedAt?: string
   genre: Pair
   title: Pair
   subtitle: Pair
@@ -100,14 +106,16 @@ const storiesQuery = groq`{
     blurb, blurbAr, blurbFull, blurbFullAr,
     aboutWork, aboutWorkAr, whyNovel, whyNovelAr,
     quote, quoteAr, quoteAuthor, quoteAuthorAr,
-    genre, genreAr, status, publishedAt, _createdAt,
+    genre, genreAr, status, publishedAt, _createdAt, _updatedAt,
     "cover": cover.asset->url,
     seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
     "seoImage": seoImage.asset->url, "seoImageAr": seoImageAr.asset->url,
     "chapters": *[_type == "storyChapter" && !(_id in path("drafts.**")) && story._ref == ^._id]
       | order(number asc) {
-      number, status,
+      number, status, _updatedAt,
       kicker, kickerAr, title, titleAr, teaser, teaserAr,
+      seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
+      "seoImage": seoImage.asset->url, "seoImageAr": seoImageAr.asset->url,
       "openerImage": openerImage.asset->url,
       "pdf": pdf.asset->url,
       // Coming-soon chapter text never leaves Sanity.
@@ -131,6 +139,7 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
       cover: str(s!.cover),
       status: s!.status === 'completed' ? 'completed' : 'ongoing',
       publishedAt: str(s!.publishedAt) || str(s!._createdAt) || new Date(0).toISOString(),
+      updatedAt: str(s!._updatedAt) || undefined,
       genre: pair(s!.genre, s!.genreAr),
       title: pair(s!.title, s!.titleAr),
       subtitle: pair(s!.subtitle, s!.subtitleAr),
@@ -167,6 +176,19 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
           title: pair(ch!.title, ch!.titleAr),
           teaser: pair(ch!.teaser, ch!.teaserAr),
           body: { en: join(ch!.body, ch!.techniques), ar: join(ch!.bodyAr, ch!.techniquesAr) },
+          updatedAt: str(ch!._updatedAt) || undefined,
+          seo: {
+            ar: {
+              title: str(ch!.seoTitleAr) || str(ch!.seoTitle),
+              description: str(ch!.seoDescriptionAr) || str(ch!.seoDescription),
+              image: str(ch!.seoImageAr) || str(ch!.seoImage) || undefined,
+            },
+            en: {
+              title: str(ch!.seoTitle) || str(ch!.seoTitleAr),
+              description: str(ch!.seoDescription) || str(ch!.seoDescriptionAr),
+              image: str(ch!.seoImage) || str(ch!.seoImageAr) || undefined,
+            },
+          },
         } as StoryChapterData
       }),
     }

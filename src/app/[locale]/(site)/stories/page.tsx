@@ -3,16 +3,19 @@ import { Link } from "@/i18n/navigation";
 import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
 import { StoryInline } from "@/components/stories/StoryMarkdown";
 import { getStoriesData, getFeaturedStory, loc } from "@/lib/sanity/queries/stories";
+import { storyPageMetadata } from "./seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const data = await getStoriesData();
   const seo = locale === "en" ? data.seo.en : data.seo.ar;
-  return {
+  return storyPageMetadata({
+    locale,
+    path: "/stories",
     title: seo.title,
     description: seo.description,
-    ...(seo.image ? { openGraph: { images: [seo.image] } } : {}),
-  };
+    image: seo.image,
+  });
 }
 
 export default async function StoriesPage({ params }: { params: Promise<{ locale: string }> }) {

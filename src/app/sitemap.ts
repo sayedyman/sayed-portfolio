@@ -40,6 +40,57 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         .map((a) => ({ slug: a.slug.current, _updatedAt: a._updatedAt || a.publishedAt }))
   );
 
+  // Stories: the listing, every published novel, and only the chapters
+  // whose status is Available — coming-soon chapters have no page yet,
+  // so they stay out until Sayed flips the status in the dashboard.
+  // lastmod comes from Sanity _updatedAt so a weekly chapter publish
+  // moves the sitemap date with it. No template fallback: with no
+  // novels in Sanity (or Sanity unreachable in dev) only the listing
+  // URL is added.
+  const storiesQuery = groq`*[_type == "story" && !(_id in path("drafts.**")) && defined(slug.current)] {
+    "slug": slug.current, _updatedAt, publishedAt,
+    "chapters": *[_type == "storyChapter" && !(_id in path("drafts.**")) && story._ref == ^._id && status == "available"] | order(number asc) {
+      number, _updatedAt
+    }
+  }`;
+
+  type SitemapStory = {
+    slug: string;
+    _updatedAt?: string;
+    publishedAt?: string;
+    chapters?: Array<{ number: number; _updatedAt?: string }>;
+  };
+
+  const stories = await safeSanityFetch<SitemapStory[]>(
+    storiesQuery,
+    {},
+    { next: { tags: [CACHE_TAGS.STORY] } },
+    () => []
+  );
+
+  const storyUrls = (stories || [])
+    .filter((story) => Boolean(story?.slug))
+    .flatMap((story) => [
+      ...localizedEntries(
+        `/stories/${story.slug}`,
+        story._updatedAt || story.publishedAt
+          ? new Date((story._updatedAt || story.publishedAt) as string)
+          : new Date(),
+        'weekly',
+        0.8,
+      ),
+      ...(story.chapters || [])
+        .filter((chapter) => Number.isFinite(chapter?.number))
+        .flatMap((chapter) =>
+          localizedEntries(
+            `/stories/${story.slug}/chapter-${chapter.number}`,
+            chapter._updatedAt ? new Date(chapter._updatedAt) : new Date(),
+            'monthly',
+            0.7,
+          )
+        ),
+    ]);
+
   const articleUrls = (articles || [])
     .filter((article) => Boolean(article?.slug))
     .flatMap((article) =>
@@ -56,9 +107,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntries('/about', new Date(), 'monthly', 0.9),
     ...localizedEntries('/projects', new Date(), 'weekly', 0.9),
     ...localizedEntries('/articles', new Date(), 'weekly', 0.9),
+    ...localizedEntries('/stories', new Date(), 'weekly', 0.9),
     ...localizedEntries('/certificates', new Date(), 'monthly', 0.8),
     ...localizedEntries('/contact', new Date(), 'yearly', 0.8),
   ];
 
-  return [...staticUrls, ...articleUrls];
+  return [...staticUrls, ...storyUrls, ...articleUrls];
 }

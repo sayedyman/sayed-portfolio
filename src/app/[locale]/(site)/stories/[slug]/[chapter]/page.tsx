@@ -3,6 +3,9 @@ import { Link } from "@/i18n/navigation";
 import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
 import { ChapterReader } from "@/components/stories/ChapterReader";
 import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
+import { JsonLd } from "@/components/seo/JsonLd";
+import { SITE_URL, localizedUrl } from "@/config/site";
+import { storyPageMetadata } from "../../seo";
 
 // Novels/chapters added in Sanity after a deploy must render on demand;
 // the [locale] layout sets dynamicParams=false, so opt back in here.
@@ -23,10 +26,15 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
   const num = Number(chapter.replace("chapter-", ""));
   const ch = story?.chapters.find((c) => c.number === num);
   if (!story || !ch) return {};
-  return {
-    title: `${loc(ch.kicker, locale)}: ${loc(ch.title, locale)} | ${loc(story.title, locale)}`,
-    description: loc(ch.teaser, locale),
-  };
+  const seo = locale === "en" ? ch.seo.en : ch.seo.ar;
+  return storyPageMetadata({
+    locale,
+    path: `/stories/${slug}/chapter-${num}`,
+    title: seo.title || `${loc(ch.kicker, locale)}: ${loc(ch.title, locale)} | ${loc(story.title, locale)}`,
+    description: seo.description || loc(ch.teaser, locale),
+    image: seo.image || ch.openerImage || story.cover || undefined,
+    type: "article",
+  });
 }
 
 export default async function ChapterPage({ params }: { params: Promise<{ locale: string; slug: string; chapter: string }> }) {
@@ -38,8 +46,33 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
   if (!story || !ch || ch.status !== "available") notFound();
   const next = story.chapters.find((c) => c.number === num + 1);
 
+  const chapterUrl = localizedUrl(locale, `/stories/${story.slug}/chapter-${num}`);
   return (
     <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "Chapter",
+          name: `${loc(ch.kicker, locale)}: ${loc(ch.title, locale)}`,
+          description: loc(ch.teaser, locale),
+          image: ch.openerImage || story.cover || undefined,
+          inLanguage: en ? "en" : "ar",
+          position: ch.number,
+          url: chapterUrl,
+          mainEntityOfPage: { "@type": "WebPage", "@id": chapterUrl },
+          author: {
+            "@type": "Person",
+            "@id": `${SITE_URL}/#person`,
+            name: "Sayed Ayman Elghanam",
+          },
+          isPartOf: {
+            "@type": "Book",
+            name: loc(story.title, locale),
+            url: localizedUrl(locale, `/stories/${story.slug}`),
+          },
+          dateModified: ch.updatedAt || story.updatedAt || story.publishedAt,
+        }}
+      />
       <section className="mx-auto max-w-3xl px-5 pt-36 pb-24">
         <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">{en ? "← Back to the novel" : "← العودة إلى صفحة الرواية"}</Link>
         <ChapterReader
