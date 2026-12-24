@@ -80,6 +80,14 @@ function ContactContent({ serviceParam }: { serviceParam: string }) {
   const [isDropdownOpen, setIsDropdownOpen] = useState(false);
   const dropdownRef = useRef<HTMLDivElement>(null);
 
+  // Success message shows for 4 seconds, then the empty form returns
+  // on its own (Sayed, 24 Dec 2026) so nobody has to refresh.
+  useEffect(() => {
+    if (!isSubmitted) return;
+    const timer = setTimeout(() => setIsSubmitted(false), 4000);
+    return () => clearTimeout(timer);
+  }, [isSubmitted]);
+
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
       if (dropdownRef.current && !dropdownRef.current.contains(event.target as Node)) {

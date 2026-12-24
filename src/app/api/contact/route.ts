@@ -40,24 +40,10 @@ const ContactSchema = z
 // server to parse it first.
 const MAX_BODY_BYTES = 100 * 1024
 
-// Lightweight per-IP rate limit: 5 submissions per 10 minutes.
-// In-memory and best-effort on serverless (each instance keeps its own counters).
-const RATE_LIMIT_MAX = 5
-const RATE_LIMIT_WINDOW_MS = 10 * 60 * 1000
-const submissionsByIp = new Map<string, number[]>()
-
-function isRateLimited(ip: string): boolean {
-  const now = Date.now()
-  const windowStart = now - RATE_LIMIT_WINDOW_MS
-  const timestamps = (submissionsByIp.get(ip) ?? []).filter((t) => t > windowStart)
-  if (timestamps.length >= RATE_LIMIT_MAX) {
-    submissionsByIp.set(ip, timestamps)
-    return true
-  }
-  timestamps.push(now)
-  submissionsByIp.set(ip, timestamps)
-  return false
-}
+// Per-IP rate limit: 5 submissions per 10 minutes, enforced in Postgres
+// by submit_contact_inquiry (24 Dec 2026). The old in-memory counter reset
+// per serverless instance, so bursts passed; counting rows by hashed IP
+// in the database is instance-proof.
 
 // PII-free hash of the rate-limit key for abuse logging (SEC-AUD2-023).
 // The raw IP is never written to a log line.
@@ -122,10 +108,6 @@ async function readCappedBody(request: NextRequest): Promise<string | null> {
 
 export async function POST(request: NextRequest) {
   const clientIp = getClientIp(request)
-  if (isRateLimited(clientIp)) {
-    logAbuse('rate_limited', clientIp)
-    return Response.json({ error: 'Too many submissions' }, { status: 429 })
-  }
 
   const text = await readCappedBody(request)
   if (text === null) {
@@ -150,18 +132,24 @@ export async function POST(request: NextRequest) {
 
   try {
     const supabase = createAnonClient()
-    const { error } = await supabase.from('contact_inquiries').insert({
-      name: data.name,
-      email: data.email,
-      whatsapp: data.whatsapp || null,
-      project_type: data.project_type,
-      budget: data.budget || null,
-      message: data.message,
+    const { data: outcome, error } = await supabase.rpc('submit_contact_inquiry', {
+      p_name: data.name,
+      p_email: data.email,
+      p_whatsapp: data.whatsapp,
+      p_project_type: data.project_type,
+      p_budget: data.budget,
+      p_message: data.message,
+      p_ip_hash: createHash('sha256').update(clientIp).digest('hex'),
     })
 
     if (error) {
       console.error('[Contact] Supabase insert failed:', error.message)
       return Response.json({ error: 'Submission failed' }, { status: 500 })
+    }
+
+    if (outcome === 'rate_limited') {
+      logAbuse('rate_limited', clientIp)
+      return Response.json({ error: 'Too many submissions' }, { status: 429 })
     }
 
     return Response.json({ ok: true }, { status: 200 })
