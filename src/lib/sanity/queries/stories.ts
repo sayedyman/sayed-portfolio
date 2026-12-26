@@ -34,6 +34,15 @@ export interface StoryChapterData {
   }
 }
 
+export interface StoryCharacterData {
+  status: 'available' | 'coming-soon'
+  displayOrder: number
+  name: Pair
+  shortDescription: Pair
+  detailedDescription: Pair
+  image: string
+}
+
 export interface StoryData {
   slug: string
   cover: string
@@ -54,6 +63,7 @@ export interface StoryData {
     en: { title: string; description: string; image?: string }
   }
   chapters: StoryChapterData[]
+  characters: StoryCharacterData[]
 }
 
 export interface StoriesData {
@@ -123,6 +133,19 @@ const storiesQuery = groq`{
       "bodyAr": select(status == "available" => bodyAr, null),
       "techniques": select(status == "available" => techniques, null),
       "techniquesAr": select(status == "available" => techniquesAr, null)
+    },
+    "characters": *[_type == "storyCharacter" && !(_id in path("drafts.**")) && story._ref == ^._id]
+      | order(displayOrder asc, _createdAt asc) {
+      status, displayOrder,
+      // Coming-soon character identity never leaves Sanity: the site
+      // receives only a placeholder card (question mark + coming soon).
+      "name": select(status == "available" => name, null),
+      "nameAr": select(status == "available" => nameAr, null),
+      "shortDescription": select(status == "available" => shortDescription, null),
+      "shortDescriptionAr": select(status == "available" => shortDescriptionAr, null),
+      "detailedDescription": select(status == "available" => detailedDescription, null),
+      "detailedDescriptionAr": select(status == "available" => detailedDescriptionAr, null),
+      "image": select(status == "available" => image.asset->url, null)
     }
   }
 }`
@@ -134,6 +157,7 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
   const fallback = emptyData()
   const stories: StoryData[] = (raw.stories ?? []).map((s) => {
     const chaptersRaw = (s!.chapters as Raw[]) ?? []
+    const charactersRaw = (s!.characters as Raw[]) ?? []
     return {
       slug: str(s!.slug),
       cover: str(s!.cover),
@@ -191,6 +215,14 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
           },
         } as StoryChapterData
       }),
+      characters: charactersRaw.map((c) => ({
+        status: c!.status === 'available' ? 'available' : 'coming-soon',
+        displayOrder: Number(c!.displayOrder) || 0,
+        name: pair(c!.name, c!.nameAr),
+        shortDescription: pair(c!.shortDescription, c!.shortDescriptionAr),
+        detailedDescription: pair(c!.detailedDescription, c!.detailedDescriptionAr),
+        image: str(c!.image),
+      }) as StoryCharacterData),
     }
   })
   const page = raw.page

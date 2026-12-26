@@ -79,6 +79,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
         'weekly',
         0.8,
       ),
+      ...localizedEntries(
+        `/stories/${story.slug}/characters`,
+        story._updatedAt || story.publishedAt
+          ? new Date((story._updatedAt || story.publishedAt) as string)
+          : new Date(),
+        'weekly',
+        0.7,
+      ),
       ...(story.chapters || [])
         .filter((chapter) => Number.isFinite(chapter?.number))
         .flatMap((chapter) =>

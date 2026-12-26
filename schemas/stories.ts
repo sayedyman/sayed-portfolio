@@ -253,3 +253,65 @@ export const storyAuthor = defineType({
     prepare: () => ({ title: 'مين السيد الغنام؟ (fixed section)' }),
   },
 })
+
+export const storyCharacter = defineType({
+  name: 'storyCharacter',
+  title: 'Character',
+  type: 'document',
+  groups: [
+    { name: 'content', title: 'Content', default: true },
+    { name: 'media', title: 'Media' },
+  ],
+  fields: [
+    defineField({
+      name: 'story',
+      title: 'Novel',
+      type: 'reference',
+      group: 'content',
+      to: [{ type: 'story' }],
+      validation: (Rule) => Rule.required(),
+    }),
+    ...stringPair('name', 'Name', 'content'),
+    defineField({
+      name: 'status',
+      title: 'Status',
+      type: 'string',
+      group: 'content',
+      options: {
+        list: [
+          { title: 'Available (متاح)', value: 'available' },
+          { title: 'Coming soon (قريبًا)', value: 'coming-soon' },
+        ],
+        layout: 'radio',
+      },
+      initialValue: 'coming-soon',
+      validation: (Rule) => Rule.required(),
+      description: 'Prepare the character fully here; while Coming soon, the site shows only a question-mark card. Name, descriptions and image are never sent to the site until Available.',
+    }),
+    ...textPair('shortDescription', 'Short Description (card)', 'content', 2),
+    ...textPair('detailedDescription', 'Detailed Description (popup, Markdown)', 'content', 10),
+    defineField({
+      name: 'displayOrder',
+      title: 'Display Order',
+      type: 'number',
+      group: 'content',
+      initialValue: 0,
+      description: 'Order on the characters page.',
+    }),
+    defineField({
+      name: 'image',
+      title: 'Character Image',
+      type: 'image',
+      group: 'media',
+      options: { hotspot: true },
+    }),
+  ],
+  preview: {
+    select: { title: 'nameAr', titleEn: 'name', status: 'status', media: 'image', storyTitle: 'story.titleAr' },
+    prepare: ({ title, titleEn, status, media, storyTitle }) => ({
+      title: title || titleEn || 'Character',
+      subtitle: `${status === 'available' ? 'متاح' : 'قريبًا'}${storyTitle ? ` — ${storyTitle}` : ''}`,
+      media,
+    }),
+  },
+})

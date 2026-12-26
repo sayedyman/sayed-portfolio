@@ -60,12 +60,20 @@ export default defineConfig({
                   .defaultOrdering([{ field: 'number', direction: 'asc' }])
               ),
             S.listItem()
+              .title('Characters')
+              .child(
+                S.documentList()
+                  .title('All Characters')
+                  .filter('_type == "storyCharacter"')
+                  .defaultOrdering([{ field: 'displayOrder', direction: 'asc' }])
+              ),
+            S.listItem()
               .title('Who Is Sayed Elghanam')
               .child(S.document().schemaType('storyAuthor').documentId('storyAuthor')),
             // Scalable rendering for all other document types (e.g., Articles, Categories)
             ...S.documentTypeListItems().filter(
               (listItem) =>
-                !['project', 'testimonial', 'certificate', 'storiesPage', 'story', 'storyChapter', 'storyAuthor'].includes(
+                !['project', 'testimonial', 'certificate', 'storiesPage', 'story', 'storyChapter', 'storyAuthor', 'storyCharacter'].includes(
                   listItem.getId() as string
                 )
             ),

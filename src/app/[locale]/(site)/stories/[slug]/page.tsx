@@ -97,6 +97,9 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
               <Link href={`/stories/${story.slug}/chapter-${first.number}`} className="inline-block rounded-xl bg-amber-400 px-7 py-3 font-bold text-black transition hover:bg-amber-300">
                 {en ? "Start with chapter one" : "ابدأ بالفصل الأول"}
               </Link>) : null; })()}
+              <Link href={`/stories/${story.slug}/characters`} className="inline-block rounded-xl border border-amber-500/50 px-6 py-3 font-bold text-amber-300 transition hover:border-amber-400 hover:bg-amber-500/10">
+                {en ? "Novel characters" : "شخصيات الرواية"}
+              </Link>
             </div>
           </div>
           <div className="mx-auto w-full max-w-xs overflow-hidden rounded-2xl shadow-[0_30px_80px_rgba(0,0,0,0.7)] ring-1 ring-amber-500/30">
