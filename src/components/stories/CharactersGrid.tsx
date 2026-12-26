@@ -69,12 +69,12 @@ export function CharactersGrid({
               <div
                 key={i}
                 aria-disabled="true"
-                className="overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] opacity-80"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] opacity-80"
               >
                 <div className="flex aspect-[4/5] items-center justify-center bg-black/60">
                   <span aria-hidden="true" className="text-8xl font-extrabold text-amber-500/40">؟</span>
                 </div>
-                <div className="p-5 text-center">
+                <div className="flex-1 p-5 text-center">
                   <p className="text-lg font-extrabold text-neutral-400">؟؟؟</p>
                   <p className="mt-1 text-sm font-bold text-neutral-500">
                     {en ? "Coming soon" : "قريبًا"}
@@ -90,22 +90,23 @@ export function CharactersGrid({
               type="button"
               onClick={() => setSelected(character)}
               aria-label={en ? `About ${name}` : `عن ${name}`}
-              className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               {character.image && (
-                <div className="relative overflow-hidden">
+                <div className="relative shrink-0 overflow-hidden">
                   <Image
                     src={character.image}
                     alt={name}
                     width={640}
                     height={800}
-                    className="aspect-[4/5] w-full object-cover transition duration-500 group-hover:scale-105"
+                    className="aspect-[4/5] w-full object-cover object-[50%_20%] [filter:saturate(0.82)_contrast(1.05)_brightness(0.92)_sepia(0.12)] transition duration-500 group-hover:scale-105"
                   />
+                  <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/10" />
                 </div>
               )}
-              <div className="p-5">
+              <div className="flex-1 p-5">
                 <h3 className="text-xl font-extrabold leading-[1.7]">{name}</h3>
-                <p className="mt-1 text-sm leading-7 text-neutral-400">
+                <p className="mt-1 min-h-14 text-sm leading-7 text-neutral-400">
                   <StoryInline text={loc(character.shortDescription, locale)} />
                 </p>
               </div>
