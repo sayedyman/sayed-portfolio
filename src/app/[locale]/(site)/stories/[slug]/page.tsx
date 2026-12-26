@@ -44,7 +44,7 @@ export default async function StoryPage({ params }: { params: Promise<{ locale: 
 
   const novelUrl = localizedUrl(locale, `/stories/${story.slug}`);
   return (
-    <div dir={dir} className="stories-dark bg-[#0a0906] text-neutral-100">
+    <div dir={dir} className="stories-dark bg-[#050505] text-neutral-100">
       <JsonLd
         data={{
           "@context": "https://schema.org",

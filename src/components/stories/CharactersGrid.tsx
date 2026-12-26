@@ -90,7 +90,7 @@ export function CharactersGrid({
               type="button"
               onClick={() => setSelected(character)}
               aria-label={en ? `About ${name}` : `عن ${name}`}
-              className="group overflow-hidden rounded-2xl border border-amber-500/40 bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               {character.image && (
                 <div className="relative overflow-hidden">
@@ -141,7 +141,7 @@ export function CharactersGrid({
                   transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   onClick={(e) => e.stopPropagation()}
                   data-lenis-prevent
-                  className="relative z-10 flex max-h-[calc(100dvh-32px)] w-full max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-2xl border border-amber-500/30 bg-[#0a0906]/95 shadow-2xl backdrop-blur-xl overscroll-contain md:h-[720px] md:max-h-[calc(100vh-80px)] md:w-[1000px] md:max-w-[calc(100vw-64px)] md:flex-row md:overflow-hidden"
+                  className="relative z-10 flex max-h-[calc(100dvh-32px)] w-full max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-2xl border border-amber-500/30 bg-[#050505]/95 shadow-2xl backdrop-blur-xl overscroll-contain md:h-[720px] md:max-h-[calc(100vh-80px)] md:w-[1000px] md:max-w-[calc(100vw-64px)] md:flex-row md:overflow-hidden"
                 >
                   <button
                     type="button"

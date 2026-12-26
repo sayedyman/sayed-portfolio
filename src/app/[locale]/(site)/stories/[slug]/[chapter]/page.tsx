@@ -48,7 +48,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
 
   const chapterUrl = localizedUrl(locale, `/stories/${story.slug}/chapter-${num}`);
   return (
-    <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
+    <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#050505] text-neutral-100">
       <JsonLd
         data={{
           "@context": "https://schema.org",

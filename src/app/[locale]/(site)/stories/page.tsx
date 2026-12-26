@@ -27,7 +27,7 @@ export default async function StoriesPage({ params }: { params: Promise<{ locale
 
   const story = await getFeaturedStory(data);
   return (
-    <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#0a0906] text-neutral-100">
+    <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#050505] text-neutral-100">
       <section className="mx-auto max-w-6xl px-5 pt-36 pb-16 text-center">
         <p className="text-sm tracking-widest text-amber-400">Books &amp; Stories</p>
         <h1 className="mt-4 text-4xl font-extrabold stories-title leading-[1.55] md:text-6xl md:leading-[1.45]">

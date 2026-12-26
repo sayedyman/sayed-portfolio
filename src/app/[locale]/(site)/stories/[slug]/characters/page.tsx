@@ -41,7 +41,7 @@ export default async function CharactersPage({ params }: { params: Promise<{ loc
   const dir = en ? "ltr" : "rtl";
 
   return (
-    <div dir={dir} className="stories-dark bg-[#0a0906] text-neutral-100">
+    <div dir={dir} className="stories-dark bg-[#050505] text-neutral-100">
       <section className="mx-auto max-w-6xl px-5 pt-36 pb-24">
         <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">
           {en ? `← Back to ${story.title.en}` : `← العودة إلى ${story.title.ar}`}
