@@ -49,6 +49,7 @@ export async function POST(request: NextRequest) {
       console.log(`[Webhook] Revalidating project tags and paths for: ${slug || type}`)
     } else if (type === 'article') {
       revalidateTag(CACHE_TAGS.ARTICLE, { expire: 0 })
+      revalidatePath('/sitemap.xml')
       revalidatePath('/') // Homepage might feature articles in the future
       revalidatePath('/articles')
       if (slug) revalidatePath(`/articles/${slug}`)
@@ -66,6 +67,7 @@ export async function POST(request: NextRequest) {
       console.log(`[Webhook] Revalidating certificate tags and paths`)
     } else if (type === 'story' || type === 'storyChapter' || type === 'storiesPage' || type === 'storyAuthor' || type === 'storyCharacter') {
       revalidateTag(CACHE_TAGS.STORY, { expire: 0 })
+      revalidatePath('/sitemap.xml')
       revalidatePath('/ar/stories')
       revalidatePath('/en/stories')
       if (slug) {
@@ -106,6 +108,8 @@ export async function GET(request: NextRequest) {
   revalidateTag(CACHE_TAGS.PROJECT, { expire: 0 })
   revalidateTag(CACHE_TAGS.ARTICLE, { expire: 0 })
   revalidateTag(CACHE_TAGS.CERTIFICATE, { expire: 0 })
+  revalidateTag(CACHE_TAGS.STORY, { expire: 0 })
+  revalidatePath('/sitemap.xml')
   revalidatePath('/certificates')
 
   return Response.json({

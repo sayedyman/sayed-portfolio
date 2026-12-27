@@ -5,6 +5,12 @@ import { safeSanityFetch } from '@/lib/sanity/fetch';
 import { mockAllArticles } from '@/lib/sanity/mocks';
 import { localizedUrl } from '@/config/site';
 
+// sitemap.ts is cached by default (generated once at build), so a chapter
+// flipped to Available in Sanity never entered the sitemap until the next
+// deploy. Regenerate hourly; the Sanity webhook also revalidates
+// /sitemap.xml on story/article changes for an immediate refresh.
+export const revalidate = 3600;
+
 // One sitemap entry per locale for a route, each carrying the full alternates
 // block (FE-04): crawlers see both the English and the Arabic URL, and each
 // entry links them with hreflang en / ar / x-default (English).
