@@ -1,6 +1,7 @@
 import { InteractiveElements } from "@/components/layout/InteractiveElements";
 import { Navbar } from "@/components/layout/Navbar";
 import { Footer } from "@/components/layout/Footer";
+import { PageReveal } from "@/components/PageReveal";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL } from "@/config/site";
 
@@ -56,6 +57,7 @@ export default function SiteLayout({
       <InteractiveElements />
       <div className="bg-grain" />
       <Navbar />
+      <PageReveal />
       <main className="flex-1">
         {children}
       </main>

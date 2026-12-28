@@ -215,27 +215,18 @@ html.theme-vt *::after {
   transition: none !important;
 }
 
-/* Page transition (Sayed, 28 Dec 2026): internal navigation fades/rises
-   via View Transitions; PageTransition.tsx adds .page-vt while it runs.
-   Transform/opacity only, 350ms. Theme reveal rules above stay default. */
-html.page-vt::view-transition-old(root) {
-  animation: page-vt-out 200ms ease-out both;
-}
-html.page-vt::view-transition-new(root) {
-  animation: page-vt-in 350ms cubic-bezier(0.16, 1, 0.3, 1) both;
-}
-@keyframes page-vt-out {
-  to { opacity: 0; }
-}
-@keyframes page-vt-in {
-  from { opacity: 0; transform: translateY(12px); }
+/* Page reveal (Sayed, 28 Dec 2026): on arrival, page blocks fade+rise
+   top-to-bottom with a short stagger (template.tsx assigns delays).
+   CSS animation only; SSR content is visible without JS. */
+@keyframes page-reveal-in {
+  from { opacity: 0; transform: translateY(16px); }
   to { opacity: 1; transform: translateY(0); }
 }
+.page-reveal-in {
+  animation: page-reveal-in 450ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
 @media (prefers-reduced-motion: reduce) {
-  html.page-vt::view-transition-old(root),
-  html.page-vt::view-transition-new(root) {
-    animation: none;
-  }
+  .page-reveal-in { animation: none; }
 }
 
 /* Underline that grows from the inline-start on hover (nav/text links).
