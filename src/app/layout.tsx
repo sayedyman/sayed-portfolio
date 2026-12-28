@@ -1,5 +1,6 @@
 import "./globals.css";
 import { LocaleTransitionProvider } from "@/components/LocaleTransitionProvider";
+import { PageTransition } from "@/components/PageTransition";
 
 // Pure pass-through: the [locale] layout below renders <html>, <body>,
 // metadata, fonts, and providers. This layout only keeps the global CSS
@@ -10,5 +11,10 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  return <LocaleTransitionProvider>{children}</LocaleTransitionProvider>;
+  return (
+    <LocaleTransitionProvider>
+      <PageTransition />
+      {children}
+    </LocaleTransitionProvider>
+  );
 }

@@ -87,6 +87,11 @@
   "portraitAlt": "Sayed Ayman Elghanam",
   "quote": "Great products happen when user needs and business goals move in the same direction",
   "role": "UI/UX Designer & Design Engineer",
+  "stats": {
+   "caseStudies": "Case studies shipped",
+   "designers": "Designers led",
+   "screens": "Screens designed"
+  },
   "storyCta": "See My Story"
  },
  "articles": {

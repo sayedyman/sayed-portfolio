@@ -6,6 +6,7 @@ import { Grid } from "@/components/layout/Grid";
 import { Section } from "@/components/layout/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { CtaButton } from "@/components/ui/CtaButton";
+import { Reveal } from "@/components/ui/Reveal";
 import Image from "next/image";
 import { Link } from "@/i18n/navigation";
 import { urlFor } from "@/lib/sanity/image";
@@ -58,10 +59,10 @@ export function JournalSection({ articles }: JournalSectionProps) {
               const displayTitle = pickLocale(article.title, article.titleAr, siteLocale) ?? article.title
               const displayExcerpt = pickLocale(article.excerpt, article.excerptAr, siteLocale)
               return (
+              <Reveal key={article.slug?.current} className={index === 1 ? "md:mt-24" : ""} delay={index * 0.12}>
               <Link
-                key={article.slug?.current}
                 href={`/articles/${article.slug?.current}`}
-                className={`group block ${index === 1 ? "md:mt-24" : ""}`}
+                className="group block transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0"
                 >
                 <div className="relative aspect-[16/9] md:aspect-[4/3] bg-secondary/30 rounded-xl overflow-hidden mb-6">
                   {cardSource ? (
@@ -69,7 +70,7 @@ export function JournalSection({ articles }: JournalSectionProps) {
                     src={urlFor(cardSource).url()}
                   alt={cardSource?.alt || displayTitle}
                   fill
-                  className="object-cover"
+                  className="object-cover transition-transform duration-700 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-[1.04] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
                 />
               ) : (
                 <div className="absolute inset-0 bg-gradient-to-br from-[#111] to-[#050505] flex items-center justify-center border border-border/50 rounded-xl">
@@ -98,6 +99,7 @@ export function JournalSection({ articles }: JournalSectionProps) {
                 </p>
               </div>
           </Link>
+              </Reveal>
               )
             })}
           </div>

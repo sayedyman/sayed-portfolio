@@ -44,14 +44,14 @@ export function FeaturedProjectCard({
   const CardWrapper = isComingSoon ? 'div' : 'a'
   const wrapperProps = isComingSoon
     ? {
-        className: `${colClass} group block cursor-default`,
+        className: `${colClass} group block cursor-default transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0`,
         'aria-disabled': true,
       }
     : {
         href: project.behanceUrl || '#',
         target: project.behanceUrl ? '_blank' : undefined,
         rel: 'noopener noreferrer',
-        className: `${colClass} group cursor-pointer block touch-active`,
+        className: `${colClass} group cursor-pointer block touch-active transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] hover:-translate-y-1.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0`,
       }
 
   return (

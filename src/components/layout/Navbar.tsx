@@ -318,7 +318,7 @@ export function Navbar() {
                       handleScroll(e);
                       if (link.href.startsWith("/#")) setManualActiveId(link.id);
                     }} 
-                    className={`text-sm whitespace-nowrap transition-all duration-300 touch-active hover:opacity-70 ${
+                    className={`link-underline text-sm whitespace-nowrap transition-all duration-300 touch-active hover:opacity-70 ${
                       active ? "text-primary font-bold" : "font-medium"
                     }`}
                   >

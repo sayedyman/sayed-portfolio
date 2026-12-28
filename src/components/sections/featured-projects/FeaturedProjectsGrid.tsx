@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl'
 import type { SanityFeaturedProject } from '@/types'
 import { FeaturedProjectCard } from './FeaturedProjectCard'
+import { Reveal } from '@/components/ui/Reveal'
 
 /**
  * FeaturedProjectsGrid — Pure presentational component (client-bundled: it is
@@ -25,8 +26,16 @@ export function FeaturedProjectsGrid({ projects }: { projects: SanityFeaturedPro
 
   return (
     <div className="grid md:grid-cols-12 gap-8 md:gap-12">
-      {first && <FeaturedProjectCard project={first} colClass="md:col-span-7" aspectClass="aspect-[4/3]" />}
-      {second && <FeaturedProjectCard project={second} colClass="md:col-span-5 md:mt-32" aspectClass="aspect-square" />}
+      {first && (
+        <Reveal className="md:col-span-7">
+          <FeaturedProjectCard project={first} colClass="" aspectClass="aspect-[4/3]" />
+        </Reveal>
+      )}
+      {second && (
+        <Reveal className="md:col-span-5 md:mt-32" delay={0.12}>
+          <FeaturedProjectCard project={second} colClass="" aspectClass="aspect-square" />
+        </Reveal>
+      )}
     </div>
   )
 }
