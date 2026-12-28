@@ -17,8 +17,8 @@ export function PageReveal() {
       blocks = Array.from(main.querySelectorAll<HTMLElement>(":scope > * > *, :scope > *"));
     }
     blocks.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
-    blocks.slice(0, 8).forEach((el, i) => {
-      el.style.animationDelay = `${i * 70}ms`;
+    blocks.slice(0, 6).forEach((el, i) => {
+      el.style.animationDelay = `${i * 140}ms`;
       el.classList.remove("page-reveal-in");
       void el.offsetWidth; // restart animation on repeat visits
       el.classList.add("page-reveal-in");
