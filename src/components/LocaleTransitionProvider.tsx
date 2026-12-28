@@ -333,15 +333,80 @@ export function LocaleTransitionProvider({
   // only arms a flag, and the pathname effect below rewrites once the
   // restored pathname is actually rendered.
   const popStateAtRef = useRef(0);
+  // No wrong-locale paint (28 Dec 2026, Sayed's live test): the rewrite
+  // above landed correctly but the restored English page PAINTED first,
+  // then visibly refreshed to Arabic. So on popstate — synchronously,
+  // before the browser can paint the restored entry — cover the viewport
+  // with the theme background, prefetch the corrected route, and reveal
+  // only once the corrected pathname has committed (double rAF, so the
+  // reveal itself never shows a half-rendered frame). The cover is a
+  // plain DOM node, not React state: it must exist in the same task as
+  // the popstate, before Next commits the restored entry.
+  const coverRef = useRef<HTMLDivElement | null>(null);
+  const coverTargetRef = useRef<string | null>(null);
+  const coverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const showCover = useCallback(
+    (targetPath: string) => {
+      coverTargetRef.current = targetPath;
+      if (!coverRef.current) {
+        const cover = document.createElement("div");
+        cover.setAttribute("aria-hidden", "true");
+        cover.dataset.localeCover = "true";
+        cover.style.cssText =
+          "position:fixed;inset:0;z-index:2147483647;pointer-events:none;";
+        cover.style.backgroundColor =
+          readTheme() === "dark" ? "#050505" : "#f8f8f6";
+        document.body.appendChild(cover);
+        coverRef.current = cover;
+      }
+      // Safety net: never leave the site covered if the corrected
+      // navigation somehow never commits.
+      if (coverTimeoutRef.current) clearTimeout(coverTimeoutRef.current);
+      coverTimeoutRef.current = setTimeout(() => {
+        coverRef.current?.remove();
+        coverRef.current = null;
+        coverTargetRef.current = null;
+      }, 15000);
+    },
+    [readTheme],
+  );
+  const hideCover = useCallback(() => {
+    if (coverTimeoutRef.current) {
+      clearTimeout(coverTimeoutRef.current);
+      coverTimeoutRef.current = null;
+    }
+    coverTargetRef.current = null;
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        coverRef.current?.remove();
+        coverRef.current = null;
+      });
+    });
+  }, []);
   useEffect(() => {
     const onPopState = () => {
       popStateAtRef.current = Date.now();
+      const preferred = getPreferredLocale();
+      const { pathname: path, search, hash } = window.location;
+      if (!preferred || localeOfPath(path) === preferred) return;
+      const target = `${pathInLocale(path, preferred)}${search}${hash}`;
+      showCover(target);
+      router.prefetch(target);
     };
     window.addEventListener("popstate", onPopState);
     return () => window.removeEventListener("popstate", onPopState);
-  }, []);
+  }, [router, showCover]);
   useEffect(() => {
-    if (!pathname || Date.now() - popStateAtRef.current > 5000) return;
+    if (!pathname) return;
+    // Corrected route committed: reveal.
+    if (
+      coverTargetRef.current &&
+      pathname === coverTargetRef.current.split(/[?#]/)[0]
+    ) {
+      hideCover();
+      return;
+    }
+    if (Date.now() - popStateAtRef.current > 5000) return;
     const preferred = getPreferredLocale();
     if (!preferred || localeOfPath(pathname) === preferred) return;
     popStateAtRef.current = 0;
@@ -349,7 +414,7 @@ export function LocaleTransitionProvider({
     router.replace(`${pathInLocale(pathname, preferred)}${search}${hash}`, {
       scroll: false,
     });
-  }, [pathname, router]);
+  }, [pathname, router, hideCover]);
   // Full-load history (entries from separate documents, restored from
   // bfcache or reloaded): no popstate reaches this document, so check on
   // mount/pageshow when the navigation itself was Back/Forward. A fresh
@@ -364,14 +429,14 @@ export function LocaleTransitionProvider({
       const preferred = getPreferredLocale();
       const { pathname: path, search, hash } = window.location;
       if (!preferred || localeOfPath(path) === preferred) return;
-      router.replace(`${pathInLocale(path, preferred)}${search}${hash}`, {
-        scroll: false,
-      });
+      const target = `${pathInLocale(path, preferred)}${search}${hash}`;
+      showCover(target);
+      router.replace(target, { scroll: false });
     };
     rewriteIfBackForward();
     window.addEventListener("pageshow", rewriteIfBackForward);
     return () => window.removeEventListener("pageshow", rewriteIfBackForward);
-  }, [router]);
+  }, [router, showCover]);
 
   // Clear any pending hide / enter fallback / link cooldown if the
   // provider unmounts mid-transition.
