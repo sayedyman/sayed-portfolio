@@ -193,6 +193,28 @@ html[lang="ar"] .text-body {
   }
 }
 
+/* Circular theme reveal (Sayed, 28 Dec 2026): ThemeToggle drives the
+   View Transition; kill the default cross-fade, stack the new theme above
+   the old, and let JS animate the new snapshot's clip-path circle. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}
+/* While the reveal runs, the global 300ms colour transitions would leave
+   the new-theme snapshot mid-fade; snap colours instead. */
+html.theme-vt *,
+html.theme-vt *::before,
+html.theme-vt *::after {
+  transition: none !important;
+}
+
 @layer utilities {
   .touch-active {
     @apply active:scale-[0.98] active:opacity-80 transition-transform duration-150;

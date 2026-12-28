@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useTheme } from "next-themes";
 import { useEffect, useState, useRef, useSyncExternalStore } from "react";
+import { flushSync } from "react-dom";
 import { Sun, Moon } from "lucide-react";
 import { motion, useReducedMotion, AnimatePresence } from "framer-motion";
 
@@ -32,10 +33,55 @@ export function ThemeToggle() {
 
   const isDark = resolvedTheme === "dark";
 
-  const toggleTheme = () => {
+  const toggleTheme = (event: React.MouseEvent<HTMLButtonElement>) => {
     if (timerRef.current) clearTimeout(timerRef.current);
     setShowTooltip(false);
-    setTheme(isDark ? "light" : "dark");
+    const nextTheme = isDark ? "light" : "dark";
+
+    // Circular reveal (Sayed, 28 Dec 2026): a circle grows from the toggle
+    // button, new theme inside it, old theme outside, until it covers the
+    // viewport. View Transitions API snapshots both states; we animate the
+    // new snapshot's clip-path. Unsupported browsers and reduced-motion
+    // keep the instant switch.
+    if (shouldReduceMotion || typeof document.startViewTransition !== "function") {
+      setTheme(nextTheme);
+      return;
+    }
+
+    const rect = event.currentTarget.getBoundingClientRect();
+    const x = rect.left + rect.width / 2;
+    const y = rect.top + rect.height / 2;
+    const radius = Math.hypot(
+      Math.max(x, window.innerWidth - x),
+      Math.max(y, window.innerHeight - y),
+    );
+
+    // Suspend the global colour transitions so the new-theme snapshot is
+    // captured at its final colours, not mid-fade.
+    document.documentElement.classList.add("theme-vt");
+    const transition = document.startViewTransition(() => {
+      flushSync(() => setTheme(nextTheme));
+    });
+    transition.ready
+      .then(() => {
+        document.documentElement.animate(
+          {
+            clipPath: [
+              `circle(0px at ${x}px ${y}px)`,
+              `circle(${radius}px at ${x}px ${y}px)`,
+            ],
+          },
+          {
+            duration: 700,
+            easing: "cubic-bezier(0.4, 0, 0.2, 1)",
+            pseudoElement: "::view-transition-new(root)",
+          } as KeyframeAnimationOptions,
+        );
+      })
+      .catch(() => {});
+    transition.finished.finally(() => {
+      document.documentElement.classList.remove("theme-vt");
+    });
   };
 
   const handleMouseEnter = () => {

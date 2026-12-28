@@ -9,7 +9,13 @@ import {
   useState,
   type ReactNode,
 } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { Logo } from "@/components/ui/Logo";
+import {
+  getPreferredLocale,
+  localeOfPath,
+  pathInLocale,
+} from "@/lib/locale-preference";
 
 // Locale-switch transition overlay (Sayed, 8 Dec 2026): the language
 // change should feel smooth, with the site's "Preparing the experience..."
@@ -159,6 +165,8 @@ export function LocaleTransitionProvider({
       ? "dark"
       : "light";
   }, []);
+  const router = useRouter();
+  const pathname = usePathname();
   const startedAtRef = useRef(0);
   const hideTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const transitioningRef = useRef(false);
@@ -307,6 +315,63 @@ export function LocaleTransitionProvider({
       cancelAnimationFrame(raf2);
     };
   }, [phase]);
+
+  // Back/Forward keep the chosen language (28 Dec 2026): the switch
+  // rewrites only the current history entry (router.replace), so entries
+  // written before it still carry the old locale's URL and Back used to
+  // resurrect the old language. On popstate, if the restored URL's
+  // locale differs from the locale he explicitly chose (localStorage,
+  // written only by the switch), replace it with the same page in the
+  // chosen locale. No overlay: Back should feel instant, and the
+  // replace targets the entry just restored, so history depth and the
+  // Forward entry are untouched. No preference stored (never switched)
+  // means no interference at all.
+  // The replace must wait until Next has committed the restored entry:
+  // replacing inside the popstate handler races Next's own history
+  // restore, which then overwrites the replace (measured: Back to an
+  // English entry after switching to Arabic stayed English). So popstate
+  // only arms a flag, and the pathname effect below rewrites once the
+  // restored pathname is actually rendered.
+  const popStateAtRef = useRef(0);
+  useEffect(() => {
+    const onPopState = () => {
+      popStateAtRef.current = Date.now();
+    };
+    window.addEventListener("popstate", onPopState);
+    return () => window.removeEventListener("popstate", onPopState);
+  }, []);
+  useEffect(() => {
+    if (!pathname || Date.now() - popStateAtRef.current > 5000) return;
+    const preferred = getPreferredLocale();
+    if (!preferred || localeOfPath(pathname) === preferred) return;
+    popStateAtRef.current = 0;
+    const { search, hash } = window.location;
+    router.replace(`${pathInLocale(pathname, preferred)}${search}${hash}`, {
+      scroll: false,
+    });
+  }, [pathname, router]);
+  // Full-load history (entries from separate documents, restored from
+  // bfcache or reloaded): no popstate reaches this document, so check on
+  // mount/pageshow when the navigation itself was Back/Forward. A fresh
+  // visit or shared link (type "navigate") and a reload are untouched —
+  // the URL's locale renders as-is.
+  useEffect(() => {
+    const rewriteIfBackForward = () => {
+      const nav = performance.getEntriesByType(
+        "navigation",
+      )[0] as PerformanceNavigationTiming | undefined;
+      if (nav?.type !== "back_forward") return;
+      const preferred = getPreferredLocale();
+      const { pathname: path, search, hash } = window.location;
+      if (!preferred || localeOfPath(path) === preferred) return;
+      router.replace(`${pathInLocale(path, preferred)}${search}${hash}`, {
+        scroll: false,
+      });
+    };
+    rewriteIfBackForward();
+    window.addEventListener("pageshow", rewriteIfBackForward);
+    return () => window.removeEventListener("pageshow", rewriteIfBackForward);
+  }, [router]);
 
   // Clear any pending hide / enter fallback / link cooldown if the
   // provider unmounts mid-transition.

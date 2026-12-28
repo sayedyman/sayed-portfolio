@@ -13,6 +13,7 @@ import { Logo } from "@/components/ui/Logo";
 import { useActiveSection } from "@/hooks/useActiveSection";
 import { ArrowUpRight } from "lucide-react";
 import { localeSwitch } from "@/lib/locale-switch";
+import { setPreferredLocale } from "@/lib/locale-preference";
 import { useLocaleTransition } from "@/components/LocaleTransitionProvider";
 
 const menuVariants = {
@@ -146,6 +147,10 @@ export function Navbar() {
     localeSwitch.justSwitched = true;
     prefetchLocale();
     const { nextLocale, url } = targetLocaleUrl();
+    // Remember the explicit choice: Back/Forward restore history entries
+    // written in the old locale, and the provider rewrites those to this
+    // locale so the language only changes when he switches it.
+    setPreferredLocale(nextLocale);
     // Show the "Preparing the experience..." overlay in the TARGET
     // language; it fades out when the new locale's page loads, revealing
     // the new language as it disappears.
