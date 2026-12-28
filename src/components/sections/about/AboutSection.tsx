@@ -11,7 +11,6 @@ import Image from "next/image";
 
 import { IconBrandLinkedin, IconBrandGithub, IconBrandBehance } from '@tabler/icons-react';
 import { SocialIconButton } from "@/components/ui/SocialIconButton";
-import { AnimatedCounter } from "@/components/ui/AnimatedCounter";
 
 export function AboutSection() {
   const t = useTranslations("aboutSection");
@@ -73,22 +72,6 @@ export function AboutSection() {
                 {t("intro")}
               </p>
 
-              <div className="grid grid-cols-3 gap-6 pt-2">
-                {[
-                  { value: 50, suffix: "+", label: t("stats.screens") },
-                  { value: 4, suffix: "", label: t("stats.designers") },
-                  { value: 2, suffix: "", label: t("stats.caseStudies") },
-                ].map((stat) => (
-                  <div key={stat.label} className="flex flex-col gap-1">
-                    <AnimatedCounter
-                      value={stat.value}
-                      suffix={stat.suffix}
-                      className="font-heading text-4xl lg:text-5xl font-medium text-foreground"
-                    />
-                    <span className="text-sm text-muted-foreground">{stat.label}</span>
-                  </div>
-                ))}
-              </div>
 
               <div className="pt-4 border-t border-border/40">
                 <blockquote className="text-lg md:text-xl font-heading font-medium leading-[1.3] text-foreground">
