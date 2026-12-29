@@ -53,7 +53,7 @@ export function CharactersGrid({
 
   if (!characters.length) {
     return (
-      <p className="text-neutral-400">
+      <p className="text-neutral-600 dark:text-neutral-400">
         {en ? "Characters are on their way." : "الشخصيات في الطريق."}
       </p>
     );
@@ -69,13 +69,13 @@ export function CharactersGrid({
               <div
                 key={i}
                 aria-disabled="true"
-                className="flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] opacity-80"
+                className="flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] opacity-80"
               >
-                <div className="flex aspect-[4/5] items-center justify-center bg-black/60">
-                  <span aria-hidden="true" className="text-8xl font-extrabold text-amber-500/40">؟</span>
+                <div className="flex aspect-[4/5] items-center justify-center bg-neutral-200 dark:bg-black/60">
+                  <span aria-hidden="true" className="text-8xl font-extrabold text-amber-600/50 dark:text-amber-500/40">؟</span>
                 </div>
                 <div className="flex-1 p-5 text-center">
-                  <p className="text-lg font-extrabold text-neutral-400">؟؟؟</p>
+                  <p className="text-lg font-extrabold text-neutral-600 dark:text-neutral-400">؟؟؟</p>
                   <p className="mt-1 text-sm font-bold text-neutral-500">
                     {en ? "Coming soon" : "قريبًا"}
                   </p>
@@ -90,7 +90,7 @@ export function CharactersGrid({
               type="button"
               onClick={() => setSelected(character)}
               aria-label={en ? `About ${name}` : `عن ${name}`}
-              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-white/10 bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+              className="group flex h-full flex-col overflow-hidden rounded-2xl border border-black/10 dark:border-white/10 bg-black/[0.02] dark:bg-white/[0.02] text-start transition hover:border-amber-400 hover:bg-amber-500/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
             >
               {character.image && (
                 <div className="relative shrink-0 overflow-hidden">
@@ -106,7 +106,7 @@ export function CharactersGrid({
               )}
               <div className="flex-1 p-5">
                 <h3 className="text-xl font-extrabold leading-[1.7]">{name}</h3>
-                <p className="mt-1 min-h-14 text-sm leading-7 text-neutral-400">
+                <p className="mt-1 min-h-14 text-sm leading-7 text-neutral-600 dark:text-neutral-400">
                   <StoryInline text={loc(character.shortDescription, locale)} />
                 </p>
               </div>
@@ -125,7 +125,7 @@ export function CharactersGrid({
                 aria-labelledby="modal-character-title"
                 data-lenis-prevent
                 dir={en ? "ltr" : "rtl"}
-                className="stories-dark fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 md:p-8 overscroll-contain text-neutral-100"
+                className="stories-page fixed inset-0 z-[99999] flex items-center justify-center p-4 sm:p-6 md:p-8 overscroll-contain text-foreground"
               >
                 <motion.div
                   initial={{ opacity: 0 }}
@@ -142,19 +142,19 @@ export function CharactersGrid({
                   transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }}
                   onClick={(e) => e.stopPropagation()}
                   data-lenis-prevent
-                  className="relative z-10 flex max-h-[calc(100dvh-32px)] w-full max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-2xl border border-amber-500/30 bg-[#050505]/95 shadow-2xl backdrop-blur-xl overscroll-contain md:h-[720px] md:max-h-[calc(100vh-80px)] md:w-[1000px] md:max-w-[calc(100vw-64px)] md:flex-row md:overflow-hidden"
+                  className="relative z-10 flex max-h-[calc(100dvh-32px)] w-full max-w-[calc(100vw-32px)] flex-col overflow-y-auto rounded-2xl border border-amber-500/30 bg-white/95 dark:bg-[#050505]/95 shadow-2xl backdrop-blur-xl overscroll-contain md:h-[720px] md:max-h-[calc(100vh-80px)] md:w-[1000px] md:max-w-[calc(100vw-64px)] md:flex-row md:overflow-hidden"
                 >
                   <button
                     type="button"
                     onClick={closeModal}
                     aria-label={en ? "Close" : "إغلاق"}
-                    className="absolute end-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-white/20 bg-black/60 text-neutral-100 transition-colors hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
+                    className="absolute end-4 top-4 z-20 flex h-10 w-10 cursor-pointer items-center justify-center rounded-full border border-black/20 dark:border-white/20 bg-white/80 dark:bg-black/60 text-neutral-900 dark:text-neutral-100 transition-colors hover:text-amber-800 dark:hover:text-amber-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-400"
                   >
                     <X className="h-5 w-5" />
                   </button>
 
                   {selected.image && (
-                    <div className="relative min-h-[320px] w-full shrink-0 bg-black/40 sm:min-h-[420px] md:h-full md:min-h-0 md:w-1/2">
+                    <div className="relative min-h-[320px] w-full shrink-0 bg-neutral-200 dark:bg-black/40 sm:min-h-[420px] md:h-full md:min-h-0 md:w-1/2">
                       <Image
                         src={selected.image}
                         alt={loc(selected.name, locale)}
@@ -176,10 +176,10 @@ export function CharactersGrid({
                     >
                       {loc(selected.name, locale)}
                     </h2>
-                    <p className="mt-2 font-bold text-amber-300">
+                    <p className="mt-2 font-bold text-amber-700 dark:text-amber-300">
                       <StoryInline text={loc(selected.shortDescription, locale)} />
                     </p>
-                    <div className="mt-5 text-start leading-8 text-neutral-300 [&_p]:my-3">
+                    <div className="mt-5 text-start leading-8 text-neutral-700 dark:text-neutral-300 [&_p]:my-3">
                       <StoryMarkdown markdown={loc(selected.detailedDescription, locale)} />
                     </div>
                   </div>

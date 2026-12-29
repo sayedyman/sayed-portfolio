@@ -453,28 +453,31 @@ html.lenis, html.lenis body {
     scroll-behavior: auto !important;
   }
 }
-/* Stories pages are always dark literary. The header itself does not
-   change: same site font and same link styling as everywhere else
-   (Sayed, 20 Dec 2026). Only its backdrop darkens so the unchanged
-   header stays readable, and the default text colour lightens by
-   inheritance so the active tab can still turn primary yellow. */
-body:has(.stories-dark) header {
+/* Stories pages follow the site theme like the rest of the portfolio
+   (Sayed, 29 Dec 2026): light in light mode, dark literary in dark
+   mode. In dark mode the header itself does not change: same site font
+   and same link styling as everywhere else (Sayed, 20 Dec 2026). Only
+   its backdrop darkens so the unchanged header stays readable, and the
+   default text colour lightens by inheritance so the active tab can
+   still turn primary yellow. In light mode the header is untouched. */
+html.dark body:has(.stories-page) header {
   background: rgba(5, 5, 5, 0.85);
   backdrop-filter: blur(12px);
   color: #f5f0e6;
   font-family: var(--font-sans);
 }
 /* Scrolled pill bar follows the dark backdrop instead of light bg. */
-body:has(.stories-dark) header .bg-background\/80 {
+html.dark body:has(.stories-page) header .bg-background\/80 {
   background-color: rgba(5, 5, 5, 0.85);
 }
 /* Logo mark (direct svg child of its link) lightens on the dark bar. */
-body:has(.stories-dark) header a:has(> svg) svg { color: #f5f0e6; }
+html.dark body:has(.stories-page) header a:has(> svg) svg { color: #f5f0e6; }
 /* Hire Me on Stories pages looks exactly like the rest of the
    portfolio in its dark bar (Sayed, 20 Dec 2026): a quiet dark pill
    with a light label and a subtle border, no white capsule drawing
-   attention and nothing hidden, in both site themes. */
-body:has(.stories-dark) header .animate-idle-shimmer {
+   attention and nothing hidden. Dark mode only; in light mode it
+   keeps its normal site look. */
+html.dark body:has(.stories-page) header .animate-idle-shimmer {
   background-color: #111111 !important;
   color: #f5f0e6 !important;
   border-color: rgba(245, 240, 230, 0.25) !important;

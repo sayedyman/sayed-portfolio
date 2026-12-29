@@ -48,7 +48,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
 
   const chapterUrl = localizedUrl(locale, `/stories/${story.slug}/chapter-${num}`);
   return (
-    <div dir={en ? "ltr" : "rtl"} className="stories-dark bg-[#050505] text-neutral-100">
+    <div dir={en ? "ltr" : "rtl"} className="stories-page bg-background text-foreground">
       <JsonLd
         data={{
           "@context": "https://schema.org",
@@ -74,7 +74,7 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
         }}
       />
       <section className="mx-auto max-w-3xl px-5 pt-36 pb-24">
-        <Link href={`/stories/${story.slug}`} className="text-amber-400 hover:text-amber-300">{en ? "← Back to the novel" : "← العودة إلى صفحة الرواية"}</Link>
+        <Link href={`/stories/${story.slug}`} className="text-amber-700 dark:text-amber-400 hover:text-amber-800 dark:hover:text-amber-300">{en ? "← Back to the novel" : "← العودة إلى صفحة الرواية"}</Link>
         <ChapterReader
           locale={locale}
           chapterTitleAr={ch.title.ar}
@@ -89,17 +89,17 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
           bodyAr={ch.body.ar}
           bodyEn={ch.body.en}
         />
-        <nav className="mt-14 flex items-center justify-between gap-4 border-t border-white/10 pt-8">
-          <Link href={`/stories/${story.slug}`} className="rounded-xl border border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-300">
+        <nav className="mt-14 flex items-center justify-between gap-4 border-t border-black/10 dark:border-white/10 pt-8">
+          <Link href={`/stories/${story.slug}`} className="rounded-xl border border-black/15 dark:border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-800 dark:hover:text-amber-300">
             {en ? "All chapters" : "كل الفصول"}
           </Link>
-          <span className="text-sm text-neutral-400">{num} / {story.chapters.length}</span>
+          <span className="text-sm text-neutral-600 dark:text-neutral-400">{num} / {story.chapters.length}</span>
           {next?.status === "available" ? (
-            <Link href={`/stories/${story.slug}/chapter-${next.number}`} className="rounded-xl border border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-300">
+            <Link href={`/stories/${story.slug}/chapter-${next.number}`} className="rounded-xl border border-black/15 dark:border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-800 dark:hover:text-amber-300">
               {en ? "Next chapter →" : "الفصل التالي ←"}
             </Link>
           ) : (
-            <span className="cursor-not-allowed rounded-xl border border-white/10 px-6 py-3 text-neutral-400">
+            <span className="cursor-not-allowed rounded-xl border border-black/10 dark:border-white/10 px-6 py-3 text-neutral-600 dark:text-neutral-400">
               {en ? "Next chapter · Coming soon" : "الفصل التالي · قريبًا"}
             </span>
           )}
