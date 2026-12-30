@@ -122,6 +122,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...localizedEntries('/projects', new Date(), 'weekly', 0.9),
     ...localizedEntries('/articles', new Date(), 'weekly', 0.9),
     ...localizedEntries('/stories', new Date(), 'weekly', 0.9),
+    ...localizedEntries('/apps', new Date(), 'weekly', 0.9),
+    ...localizedEntries('/apps/raff', new Date(), 'monthly', 0.8),
     ...localizedEntries('/certificates', new Date(), 'monthly', 0.8),
     ...localizedEntries('/contact', new Date(), 'yearly', 0.8),
   ];
