@@ -36,10 +36,11 @@ const copy = {
     how: [
       ["الفكرة", "كتاب EPUB رفض يفتح، فبدل ما ألف على بدائل قررت أبني برنامجي. مكتبة واحدة تجمع PDF وEPUB، وتفتح أي كتاب من غير ما تفكر في صيغته."],
       ["الأساس", "بدأت من PdfCraft مفتوح المصدر كفورك، وشلت منه اللي مش شبهي، وبنيت فوقه المكتبة وقارئ EPUB والتحويل بين الصيغتين والتحديث الذاتي."],
-      ["التصميم والتنفيذ", "أنا Design Engineer وبعرف أكود، بس التطبيق مكتوب بـ Rust، لغة صعبة ما اتعلمتهاش، فكان لازم أستعين بالـ AI. صممت الشاشات بسرعة على Google Stitch، ووصفت له بالتفصيل اللي عايزه وهو نفذ. الباقي في المقالة."],
+      ["التصميم والتنفيذ", "أنا Design Engineer وبعرف أكود، بس التطبيق مكتوب بـ Rust، لغة صعبة ما اتعلمتهاش، فكان لازم أستعين بالـ AI. صممت الشاشات بسرعة على Google Stitch، ووصفت له بالتفصيل اللي عايزه وهو نفذ."],
       ["اللي اتعلمته", "إن المنتج الحقيقي مش مميزات كتير، هو إن كل حاجة تشتغل وتتكمل: تثبيت وتحديث وإزالة وبلاغ عن مشكلة، وتجربة كل شاشة قبل ما توصل لحد."],
     ],
-    howClosing: "دي النسخة المختصرة، والتفاصيل جاية في مقالة. ولو رَفّ مش على ذوقك أو عايز تزود عليه، اعمل fork من رَفّ أو من PdfCraft وابنِ نسختك الخاصة.",
+    howClosing: "باقي التفاصيل، من أول الفكرة لحد التنفيذ، حكيتها في المقالة. ولو رَفّ مش على ذوقك أو عايز تزود عليه، اعمل fork من رَفّ أو من PdfCraft وابنِ نسختك الخاصة.",
+    articleBtn: "شوف المقالة من هنا",
     installTitle: "التثبيت والتحديث",
     steps: [
       ["١ · ثبت", INSTALL, "بينزل أحدث نسخة ويضيف رَفّ لقائمة البرامج وأمر raff في الطرفية."],
@@ -82,10 +83,11 @@ const copy = {
     how: [
       ["The idea", "An EPUB refused to open, so instead of hunting for alternatives I decided to build my own app: one library for PDF and EPUB, opening any book without thinking about its format."],
       ["The foundation", "I started from the open-source PdfCraft as a fork, removed what was not mine, and built the library, EPUB reader, conversion between the two formats, and self-updating on top."],
-      ["Design and build", "I am a Design Engineer and I can code, but the app is written in Rust, a hard language I have not learned, so I had to bring in AI help. I designed the screens fast in Google Stitch, described exactly what I wanted, and it built them. The rest is in the article."],
+      ["Design and build", "I am a Design Engineer and I can code, but the app is written in Rust, a hard language I have not learned, so I had to bring in AI help. I designed the screens fast in Google Stitch, described exactly what I wanted, and it built them."],
       ["What I learned", "A real product is not many features, it is everything working end to end: install, update, uninstall, problem reporting, and testing every screen before it reaches anyone."],
     ],
-    howClosing: "That is the short version, the full details are coming in an article. And if Raff is not to your taste or you want to add to it, fork Raff or PdfCraft and build your own version.",
+    howClosing: "The rest of the details, from the idea to the build, are in the article. And if Raff is not to your taste or you want to add to it, fork Raff or PdfCraft and build your own version.",
+    articleBtn: "Read the article here",
     installTitle: "Install and update",
     steps: [
       ["1 · Install", INSTALL, "Downloads the latest version, adds Raff to your applications and a raff command in the terminal."],
@@ -150,7 +152,10 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
             </section>
           ))}
         </div>
-        <p className="mt-8 max-w-3xl text-muted-foreground leading-relaxed">{c.howClosing}</p>
+        <section className="mt-6 flex w-full flex-col gap-5 rounded-2xl border border-border bg-card p-6 md:flex-row md:items-center md:justify-between md:p-8">
+          <p className="max-w-3xl text-muted-foreground leading-relaxed">{c.howClosing}</p>
+          <a href="#" className="shrink-0 rounded-full bg-primary px-6 py-3 text-center text-primary-foreground hover:brightness-105 transition font-medium">{c.articleBtn}</a>
+        </section>
 
         <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.installTitle}</h2>
         <div className="mt-10 space-y-6">
