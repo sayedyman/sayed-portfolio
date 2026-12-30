@@ -32,6 +32,13 @@ const copy = {
       ["/raff/reader.png", "القراءة", "قارئ هادي بالعربي والإنجليزي، فصول وعلامات وتمييز وبحث جوه الكتاب."],
       ["/raff/convert.png", "التحويل", "اختيارات Convert كلها في مكان واحد، من PDF لأي صيغة والعكس."],
     ],
+    howTitle: "عملته إزاي؟",
+    how: [
+      ["الفكرة", "كتاب EPUB رفض يفتح، فبدل ما ألف على بدائل قررت أبني برنامجي. مكتبة واحدة تجمع PDF وEPUB، وتفتح أي كتاب من غير ما تفكر في صيغته."],
+      ["الأساس", "بدأت من PdfCraft مفتوح المصدر كفورك، وشلت منه اللي مش شبهي، وبنيت فوقه المكتبة وقارئ EPUB والتحويل بين الصيغتين والتحديث الذاتي."],
+      ["التصميم", "أنا مصمم قبل ما أكون مبرمج، فكل شاشة اترسمت الأول: مكتبة هادية الأغلفة هي اللي ملونة فيها، كروت موحدة، وعربي RTL كامل مش ترجمة شكلية."],
+      ["اللي اتعلمته", "إن المنتج الحقيقي مش مميزات كتير، هو إن كل حاجة تشتغل وتتكمل: تثبيت وتحديث وإزالة وبلاغ عن مشكلة، وتجربة كل شاشة قبل ما توصل لحد."],
+    ],
     installTitle: "التثبيت والتحديث",
     steps: [
       ["١ · ثبت", INSTALL, "بينزل أحدث نسخة ويضيف رَفّ لقائمة البرامج وأمر raff في الطرفية."],
@@ -69,6 +76,13 @@ const copy = {
       ["/raff/library-dark.png", "The library", "All your books with their covers, and the last one you opened waiting for you to continue."],
       ["/raff/reader.png", "Reading", "A calm Arabic and English reader with chapters, bookmarks, highlights, and search inside the book."],
       ["/raff/convert.png", "Converting", "Every Convert option in one place, from PDF to any format and back."],
+    ],
+    howTitle: "How I built it",
+    how: [
+      ["The idea", "An EPUB refused to open, so instead of hunting for alternatives I decided to build my own app: one library for PDF and EPUB, opening any book without thinking about its format."],
+      ["The foundation", "I started from the open-source PdfCraft as a fork, removed what was not mine, and built the library, EPUB reader, conversion between the two formats, and self-updating on top."],
+      ["The design", "I am a designer before a programmer, so every screen was drawn first: a calm library where the covers carry the color, uniform cards, and full Arabic RTL, not a cosmetic translation."],
+      ["What I learned", "A real product is not many features, it is everything working end to end: install, update, uninstall, problem reporting, and testing every screen before it reaches anyone."],
     ],
     installTitle: "Install and update",
     steps: [
@@ -121,6 +135,16 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
                 <h3 className="text-2xl font-heading font-medium text-foreground">{t}</h3>
                 <p className="mt-3 text-muted-foreground leading-relaxed">{d}</p>
               </div>
+            </section>
+          ))}
+        </div>
+
+        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.howTitle}</h2>
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          {c.how.map(([t, d]) => (
+            <section key={t} className="rounded-2xl border border-border bg-card p-6">
+              <h3 className="text-lg font-heading font-medium text-foreground">{t}</h3>
+              <p className="mt-2 text-muted-foreground leading-relaxed">{d}</p>
             </section>
           ))}
         </div>
