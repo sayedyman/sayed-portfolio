@@ -154,7 +154,7 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
         </div>
         <section className="mt-6 flex w-full flex-col gap-5 rounded-2xl border border-border bg-card p-6 md:flex-row md:items-center md:justify-between md:p-8">
           <p className="max-w-3xl text-muted-foreground leading-relaxed">{c.howClosing}</p>
-          <a href="#" className="shrink-0 rounded-full bg-primary px-6 py-3 text-center text-primary-foreground hover:brightness-105 transition font-medium">{c.articleBtn}</a>
+          <a href={`${locale === "ar" ? "/ar" : ""}/articles/from-design-to-code-the-journey-of-building-raff`} className="shrink-0 rounded-full bg-primary px-6 py-3 text-center text-primary-foreground hover:brightness-105 transition font-medium">{c.articleBtn}</a>
         </section>
 
         <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.installTitle}</h2>
