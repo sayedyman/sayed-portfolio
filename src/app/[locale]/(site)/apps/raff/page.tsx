@@ -9,8 +9,8 @@ const copy = {
   ar: {
     title: "رَفّ — مكتبتك، مساحتك",
     intro: "مكتبة وقارئ كتب إلكترونية للينكس، بيجمع كتبك PDF وEPUB في مكان واحد هادي، مع أدوات PDF كاملة للتحويل والتعديل والتوقيع والحماية، من غير ما تخرج من التطبيق.",
-    story: "بدأت رَفّ لما كتاب EPUB رفض يفتح. بدل ما أدور على بديل، بنيت برنامجي.",
-    meta: "لينكس · AppImage · عربي وإنجليزي · مجاني ومفتوح المصدر",
+    story: "بدأت رَفّ لما كتاب EPUB رفض يفتح. بدل ما أدور على بديل، بنيت برنامجي. رَفّ فورك من مشروع PdfCraft مفتوح المصدر، بنيت عليه المكتبة والقارئ وكل اللي شايفه هنا.",
+    meta: "لينكس · AppImage · النسخة الحالية معمولة لفيدورا، وباقي التوزيعات (Debian وUbuntu وArch) جاية بعدين · عربي وإنجليزي · مجاني ومفتوح المصدر",
     installNote: "أمر واحد يثبت رَفّ ويضيفه لقائمة البرامج. لو عندك أحدث نسخة هيقولك إنك متحدث ومش هينزل حاجة.",
     github: "المشروع على GitHub",
     whatTitle: "هتاخد إيه؟",
@@ -47,8 +47,8 @@ const copy = {
   en: {
     title: "Raff — Your Books. Your Space.",
     intro: "An ebook library and reader for Linux that keeps your PDF and EPUB books in one calm place, with full PDF tools for converting, editing, signing, and protecting, without leaving the app.",
-    story: "Raff started when an EPUB would not open. Instead of looking for a replacement, I built my own app.",
-    meta: "Linux · AppImage · Arabic and English · Free and open source",
+    story: "Raff started when an EPUB would not open. Instead of looking for a replacement, I built my own app. Raff is a fork of the open-source PdfCraft project, with the library, reader, and everything you see here built on top of it.",
+    meta: "Linux · AppImage · Current version made for Fedora, other distros (Debian, Ubuntu, Arch) coming later · Arabic and English · Free and open source",
     installNote: "One command installs Raff and adds it to your applications. If you already have the latest version, it says so and downloads nothing.",
     github: "Project on GitHub",
     whatTitle: "What you get",
