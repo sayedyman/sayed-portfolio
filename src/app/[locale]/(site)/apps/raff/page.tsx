@@ -1,5 +1,6 @@
 import Image from "next/image";
 import { Container } from "@/components/layout/Container";
+import { CommandBlock } from "./CommandBlock";
 
 const INSTALL = "curl -fsSL https://raw.githubusercontent.com/sayedyman/RAFF/main/install.sh | sh";
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31IKC4Qn8pZyLtnfm4cfGIJi7aA/viewform";
@@ -40,6 +41,8 @@ const copy = {
     reportTitle: "قابلتك مشكلة؟",
     reportText: "بلغ عنها من الفورم، اكتب المشكلة وحصلت إزاي، وهنصلحها في النسخ الجاية. أو من زرار «بلغ عن مشكلة» جوه البرنامج نفسه.",
     reportBtn: "بلغ عن مشكلة",
+    copy: "نسخ",
+    copied: "اتنسخ",
   },
   en: {
     title: "Raff — Your Books. Your Space.",
@@ -76,6 +79,8 @@ const copy = {
     reportTitle: "Hit a problem?",
     reportText: "Report it in the form, write what happened and how, and it gets fixed in upcoming versions. Or use the Report a problem button inside the app.",
     reportBtn: "Report a problem",
+    copy: "Copy",
+    copied: "Copied",
   },
 };
 
@@ -88,7 +93,7 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
         <h1 className="text-heading text-foreground">{c.title}</h1>
         <p className="mt-6 max-w-3xl text-body">{c.intro}</p>
         <p className="mt-3 max-w-3xl text-body">{c.story}</p>
-        <pre dir="ltr" className="mt-8 max-w-3xl overflow-x-auto rounded-xl border border-border bg-card p-5 text-sm text-foreground">{INSTALL}</pre>
+        <CommandBlock command={INSTALL} copyLabel={c.copy} copiedLabel={c.copied} className="mt-8 max-w-3xl" />
         <p className="mt-3 max-w-3xl text-sm text-muted-foreground leading-relaxed">{c.installNote}</p>
         <p className="mt-4 text-sm text-muted-foreground">{c.meta}</p>
         <a href="https://github.com/sayedyman/RAFF" target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-primary-foreground hover:brightness-105 transition font-medium">{c.github}</a>
@@ -125,7 +130,7 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
           {c.steps.map(([t, cmd, d]) => (
             <section key={t} className="rounded-2xl border border-border bg-card p-6">
               <h3 className="text-lg font-heading font-medium text-foreground">{t}</h3>
-              <pre dir="ltr" className="mt-4 overflow-x-auto rounded-xl border border-border bg-background p-4 text-sm text-foreground">{cmd}</pre>
+              <CommandBlock command={cmd} copyLabel={c.copy} copiedLabel={c.copied} className="mt-4" />
               <p className="mt-3 text-muted-foreground leading-relaxed">{d}</p>
             </section>
           ))}
