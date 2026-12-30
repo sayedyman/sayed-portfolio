@@ -6,7 +6,6 @@ const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31I
 
 const copy = {
   ar: {
-    kicker: "برنامج لينكس من صنعي",
     title: "رَفّ — مكتبتك، مساحتك",
     intro: "مكتبة وقارئ كتب إلكترونية للينكس، بيجمع كتبك PDF وEPUB في مكان واحد هادي، مع أدوات PDF كاملة للتحويل والتعديل والتوقيع والحماية، من غير ما تخرج من التطبيق.",
     story: "بدأت رَفّ لما كتاب EPUB رفض يفتح. بدل ما أدور على بديل، بنيت برنامجي.",
@@ -19,7 +18,9 @@ const copy = {
       ["مكتبة على ذوقك", "وسوم وحالة قراءة ومفضلة وبحث وترتيب، ومتابعة القراءة من آخر صفحة وقفت عندها بالظبط."],
       ["قراءة عربي بجد", "PDF وEPUB بالعربي RTL والإنجليزي، دارك ولايت، وحجم خط وموضع محفوظين لكل كتاب."],
       ["تحويل من غير لف", "بين PDF وEPUB وWord وPowerPoint وExcel وصور وHTML ونص، من نفس قائمة Convert."],
+      ["EPUB من غير لف", "قراءة EPUB بفصولها وحفظ مكانك، وتحويل EPUB لـ PDF والعكس، وكل اختيارات Convert شغالة على الاتنين."],
       ["أدوات PDF كاملة", "تعديل وتعليقات وتوقيع وحماية بكلمة سر ونماذج وOCR وتعرف على النص."],
+      ["إمكانية وصول وJavaScript", "Make accessible وFix reading order لترتيب القراءة، وJavaScript Console لتشغيل سكريبتات على المستند، وتصدير Spreadsheet بصيغة xlsx."],
       ["كتبك مكانها", "رَفّ بيقرأ من مجلدك اللي اخترته، الكتب ما بتتنقلش ولا بتترفع في حتة."],
       ["بيحدث نفسه", "بيشوف النسخ الجديدة ويحدث نفسه، ولو قابلتك مشكلة فيه زرار تبليغ من جوه البرنامج."],
     ],
@@ -30,8 +31,6 @@ const copy = {
       ["/raff/reader.png", "القراءة", "قارئ هادي بالعربي والإنجليزي، فصول وعلامات وتمييز وبحث جوه الكتاب."],
       ["/raff/convert.png", "التحويل", "اختيارات Convert كلها في مكان واحد، من PDF لأي صيغة والعكس."],
     ],
-    lightAlt: "رَفّ في الوضع الفاتح",
-    lightText: "والوضع الفاتح موجود لكل الشاشات، أو خليه يمشي مع نظامك.",
     installTitle: "التثبيت والتحديث",
     steps: [
       ["١ · ثبت", INSTALL, "بينزل أحدث نسخة ويضيف رَفّ لقائمة البرامج وأمر raff في الطرفية."],
@@ -43,7 +42,6 @@ const copy = {
     reportBtn: "بلغ عن مشكلة",
   },
   en: {
-    kicker: "A Linux app I built",
     title: "Raff — Your Books. Your Space.",
     intro: "An ebook library and reader for Linux that keeps your PDF and EPUB books in one calm place, with full PDF tools for converting, editing, signing, and protecting, without leaving the app.",
     story: "Raff started when an EPUB would not open. Instead of looking for a replacement, I built my own app.",
@@ -56,7 +54,9 @@ const copy = {
       ["A library your way", "Tags, reading status, favorites, search and sort, and resume exactly from the last page you stopped at."],
       ["Real Arabic reading", "PDF and EPUB in Arabic RTL and English, dark and light, with font size and position saved per book."],
       ["Convert without detours", "Between PDF, EPUB, Word, PowerPoint, Excel, images, HTML, and text, from one Convert menu."],
+      ["EPUB without detours", "Read EPUB with chapters and saved position, convert EPUB to PDF and back, with every Convert option working on both."],
       ["Full PDF tools", "Edit, comment, sign, protect with a password, forms, OCR, and text recognition."],
+      ["Accessibility and JavaScript", "Make accessible and Fix reading order, a JavaScript Console for document scripts, and Spreadsheet (.xlsx) export."],
       ["Your books stay put", "Raff reads from the folder you chose. Books are never moved or uploaded anywhere."],
       ["Updates itself", "It checks for new versions and updates itself, and if something breaks there is a report button inside the app."],
     ],
@@ -67,8 +67,6 @@ const copy = {
       ["/raff/reader.png", "Reading", "A calm Arabic and English reader with chapters, bookmarks, highlights, and search inside the book."],
       ["/raff/convert.png", "Converting", "Every Convert option in one place, from PDF to any format and back."],
     ],
-    lightAlt: "Raff in light mode",
-    lightText: "Light mode covers every screen, or let it follow your system.",
     installTitle: "Install and update",
     steps: [
       ["1 · Install", INSTALL, "Downloads the latest version, adds Raff to your applications and a raff command in the terminal."],
@@ -87,18 +85,17 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
   return (
     <main className="min-h-[100dvh] bg-background pt-32 pb-24">
       <Container>
-        <p className="text-sm font-medium tracking-wide text-[#65734F] dark:text-[#87966A]">{c.kicker}</p>
-        <h1 className="mt-3 text-4xl md:text-6xl font-heading font-medium tracking-tight text-foreground">{c.title}</h1>
-        <p className="mt-6 max-w-3xl text-lg text-muted-foreground leading-relaxed">{c.intro}</p>
-        <p className="mt-3 max-w-3xl text-lg text-muted-foreground leading-relaxed">{c.story}</p>
+        <h1 className="text-heading text-foreground">{c.title}</h1>
+        <p className="mt-6 max-w-3xl text-body">{c.intro}</p>
+        <p className="mt-3 max-w-3xl text-body">{c.story}</p>
         <pre dir="ltr" className="mt-8 max-w-3xl overflow-x-auto rounded-xl border border-border bg-card p-5 text-sm text-foreground">{INSTALL}</pre>
         <p className="mt-3 max-w-3xl text-sm text-muted-foreground leading-relaxed">{c.installNote}</p>
         <p className="mt-4 text-sm text-muted-foreground">{c.meta}</p>
-        <a href="https://github.com/sayedyman/RAFF" target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-lg bg-[#65734F] dark:bg-[#87966A] px-6 py-3 text-white dark:text-[#0D0D0D] font-medium">{c.github}</a>
+        <a href="https://github.com/sayedyman/RAFF" target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-primary-foreground hover:brightness-105 transition font-medium">{c.github}</a>
 
         <Image src="/raff/library-dark.png" alt="Raff" width={1280} height={800} className="mt-14 rounded-2xl border border-border w-full h-auto" priority />
 
-        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium text-foreground">{c.whatTitle}</h2>
+        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.whatTitle}</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{c.whatSub}</p>
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {c.features.map(([t, d]) => (
@@ -109,7 +106,7 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
           ))}
         </div>
 
-        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium text-foreground">{c.closerTitle}</h2>
+        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.closerTitle}</h2>
         <p className="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{c.closerSub}</p>
         <div className="mt-10 space-y-14">
           {c.shots.map(([src, t, d], i) => (
@@ -122,10 +119,8 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
             </section>
           ))}
         </div>
-        <Image src="/raff/library-light.png" alt={c.lightAlt} width={1280} height={800} className="mt-14 rounded-2xl border border-border w-full h-auto" />
-        <p className="mt-3 text-muted-foreground">{c.lightText}</p>
 
-        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium text-foreground">{c.installTitle}</h2>
+        <h2 className="mt-20 text-3xl md:text-4xl font-heading font-medium tracking-tight text-foreground">{c.installTitle}</h2>
         <div className="mt-10 space-y-6">
           {c.steps.map(([t, cmd, d]) => (
             <section key={t} className="rounded-2xl border border-border bg-card p-6">
@@ -136,10 +131,10 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
           ))}
         </div>
 
-        <section className="mt-20 rounded-2xl border border-[#65734F]/40 dark:border-[#87966A]/40 bg-card p-8">
+        <section className="mt-20 rounded-2xl border border-primary/40 bg-card p-8">
           <h2 className="text-2xl md:text-3xl font-heading font-medium text-foreground">{c.reportTitle}</h2>
           <p className="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{c.reportText}</p>
-          <a href={FORM} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-lg bg-[#65734F] dark:bg-[#87966A] px-6 py-3 text-white dark:text-[#0D0D0D] font-medium">{c.reportBtn}</a>
+          <a href={FORM} target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-primary-foreground hover:brightness-105 transition font-medium">{c.reportBtn}</a>
         </section>
       </Container>
     </main>
