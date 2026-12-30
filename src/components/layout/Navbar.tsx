@@ -65,6 +65,7 @@ const navLinks = [
   { key: "articles", href: "/#journal", id: "journal" },
   { key: "certificates", href: "/certificates", id: "certificates" },
   { key: "stories", href: "/stories", id: "stories" },
+  { key: "apps", href: "/apps", id: "apps" },
 ] as const;
 
 export function Navbar() {
@@ -169,7 +170,7 @@ export function Navbar() {
   };
 
   const isLinkActive = (link: (typeof navLinks)[number]) => {
-    if (link.href === "/certificates" || link.href === "/stories") {
+    if (link.href === "/certificates" || link.href === "/stories" || link.href === "/apps") {
       return pathname === link.href || pathname.startsWith(`${link.href}/`);
     }
     if (link.href.startsWith("/#")) {
