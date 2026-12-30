@@ -36,7 +36,7 @@ export function CommandBlock({
       dir="ltr"
       className={`flex flex-col gap-3 rounded-xl border border-border bg-background p-3 sm:flex-row sm:items-center ${className}`}
     >
-      <pre className="min-w-0 flex-1 overflow-x-auto px-2 py-2 text-sm text-foreground">{command}</pre>
+      <pre className="min-w-0 flex-1 whitespace-pre-wrap break-all px-2 py-2 text-sm text-foreground">{command}</pre>
       <button
         type="button"
         onClick={copy}
