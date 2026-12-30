@@ -36,7 +36,7 @@ const copy = {
     how: [
       ["الفكرة", "كتاب EPUB رفض يفتح، فبدل ما ألف على بدائل قررت أبني برنامجي. مكتبة واحدة تجمع PDF وEPUB، وتفتح أي كتاب من غير ما تفكر في صيغته."],
       ["الأساس", "بدأت من PdfCraft مفتوح المصدر كفورك، وشلت منه اللي مش شبهي، وبنيت فوقه المكتبة وقارئ EPUB والتحويل بين الصيغتين والتحديث الذاتي."],
-      ["التصميم والتنفيذ", "أنا مصمم، والتطبيق مكتوب بـ Rust. صممت الشاشات بسرعة على Google Stitch بدل Figma، ووصفت للـ AI بالتفصيل الدقيق اللي عايزه، وهو وصل للتصميمات عن طريق MCP ونفذ. مكتبة هادية، كروت موحدة، وعربي RTL كامل."],
+      ["التصميم والتنفيذ", "أنا Design Engineer وبعرف أكود، بس التطبيق مكتوب بـ Rust، لغة صعبة ما اتعلمتهاش، فكان لازم أستعين بالـ AI. صممت الشاشات بسرعة على Google Stitch، ووصفت له بالتفصيل اللي عايزه وهو نفذ. الباقي في المقالة."],
       ["اللي اتعلمته", "إن المنتج الحقيقي مش مميزات كتير، هو إن كل حاجة تشتغل وتتكمل: تثبيت وتحديث وإزالة وبلاغ عن مشكلة، وتجربة كل شاشة قبل ما توصل لحد."],
     ],
     howClosing: "دي النسخة المختصرة، والتفاصيل جاية في مقالة. ولو رَفّ مش على ذوقك أو عايز تزود عليه، اعمل fork من رَفّ أو من PdfCraft وابنِ نسختك الخاصة.",
@@ -82,7 +82,7 @@ const copy = {
     how: [
       ["The idea", "An EPUB refused to open, so instead of hunting for alternatives I decided to build my own app: one library for PDF and EPUB, opening any book without thinking about its format."],
       ["The foundation", "I started from the open-source PdfCraft as a fork, removed what was not mine, and built the library, EPUB reader, conversion between the two formats, and self-updating on top."],
-      ["Design and build", "I am a designer, and the app is written in Rust. I designed the screens fast in Google Stitch instead of Figma, described exactly what I wanted to the AI in precise detail, and it accessed the designs via MCP and built them. A calm library, uniform cards, and full Arabic RTL."],
+      ["Design and build", "I am a Design Engineer and I can code, but the app is written in Rust, a hard language I have not learned, so I had to bring in AI help. I designed the screens fast in Google Stitch, described exactly what I wanted, and it built them. The rest is in the article."],
       ["What I learned", "A real product is not many features, it is everything working end to end: install, update, uninstall, problem reporting, and testing every screen before it reaches anyone."],
     ],
     howClosing: "That is the short version, the full details are coming in an article. And if Raff is not to your taste or you want to add to it, fork Raff or PdfCraft and build your own version.",
