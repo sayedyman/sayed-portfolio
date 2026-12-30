@@ -133,9 +133,9 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
         <p className="mt-3 max-w-3xl text-muted-foreground leading-relaxed">{c.closerSub}</p>
         <div className="mt-10 space-y-14">
           {c.shots.map(([src, t, d], i) => (
-            <section key={src} className={`grid items-center gap-8 md:grid-cols-2 ${i % 2 ? "md:[direction:ltr]" : ""}`}>
-              <Image src={src} alt={t} width={1280} height={800} className="rounded-2xl border border-border w-full h-auto" />
-              <div className={i % 2 ? "md:[direction:rtl] rtl:text-right ltr:text-left" : ""}>
+            <section key={src} className="grid items-center gap-8 md:grid-cols-2">
+              <Image src={src} alt={t} width={1280} height={800} className={`rounded-2xl border border-border w-full h-auto ${i % 2 ? "md:order-2" : ""}`} />
+              <div className={i % 2 ? "md:order-1" : ""}>
                 <h3 className="text-2xl font-heading font-medium text-foreground">{t}</h3>
                 <p className="mt-3 text-muted-foreground leading-relaxed">{d}</p>
               </div>
