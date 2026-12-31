@@ -216,8 +216,6 @@ export const storyChapter = defineType({
       title: 'تاريخ النشر التلقائي | Release Date (automatic publishing)',
       type: 'datetime',
       group: 'content',
-      description:
-        'اختياري. لو الحالة Coming soon (قريبًا) وحطيت تاريخ هنا، الفصل هيبقى متاح لوحده في التاريخ والوقت ده من غير ما تغير الحالة. قبل التاريخ يفضل مقفول ونصه ما يوصلش للموقع. لو الحالة Available (متاح) الفصل منشور فورًا والتاريخ ده ملوش تأثير. | Optional. With status Coming soon, the chapter becomes available automatically at this date/time; before it, it stays locked and its text never reaches the site. Status Available publishes immediately regardless of this date.',
       options: { dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm', timeStep: 15 },
     }),
     ...textPair('body', 'Chapter Text (Markdown)', 'content', 24),
@@ -302,8 +300,6 @@ export const storyCharacter = defineType({
       title: 'تاريخ النشر التلقائي | Release Date (automatic publishing)',
       type: 'datetime',
       group: 'content',
-      description:
-        'اختياري. لو الحالة Coming soon (قريبًا) وحطيت تاريخ هنا، الشخصية هتبقى متاحة لوحده في التاريخ والوقت ده من غير ما تغير الحالة. قبل التاريخ تفضل مقفولة واسمها ووصفها وصورتها ما يوصلوش للموقع. لو الحالة Available (متاح) الشخصية منشورة فورًا والتاريخ ده ملوش تأثير. | Optional. With status Coming soon, the character becomes available automatically at this date/time; before it, it stays locked and her name, descriptions and image never reach the site. Status Available publishes immediately regardless of this date.',
       options: { dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm', timeStep: 15 },
     }),
     ...textPair('shortDescription', 'Short Description (card)', 'content', 2),
