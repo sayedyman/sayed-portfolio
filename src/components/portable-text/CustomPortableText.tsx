@@ -77,6 +77,9 @@ const customComponents: PortableTextComponents = {
     em: ({ children }) => (
       <em className="italic text-foreground/90 font-editorial">{children}</em>
     ),
+    code: ({ children }) => (
+      <code className="font-mono text-[0.9em] bg-secondary/60 px-1.5 py-0.5 rounded-sm">{children}</code>
+    ),
     highlight: ({ children }) => (
       <span className="text-[#FFE500]">
         {children}
@@ -139,6 +142,140 @@ const customComponents: PortableTextComponents = {
   },
 }
 
+// ─── Pasted-Markdown normalization ────────────────────────────────────────────
+// Sayed writes articles as Markdown and pastes the text into the Sanity
+// body field. Sanity stores that paste as plain "normal" blocks, so the
+// Markdown markers (## headings, - lists, **bold**, …) would show up
+// literally on the page. Normalize those blocks back into real Portable
+// Text styles/marks at render time, so a pasted article renders as
+// intended without re-typing it in Studio. Blocks already styled in
+// Studio (headings, quotes, lists) are left untouched.
+
+type MdSpan = { _key?: string; _type?: string; text?: string; marks?: string[] }
+type MdBlock = {
+  _key?: string
+  _type?: string
+  style?: string
+  listItem?: string
+  level?: number
+  children?: MdSpan[]
+  markDefs?: Array<Record<string, unknown>>
+  [key: string]: unknown
+}
+
+const INLINE_MD =
+  /(\*\*[^*]+\*\*|__[^_]+__|`[^`]+`|\[[^\]]+\]\((?:https:\/\/|mailto:)[^)\s]+\))/g
+
+function parseInlineMarkdown(block: MdBlock): MdBlock {
+  const children: MdSpan[] = []
+  const markDefs = [...(block.markDefs ?? [])]
+  let changed = false
+  ;(block.children ?? []).forEach((span, spanIdx) => {
+    const text = typeof span.text === 'string' ? span.text : ''
+    if (!text || !/(\*\*|__|`|\]\(https:\/\/|\]\(mailto:)/.test(text)) {
+      children.push(span)
+      return
+    }
+    text.split(INLINE_MD).forEach((part, partIdx) => {
+      if (!part) return
+      const key = `${span._key ?? block._key ?? 'md'}-md${spanIdx}-${partIdx}`
+      const marks = [...(span.marks ?? [])]
+      const link = part.match(/^\[([^\]]+)\]\(((?:https:\/\/|mailto:)[^)\s]+)\)$/)
+      if (/^(\*\*|__).+\1$/.test(part)) {
+        changed = true
+        children.push({ ...span, _key: key, text: part.slice(2, -2), marks: [...marks, 'strong'] })
+      } else if (/^`.+`$/.test(part)) {
+        changed = true
+        children.push({ ...span, _key: key, text: part.slice(1, -1), marks: [...marks, 'code'] })
+      } else if (link) {
+        changed = true
+        markDefs.push({ _key: key, _type: 'link', href: link[2] })
+        children.push({ ...span, _key: key, text: link[1], marks: [...marks, key] })
+      } else {
+        children.push({ ...span, _key: key, text: part })
+      }
+    })
+  })
+  return changed ? { ...block, children, markDefs } : block
+}
+
+// Remove the first `count` characters of the block's text, walking spans.
+function stripLeading(block: MdBlock, count: number): MdBlock {
+  let remaining = count
+  const children: MdSpan[] = []
+  for (const span of block.children ?? []) {
+    const text = typeof span.text === 'string' ? span.text : ''
+    if (remaining >= text.length) {
+      remaining -= text.length
+      continue
+    }
+    children.push(remaining > 0 ? { ...span, text: text.slice(remaining) } : span)
+    remaining = 0
+  }
+  return { ...block, children }
+}
+
+function normalizeBlock(block: MdBlock): MdBlock[] {
+  if (block._type !== 'block' || block.listItem) return [block]
+  if (block.style && block.style !== 'normal') return [parseInlineMarkdown(block)]
+
+  const text = (block.children ?? []).map((s) => s.text ?? '').join('')
+
+  // One pasted block can hold several Markdown lines separated by soft
+  // breaks; split it so each line gets its own style.
+  if (text.includes('\n') && /(^|\n)\s*(#{1,6}\s|>\s|[-*+]\s|\d{1,3}[.)]\s)/.test(text)) {
+    return text
+      .split('\n')
+      .filter((line) => line.trim())
+      .flatMap((line, i) =>
+        normalizeBlock({
+          ...block,
+          _key: `${block._key ?? 'md'}-line${i}`,
+          children: [{ _key: `${block._key ?? 'md'}-line${i}-span`, _type: 'span', text: line, marks: [] }],
+          markDefs: [],
+        }),
+      )
+  }
+
+  const heading = text.match(/^\s*(#{1,6})\s+/)
+  if (heading) {
+    const level = Math.min(heading[1].length, 4)
+    return [parseInlineMarkdown({ ...stripLeading(block, heading[0].length), style: `h${level}` })]
+  }
+  const quote = text.match(/^\s*>\s+/)
+  if (quote) {
+    return [parseInlineMarkdown({ ...stripLeading(block, quote[0].length), style: 'blockquote' })]
+  }
+  const bullet = text.match(/^\s*[-*+]\s+/)
+  if (bullet && !/^\s*([-*_])(\s*\1){2,}\s*$/.test(text)) {
+    return [
+      parseInlineMarkdown({
+        ...stripLeading(block, bullet[0].length),
+        listItem: 'bullet',
+        level: 1,
+      }),
+    ]
+  }
+  const numbered = text.match(/^\s*\d{1,3}[.)]\s+/)
+  if (numbered) {
+    return [
+      parseInlineMarkdown({
+        ...stripLeading(block, numbered[0].length),
+        listItem: 'number',
+        level: 1,
+      }),
+    ]
+  }
+  if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(text)) {
+    return [{ _key: block._key, _type: 'separator' }]
+  }
+  return [parseInlineMarkdown(block)]
+}
+
+export function normalizeMarkdownBlocks(value: PortableTextBlock[]): PortableTextBlock[] {
+  return (value as MdBlock[]).flatMap(normalizeBlock) as PortableTextBlock[]
+}
+
 // ─── Wrapper Component ────────────────────────────────────────────────────────
 
 interface CustomPortableTextProps {
@@ -157,7 +294,7 @@ export function CustomPortableText({ value, className }: CustomPortableTextProps
       "[&>h4+ul]:-mt-2 [&>h4+ol]:-mt-2",
       className
     )}>
-      <PortableText value={value} components={customComponents} />
+      <PortableText value={normalizeMarkdownBlocks(value)} components={customComponents} />
     </div>
   )
 }
