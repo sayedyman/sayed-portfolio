@@ -122,36 +122,47 @@ const storiesQuery = groq`{
     "seoImage": seoImage.asset->url, "seoImageAr": seoImageAr.asset->url,
     "chapters": *[_type == "storyChapter" && !(_id in path("drafts.**")) && story._ref == ^._id]
       | order(number asc) {
-      number, status, _updatedAt,
+      number, status, releaseAt, _updatedAt,
       kicker, kickerAr, title, titleAr, teaser, teaserAr,
       seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
       "seoImage": seoImage.asset->url, "seoImageAr": seoImageAr.asset->url,
       "openerImage": openerImage.asset->url,
-      "pdf": pdf.asset->url,
+      "pdf": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => pdf.asset->url, null),
       // Coming-soon chapter text never leaves Sanity.
-      "body": select(status == "available" => body, null),
-      "bodyAr": select(status == "available" => bodyAr, null),
-      "techniques": select(status == "available" => techniques, null),
+      "body": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => body, null),
+      "bodyAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => bodyAr, null),
+      "techniques": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => techniques, null),
       "techniquesAr": select(status == "available" => techniquesAr, null)
     },
     "characters": *[_type == "storyCharacter" && !(_id in path("drafts.**")) && story._ref == ^._id]
       | order(displayOrder asc, _createdAt asc) {
-      status, displayOrder,
+      status, releaseAt, displayOrder,
       // Coming-soon character identity never leaves Sanity: the site
       // receives only a placeholder card (question mark + coming soon).
-      "name": select(status == "available" => name, null),
-      "nameAr": select(status == "available" => nameAr, null),
-      "shortDescription": select(status == "available" => shortDescription, null),
-      "shortDescriptionAr": select(status == "available" => shortDescriptionAr, null),
-      "detailedDescription": select(status == "available" => detailedDescription, null),
-      "detailedDescriptionAr": select(status == "available" => detailedDescriptionAr, null),
-      "image": select(status == "available" => image.asset->url, null)
+      "name": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => name, null),
+      "nameAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => nameAr, null),
+      "shortDescription": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => shortDescription, null),
+      "shortDescriptionAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => shortDescriptionAr, null),
+      "detailedDescription": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => detailedDescription, null),
+      "detailedDescriptionAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => detailedDescriptionAr, null),
+      "image": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => image.asset->url, null)
     }
   }
 }`
 
 type Raw = Record<string, unknown> | null
 const str = (v: unknown) => (typeof v === 'string' ? v : '')
+
+// Effective availability: manual Available, or Coming soon whose
+// scheduled release date has passed. The GROQ select()s above already
+// gate body/techniques/pdf and character identity on the same rule, so
+// locked content never leaves Sanity; this only drives what the UI
+// treats as open.
+const effectiveStatus = (raw: Raw): 'available' | 'coming-soon' => {
+  if (raw?.status === 'available') return 'available'
+  const releaseAt = str(raw?.releaseAt)
+  return releaseAt && new Date(releaseAt).getTime() <= Date.now() ? 'available' : 'coming-soon'
+}
 
 function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData {
   const fallback = emptyData()
@@ -193,7 +204,7 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
           [str(body), str(tech)].filter(Boolean).join('\n\n')
         return {
           number: Number(ch!.number),
-          status: ch!.status === 'available' ? 'available' : 'coming-soon',
+          status: effectiveStatus(ch),
           openerImage: str(ch!.openerImage),
           pdf: str(ch!.pdf) || undefined,
           kicker: pair(ch!.kicker, ch!.kickerAr),
@@ -216,7 +227,7 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
         } as StoryChapterData
       }),
       characters: charactersRaw.map((c) => ({
-        status: c!.status === 'available' ? 'available' : 'coming-soon',
+        status: effectiveStatus(c),
         displayOrder: Number(c!.displayOrder) || 0,
         name: pair(c!.name, c!.nameAr),
         shortDescription: pair(c!.shortDescription, c!.shortDescriptionAr),
@@ -264,7 +275,7 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
 
 export async function getStoriesData(): Promise<StoriesData> {
   try {
-    const raw = await client.fetch(storiesQuery, {}, { next: { tags: ['story'] } })
+    const raw = await client.fetch(storiesQuery, {}, { next: { tags: ['story'], revalidate: 60 } })
     return mapSanity(raw)
   } catch {
     return emptyData()

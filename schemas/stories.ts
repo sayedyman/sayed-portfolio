@@ -209,7 +209,16 @@ export const storyChapter = defineType({
       },
       initialValue: 'coming-soon',
       validation: (Rule) => Rule.required(),
-      description: 'Coming-soon chapters show as a locked card only; their text is never sent to the site.',
+      description: 'Coming-soon chapters show as a locked card only; their text is never sent to the site. Set the release date below to publish automatically on that date instead of flipping this by hand.',
+    }),
+    defineField({
+      name: 'releaseAt',
+      title: 'تاريخ النشر التلقائي | Release Date (automatic publishing)',
+      type: 'datetime',
+      group: 'content',
+      description:
+        'اختياري. لو الحالة Coming soon (قريبًا) وحطيت تاريخ هنا، الفصل هيبقى متاح لوحده في التاريخ والوقت ده من غير ما تغير الحالة. قبل التاريخ يفضل مقفول ونصه ما يوصلش للموقع. لو الحالة Available (متاح) الفصل منشور فورًا والتاريخ ده ملوش تأثير. | Optional. With status Coming soon, the chapter becomes available automatically at this date/time; before it, it stays locked and its text never reaches the site. Status Available publishes immediately regardless of this date.',
+      options: { dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm', timeStep: 15 },
     }),
     ...textPair('body', 'Chapter Text (Markdown)', 'content', 24),
     ...textPair('techniques', 'Techniques of This Chapter (Markdown)', 'content', 16),
@@ -231,10 +240,10 @@ export const storyChapter = defineType({
     ...seoFields,
   ],
   preview: {
-    select: { title: 'titleAr', titleEn: 'title', number: 'number', status: 'status', media: 'openerImage', storyTitle: 'story.titleAr' },
-    prepare: ({ title, titleEn, number, status, media, storyTitle }) => ({
+    select: { title: 'titleAr', titleEn: 'title', number: 'number', status: 'status', releaseAt: 'releaseAt', media: 'openerImage', storyTitle: 'story.titleAr' },
+    prepare: ({ title, titleEn, number, status, releaseAt, media, storyTitle }) => ({
       title: `${number ?? '?'}. ${title || titleEn || 'Chapter'}`,
-      subtitle: `${status === 'available' ? 'متاح' : 'قريبًا'}${storyTitle ? ` — ${storyTitle}` : ''}`,
+      subtitle: `${status === 'available' ? 'متاح' : releaseAt ? `مجدول: ${new Date(releaseAt).toLocaleDateString('ar-EG')}` : 'قريبًا'}${storyTitle ? ` — ${storyTitle}` : ''}`,
       media,
     }),
   },
@@ -286,7 +295,16 @@ export const storyCharacter = defineType({
       },
       initialValue: 'coming-soon',
       validation: (Rule) => Rule.required(),
-      description: 'Prepare the character fully here; while Coming soon, the site shows only a question-mark card. Name, descriptions and image are never sent to the site until Available.',
+      description: 'Prepare the character fully here; while Coming soon, the site shows only a question-mark card. Name, descriptions and image are never sent to the site until Available, or until the release date below passes.',
+    }),
+    defineField({
+      name: 'releaseAt',
+      title: 'تاريخ النشر التلقائي | Release Date (automatic publishing)',
+      type: 'datetime',
+      group: 'content',
+      description:
+        'اختياري. لو الحالة Coming soon (قريبًا) وحطيت تاريخ هنا، الشخصية هتبقى متاحة لوحده في التاريخ والوقت ده من غير ما تغير الحالة. قبل التاريخ تفضل مقفولة واسمها ووصفها وصورتها ما يوصلوش للموقع. لو الحالة Available (متاح) الشخصية منشورة فورًا والتاريخ ده ملوش تأثير. | Optional. With status Coming soon, the character becomes available automatically at this date/time; before it, it stays locked and her name, descriptions and image never reach the site. Status Available publishes immediately regardless of this date.',
+      options: { dateFormat: 'YYYY-MM-DD', timeFormat: 'HH:mm', timeStep: 15 },
     }),
     ...textPair('shortDescription', 'Short Description (card)', 'content', 2),
     ...textPair('detailedDescription', 'Detailed Description (popup, Markdown)', 'content', 10),
@@ -307,10 +325,10 @@ export const storyCharacter = defineType({
     }),
   ],
   preview: {
-    select: { title: 'nameAr', titleEn: 'name', status: 'status', media: 'image', storyTitle: 'story.titleAr' },
-    prepare: ({ title, titleEn, status, media, storyTitle }) => ({
+    select: { title: 'nameAr', titleEn: 'name', status: 'status', releaseAt: 'releaseAt', media: 'image', storyTitle: 'story.titleAr' },
+    prepare: ({ title, titleEn, status, releaseAt, media, storyTitle }) => ({
       title: title || titleEn || 'Character',
-      subtitle: `${status === 'available' ? 'متاح' : 'قريبًا'}${storyTitle ? ` — ${storyTitle}` : ''}`,
+      subtitle: `${status === 'available' ? 'متاح' : releaseAt ? `مجدولة: ${new Date(releaseAt).toLocaleDateString('ar-EG')}` : 'قريبًا'}${storyTitle ? ` — ${storyTitle}` : ''}`,
       media,
     }),
   },
