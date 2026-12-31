@@ -3,6 +3,7 @@ import { Container } from "@/components/layout/Container";
 import { CommandBlock } from "./CommandBlock";
 
 const INSTALL = "curl -fsSL https://raw.githubusercontent.com/sayedyman/RAFF/main/install.sh | sh";
+const APK = "https://raw.githubusercontent.com/sayedyman/RAFF/main/android/raff-android.apk";
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31IKC4Qn8pZyLtnfm4cfGIJi7aA/viewform";
 
 const copy = {
@@ -13,6 +14,8 @@ const copy = {
     meta: "لينكس · AppImage · النسخة الحالية معمولة لفيدورا، وباقي التوزيعات (Debian وUbuntu وArch) جاية بعدين · عربي وإنجليزي · مجاني ومفتوح المصدر",
     installNote: "أمر واحد يثبت رَفّ ويضيفه لقائمة البرامج. لو عندك أحدث نسخة هيقولك إنك متحدث ومش هينزل حاجة.",
     github: "المشروع على GitHub",
+    android: "تحميل نسخة التليفون (APK)",
+    androidNote: "نسخة أندرويد من رَفّ: نفس المكتبة والقارئ على تليفونك، من غير إعلانات، وبتفحص التحديثات بنفسها.",
     whatTitle: "هتاخد إيه؟",
     whatSub: "مكتبة بتحترم كتبك، وقارئ بيريح عينك، وأدوات بتخلص شغلك في نفس المكان.",
     features: [
@@ -60,6 +63,8 @@ const copy = {
     meta: "Linux · AppImage · Current version made for Fedora, other distros (Debian, Ubuntu, Arch) coming later · Arabic and English · Free and open source",
     installNote: "One command installs Raff and adds it to your applications. If you already have the latest version, it says so and downloads nothing.",
     github: "Project on GitHub",
+    android: "Download the phone version (APK)",
+    androidNote: "Raff for Android: the same library and reader on your phone, no ads, and it checks for its own updates.",
     whatTitle: "What you get",
     whatSub: "A library that respects your books, a reader that rests your eyes, and tools that finish the job in the same place.",
     features: [
@@ -114,7 +119,11 @@ export default async function RaffPage({ params }: { params: Promise<{ locale: s
         <CommandBlock command={INSTALL} copyLabel={c.copy} copiedLabel={c.copied} className="mt-8 max-w-3xl" />
         <p className="mt-3 max-w-3xl text-sm text-muted-foreground leading-relaxed">{c.installNote}</p>
         <p className="mt-4 text-sm text-muted-foreground">{c.meta}</p>
-        <a href="https://github.com/sayedyman/RAFF" target="_blank" rel="noreferrer" className="mt-6 inline-block rounded-full bg-primary px-6 py-3 text-primary-foreground hover:brightness-105 transition font-medium">{c.github}</a>
+        <div className="mt-6 flex flex-wrap items-center gap-3">
+          <a href="https://github.com/sayedyman/RAFF" target="_blank" rel="noreferrer" className="inline-block rounded-full bg-primary px-6 py-3 text-primary-foreground hover:brightness-105 transition font-medium">{c.github}</a>
+          <a href={APK} className="inline-block rounded-full border border-primary px-6 py-3 text-foreground hover:bg-primary hover:text-primary-foreground transition font-medium">{c.android}</a>
+        </div>
+        <p className="mt-3 max-w-3xl text-sm text-muted-foreground leading-relaxed">{c.androidNote}</p>
 
         <Image src="/raff/library-dark.png" alt="Raff" width={1280} height={800} className="mt-14 rounded-2xl border border-border w-full h-auto" priority />
 
