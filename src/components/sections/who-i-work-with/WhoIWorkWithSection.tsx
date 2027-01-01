@@ -63,16 +63,11 @@ export function WhoIWorkWithSection() {
                   : "lg:col-span-6 border-border/20 bg-secondary/20 hover:bg-secondary/40"
               }`}
             >
-              {/* Number + specialty badge */}
+              {/* Number (the yellow tint alone marks the SaaS hero) */}
               <div className="flex items-center justify-between mb-6">
                 <span className="text-xl md:text-2xl font-heading text-muted-foreground/50">
                   {String(i + 1).padStart(2, "0")}
                 </span>
-                {hero && (
-                  <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-heading font-medium">
-                    {t("specialty")}
-                  </span>
-                )}
               </div>
 
               {/* Category title */}
