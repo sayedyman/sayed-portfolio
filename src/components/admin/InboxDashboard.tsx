@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
+import { RaffDashboard } from "@/components/admin/RaffDashboard";
 import { ArrowLeft, Check, ChevronDown, ExternalLink, Inbox, LogOut, Mail, RefreshCw, Search, Trash2 } from "lucide-react";
 
 type Inquiry = {
@@ -70,6 +71,7 @@ export function InboxDashboard() {
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState<"all" | "new" | "reviewed">("all");
   const [selected, setSelected] = useState<Inquiry | null>(null);
+  const [tab, setTab] = useState<"messages" | "raff">("messages");
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -270,6 +272,11 @@ export function InboxDashboard() {
       </div>
     </header>
     <div className="mx-auto max-w-7xl px-5 py-8 md:px-10 md:py-12">
+      <div className="mb-8 inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
+        <button onClick={() => setTab("messages")} className={`rounded-lg px-4 py-2 text-sm ${tab === "messages" ? "bg-white text-black" : "text-white/70"}`}>الرسايل</button>
+        <button onClick={() => setTab("raff")} className={`rounded-lg px-4 py-2 text-sm ${tab === "raff" ? "bg-white text-black" : "text-white/70"}`}>رَفّ</button>
+      </div>
+      {tab === "raff" ? <RaffDashboard /> : <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-2 text-xs uppercase tracking-[0.22em] text-white/40">Incoming projects</p><h2 className="text-3xl font-medium md:text-4xl">Messages <span className="text-white/40">({rows.length})</span></h2><p className="mt-2 text-sm text-white/50">{newCount} new {newCount === 1 ? "message" : "messages"}</p></div>
         <button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50"><RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh</button>
       </div>
@@ -291,6 +298,7 @@ export function InboxDashboard() {
             <time className="hidden shrink-0 text-xs text-white/40 sm:block">{new Date(row.created_at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</time>
           </button>)}</div>}
       </section>
+    </>}
     </div>
     {selected && <div className="fixed inset-0 z-50 grid place-items-end bg-black/70 p-0 backdrop-blur-sm sm:place-items-center sm:p-5" onClick={() => setSelected(null)}>
       <article role="dialog" aria-modal="true" aria-label="Contact message" onClick={(event) => event.stopPropagation()} className="max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-t-3xl border border-white/10 bg-[#171717] p-6 shadow-2xl sm:rounded-3xl sm:p-9">
