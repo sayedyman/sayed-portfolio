@@ -302,7 +302,7 @@
   "otherLanguage": "العربية",
   "switchLanguage": "Switch language",
   "stories": "Stories",
-    "apps": "Apps"
+  "apps": "Apps"
  },
  "notFound": {
   "home": "BACK TO HOME",
@@ -382,8 +382,7 @@
      "SaaS Websites",
      "Product Explanation",
      "Conversion Flows"
-    ],
-    "cta": "See my product work"
+    ]
    },
    {
     "title": "Agencies",
@@ -393,8 +392,7 @@
      "Agency Websites",
      "Work Showcase",
      "Lead Generation"
-    ],
-    "cta": "See the work"
+    ]
    },
    {
     "title": "Service Businesses",
@@ -404,8 +402,7 @@
      "Business Websites",
      "Trust Building",
      "More Inquiries"
-    ],
-    "cta": "Start a project"
+    ]
    }
   ]
  }

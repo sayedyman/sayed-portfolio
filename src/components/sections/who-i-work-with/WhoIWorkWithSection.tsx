@@ -6,8 +6,6 @@ import { Grid } from "@/components/layout/Grid";
 import { Section } from "@/components/layout/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { motion } from "framer-motion";
-import { Link } from "@/i18n/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { staggerContainer, staggerItem } from "@/lib/design-system/motion";
 
 export function WhoIWorkWithSection() {
@@ -20,11 +18,7 @@ export function WhoIWorkWithSection() {
     question: string;
     desc: string;
     tags: string[];
-    cta: string;
   }[];
-  // Next step per audience: product/agency readers go to the work,
-  // service businesses go straight to contact.
-  const ctaHrefs = ["/#work", "/#work", "/contact"];
   return (
     <Section
       id="who-i-work-with"
@@ -97,7 +91,7 @@ export function WhoIWorkWithSection() {
               </p>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2 mb-6">
+              <div className="flex flex-wrap gap-2">
                 {audience.tags.map((tag) => (
                   <span
                     key={tag}
@@ -108,14 +102,6 @@ export function WhoIWorkWithSection() {
                 ))}
               </div>
 
-              {/* Next step */}
-              <Link
-                href={ctaHrefs[i]}
-                className="inline-flex items-center gap-1.5 font-heading font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors w-fit"
-              >
-                {audience.cta}
-                <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden />
-              </Link>
             </motion.div>
             );
           })}
