@@ -370,39 +370,35 @@
   "toggle": "Toggle theme"
  },
  "whoIWorkWith": {
-  "title": "Who I Work With",
-  "subtitle": "Not every business needs the same website. I design around what yours needs to achieve",
-  "items": [
+  "title": "I Work With SaaS Companies",
+  "subtitle": "Your product doesn't just need a beautiful site. It needs to be understood and tried. I design around that",
+  "question": "Have a product worth explaining?",
+  "desc": "Visitors land, don't get the product in seconds, and leave. I turn your features into a clear story with one obvious next step, so more of the right people start a trial or book a demo.",
+  "tags": [
+   "SaaS Websites",
+   "Product Explanation",
+   "Conversion Flows"
+  ],
+  "problemsTitle": "What I fix in your product",
+  "problems": [
    {
-    "title": "SaaS & Startups",
-    "question": "Have a product worth explaining?",
-    "desc": "Visitors land, don't get the product in seconds, and leave. I turn your features into a clear story with one obvious next step, so more of the right people start a trial or book a demo.",
-    "tags": [
-     "SaaS Websites",
-     "Product Explanation",
-     "Conversion Flows"
-    ]
+    "title": "Product explanation",
+    "desc": "I turn features into a story a visitor gets in seconds, not a spec list."
    },
    {
-    "title": "Agencies",
-    "question": "Need a website that represents your agency?",
-    "desc": "Your work is strong, but your site undersells it. I build agency sites that earn a client's trust before the first call.",
-    "tags": [
-     "Agency Websites",
-     "Work Showcase",
-     "Lead Generation"
-    ]
+    "title": "A page that converts",
+    "desc": "One clear next step that leads visitors to start a trial or book a demo."
    },
    {
-    "title": "Service Businesses",
-    "question": "Need a digital presence that works for your business?",
-    "desc": "People find you, but don't inquire. I build a site that answers their questions, proves you're credible, and makes contacting you effortless.",
-    "tags": [
-     "Business Websites",
-     "Trust Building",
-     "More Inquiries"
-    ]
+    "title": "UX flows & audit",
+    "desc": "I find where users get stuck inside the product and reorder the path so they finish."
+   },
+   {
+    "title": "Design to code",
+    "desc": "I build the design as a working interface, not static pictures waiting on a developer."
    }
-  ]
+  ],
+  "proofTitle": "I build a SaaS product myself: NASAQ",
+  "proofDesc": "NASAQ turns merchant chats into organized orders, from conversation to delivery in one place. So I live the same product problems I design solutions for in yours."
  }
 }

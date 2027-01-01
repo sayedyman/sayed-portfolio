@@ -8,17 +8,18 @@ import { SectionHeader } from "@/components/ui/SectionHeader";
 import { motion } from "framer-motion";
 import { staggerContainer, staggerItem } from "@/lib/design-system/motion";
 
+// SaaS-only (Sayed, 1 Jan 2027): no agency/service-business projects to
+// prove those cards, and Services below already covers capability. One
+// focused panel instead: question hook, the problems he solves, and
+// NASAQ as living proof he builds a SaaS product himself. No CTA links,
+// no specialty badge — the yellow tint marks it.
 export function WhoIWorkWithSection() {
   const t = useTranslations("whoIWorkWith");
   // Arabic-only spacing (Sayed, 8 Dec 2026): the wider title margin is an
   // Arabic readability fix; English keeps the original main value.
   const isRTL = useLocale() === "ar";
-  const items = t.raw("items") as {
-    title: string;
-    question: string;
-    desc: string;
-    tags: string[];
-  }[];
+  const tags = t.raw("tags") as string[];
+  const problems = t.raw("problems") as { title: string; desc: string }[];
   return (
     <Section
       id="who-i-work-with"
@@ -43,51 +44,23 @@ export function WhoIWorkWithSection() {
         </Grid>
 
         <motion.div
-          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-10% 0px" }}
+          className="border border-primary/50 bg-primary/[0.06] rounded-sm p-5 md:p-8 lg:p-10"
         >
-          {items.map((audience, i) => {
-            // SaaS is the specialty, so its card carries the section:
-            // wider, taller, highlighted. The other two support it.
-            const hero = i === 0;
-            return (
-            <motion.div
-              key={String(i + 1).padStart(2, "0")}
-              variants={staggerItem}
-              className={`group relative flex flex-col border rounded-sm p-5 md:px-6 md:py-8 transition-colors duration-300 ${
-                hero
-                  ? "lg:col-span-12 border-primary/50 bg-primary/[0.06] hover:bg-primary/[0.09] lg:p-10"
-                  : "lg:col-span-6 border-border/20 bg-secondary/20 hover:bg-secondary/40"
-              }`}
-            >
-              {/* Number (the yellow tint alone marks the SaaS hero) */}
-              <div className="flex items-center justify-between mb-6">
-                <span className="text-xl md:text-2xl font-heading text-muted-foreground/50">
-                  {String(i + 1).padStart(2, "0")}
-                </span>
-              </div>
-
-              {/* Category title */}
-              <h3 className={`font-heading font-medium mb-3 ${hero ? "text-2xl md:text-4xl" : "text-xl md:text-2xl"}`}>
-                {audience.title}
-              </h3>
-
-              {/* Problem / question */}
-              <p className={`font-heading font-medium text-primary mb-4 leading-snug ${hero ? "text-xl md:text-3xl" : "text-lg md:text-xl"}`}>
-                {audience.question}
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-14">
+            {/* Hook + problem -> outcome */}
+            <motion.div variants={staggerItem} className="flex flex-col">
+              <p className="font-heading font-medium text-primary mb-4 leading-snug text-2xl md:text-4xl">
+                {t("question")}
               </p>
-
-              {/* Problem -> outcome */}
-              <p className={`text-muted-foreground leading-relaxed mb-6 flex-1 ${hero ? "md:text-lg max-w-xl" : ""}`}>
-                {audience.desc}
+              <p className="text-muted-foreground leading-relaxed md:text-lg mb-6">
+                {t("desc")}
               </p>
-
-              {/* Tags */}
-              <div className="flex flex-wrap gap-2">
-                {audience.tags.map((tag) => (
+              <div className="flex flex-wrap gap-2 mt-auto">
+                {tags.map((tag) => (
                   <span
                     key={tag}
                     className="px-4 py-1.5 rounded-full border border-border/30 bg-secondary/30 text-sm text-muted-foreground"
@@ -96,10 +69,43 @@ export function WhoIWorkWithSection() {
                   </span>
                 ))}
               </div>
-
             </motion.div>
-            );
-          })}
+
+            {/* The specific problems he solves */}
+            <motion.div variants={staggerItem}>
+              <h3 className="font-heading font-medium text-xl md:text-2xl mb-5">
+                {t("problemsTitle")}
+              </h3>
+              <ul className="divide-y divide-border/20">
+                {problems.map((problem, i) => (
+                  <li key={problem.title} className="flex gap-4 py-4 first:pt-0 last:pb-0">
+                    <span className="font-heading text-muted-foreground/50 text-lg leading-snug">
+                      {String(i + 1).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <p className="font-heading font-medium mb-1">{problem.title}</p>
+                      <p className="text-muted-foreground leading-relaxed text-sm md:text-base">
+                        {problem.desc}
+                      </p>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </motion.div>
+          </div>
+
+          {/* NASAQ: living proof */}
+          <motion.div
+            variants={staggerItem}
+            className="border-t border-primary/30 mt-10 pt-6 md:flex md:items-baseline md:gap-8"
+          >
+            <p className="font-heading font-medium text-lg md:text-xl mb-2 md:mb-0 shrink-0">
+              {t("proofTitle")}
+            </p>
+            <p className="text-muted-foreground leading-relaxed max-w-3xl">
+              {t("proofDesc")}
+            </p>
+          </motion.div>
         </motion.div>
       </Container>
     </Section>
