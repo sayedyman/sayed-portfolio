@@ -6,7 +6,7 @@ import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import { RaffDashboard } from "@/components/admin/RaffDashboard";
-import { ArrowLeft, Check, ChevronDown, ExternalLink, Inbox, LogOut, Mail, RefreshCw, Search, Trash2 } from "lucide-react";
+import { ArrowLeft, Check, ChevronDown, ChevronLeft, ChevronRight, Download, ExternalLink, Inbox, LogOut, Mail, RefreshCw, Search, Trash2 } from "lucide-react";
 
 type Inquiry = {
   id: string;
@@ -72,6 +72,7 @@ export function InboxDashboard() {
   const [filter, setFilter] = useState<"all" | "new" | "reviewed">("all");
   const [selected, setSelected] = useState<Inquiry | null>(null);
   const [tab, setTab] = useState<"messages" | "raff">("messages");
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
   const refresh = useCallback(async () => {
     setLoading(true);
@@ -264,18 +265,22 @@ export function InboxDashboard() {
 
   const newCount = rows.filter((row) => row.status === "new").length;
 
-  return <main className="min-h-screen bg-[#111] text-white">
-    <header className="border-b border-white/10 px-5 py-5 md:px-10">
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4">
-        <div className="flex items-center gap-3"><span className="rounded-xl border border-white/10 bg-white/5 p-2.5"><Inbox size={19} /></span><div><p className="text-xs uppercase tracking-[0.2em] text-white/45">Sayed Elghanam</p><h1 className="text-lg font-medium">Contact inbox</h1></div></div>
-        <div className="flex items-center gap-3"><span className="hidden text-sm text-white/45 sm:block">{user.email}</span><button onClick={() => void signOut()} className="inline-flex items-center gap-2 rounded-lg border border-white/10 px-3 py-2 text-sm text-white/70 hover:bg-white/5"><LogOut size={15} /> Sign out</button></div>
+  return <main className="flex min-h-screen bg-[#111] text-white">
+    <aside className={`${sidebarOpen ? "w-60" : "w-16"} flex shrink-0 flex-col border-r border-white/10 px-3 py-5 transition-all`}>
+      <div className="mb-8 flex items-center justify-between gap-2 px-2">
+        {sidebarOpen && <div><p className="text-xs uppercase tracking-[0.2em] text-white/45">Sayed Elghanam</p><h1 className="text-lg font-medium">Dashboard</h1></div>}
+        <button onClick={() => setSidebarOpen(!sidebarOpen)} aria-label={sidebarOpen ? "Collapse sidebar" : "Expand sidebar"} className="rounded-lg border border-white/10 p-2 text-white/70 hover:bg-white/5">{sidebarOpen ? <ChevronLeft size={16} /> : <ChevronRight size={16} />}</button>
       </div>
-    </header>
-    <div className="mx-auto max-w-7xl px-5 py-8 md:px-10 md:py-12">
-      <div className="mb-8 inline-flex rounded-xl border border-white/10 bg-white/[0.04] p-1">
-        <button onClick={() => setTab("messages")} className={`rounded-lg px-4 py-2 text-sm ${tab === "messages" ? "bg-white text-black" : "text-white/70"}`}>الرسايل</button>
-        <button onClick={() => setTab("raff")} className={`rounded-lg px-4 py-2 text-sm ${tab === "raff" ? "bg-white text-black" : "text-white/70"}`}>رَفّ</button>
+      <nav className="space-y-1">
+        <button onClick={() => setTab("messages")} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${tab === "messages" ? "bg-white text-black" : "text-white/70 hover:bg-white/5"}`}><Inbox size={16} />{sidebarOpen && "Messages"}</button>
+        <button onClick={() => setTab("raff")} className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${tab === "raff" ? "bg-white text-black" : "text-white/70 hover:bg-white/5"}`}><Download size={16} />{sidebarOpen && "Raff"}</button>
+      </nav>
+      <div className="mt-auto space-y-3 px-2">
+        {sidebarOpen && <p className="truncate text-xs text-white/40">{user.email}</p>}
+        <button onClick={() => void signOut()} className="flex w-full items-center gap-3 rounded-lg border border-white/10 px-3 py-2.5 text-sm text-white/70 hover:bg-white/5"><LogOut size={15} />{sidebarOpen && "Sign out"}</button>
       </div>
+    </aside>
+    <div className="min-w-0 flex-1 px-5 py-8 md:px-10 md:py-12">
       {tab === "raff" ? <RaffDashboard /> : <>
       <div className="mb-8 flex flex-wrap items-end justify-between gap-5"><div><p className="mb-2 text-xs uppercase tracking-[0.22em] text-white/40">Incoming projects</p><h2 className="text-3xl font-medium md:text-4xl">Messages <span className="text-white/40">({rows.length})</span></h2><p className="mt-2 text-sm text-white/50">{newCount} new {newCount === 1 ? "message" : "messages"}</p></div>
         <button onClick={() => void refresh()} disabled={loading} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50"><RefreshCw size={15} className={loading ? "animate-spin" : ""} /> Refresh</button>

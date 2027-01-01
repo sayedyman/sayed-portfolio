@@ -3,7 +3,8 @@ import { useEffect, useState } from "react";
 import { Download, ExternalLink, RefreshCw, Smartphone, Monitor } from "lucide-react";
 
 type Version = { version: string; publishedAt: string; desktop: number; phone: number };
-type Stats = { versions: Version[]; desktopTotal: number; phoneTotal: number; fetchedAt: string };
+type Report = { at: string; platform: string; problem: string; steps: string; version: string; contact: string };
+type Stats = { versions: Version[]; desktopTotal: number; phoneTotal: number; fetchedAt: string; reports?: Report[] };
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31IKC4Qn8pZyLtnfm4cfGIJi7aA/viewform";
 const KEY = "raff-download-snapshots";
 
@@ -21,10 +22,12 @@ export function RaffDashboard() {
   const [error, setError] = useState("");
   const [today, setToday] = useState(0);
   const [week, setWeek] = useState(0);
-  async function load() {
-    setError("");
-    const res = await fetch("/api/admin/raff-stats");
-    if (!res.ok) { setError("مش قادر أجيب أرقام GitHub دلوقتي"); return; }
+  const [refreshing, setRefreshing] = useState(false);
+  async function load(force = false) {
+    setError(""); setRefreshing(true);
+    const res = await fetch(`/api/admin/raff-stats${force ? "?refresh=1" : ""}`, { cache: "no-store" });
+    setRefreshing(false);
+    if (!res.ok) { setError("Could not load GitHub numbers right now"); return; }
     const data = (await res.json()) as Stats;
     setToday(diff(data.desktopTotal + data.phoneTotal, 1));
     setWeek(diff(data.desktopTotal + data.phoneTotal, 7));
@@ -40,32 +43,37 @@ export function RaffDashboard() {
   const card = "rounded-2xl border border-white/10 bg-white/[0.03] p-5";
   return <div>
     <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
-      <div><p className="mb-2 text-xs uppercase tracking-[0.22em] text-white/40">Raff — رَفّ</p>
-      <h2 className="text-3xl font-medium md:text-4xl">تنزيلات رَفّ</h2>
-      <p className="mt-2 text-sm text-white/50">أرقام GitHub الحقيقية. النهاردة والأسبوع بيتحسبوا من زياراتك للداشبورد وبيبدأوا من النهاردة.</p></div>
-      <button onClick={() => void load()} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5"><RefreshCw size={15} /> تحديث</button>
+      <div><p className="mb-2 text-xs uppercase tracking-[0.22em] text-white/40">Raff</p>
+      <h2 className="text-3xl font-medium md:text-4xl">Raff downloads</h2>
+      <p className="mt-2 text-sm text-white/50">Real GitHub numbers. Today and this week are counted from your dashboard visits, starting today.</p></div>
+      <button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> {refreshing ? "Refreshing..." : "Refresh"}</button>
     </div>
     {error && <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/5 p-4 text-sm text-rose-200">{error}</p>}
-    {!stats ? <p className="p-10 text-center text-sm text-white/45">بيحمّل…</p> : <>
+    {!stats ? <p className="p-10 text-center text-sm text-white/45">Loading...</p> : <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">تنزيلات الكمبيوتر</p></div>
-        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal || "—"}</p><p className="mt-1 text-sm text-white/50">تنزيلات التليفون{stats.phoneTotal ? "" : " (الـAPK لسه مش على GitHub Releases)"}</p></div>
-        <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{today}</p><p className="mt-1 text-sm text-white/50">آخر يوم</p></div>
-        <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{week}</p><p className="mt-1 text-sm text-white/50">آخر أسبوع{top ? ` · أكتر نسخة ${top.version}` : ""}</p></div>
+        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">Desktop downloads</p></div>
+        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal || "—"}</p><p className="mt-1 text-sm text-white/50">Phone downloads{stats.phoneTotal ? "" : " (APK is not on GitHub Releases yet)"}</p></div>
+        <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{today}</p><p className="mt-1 text-sm text-white/50">Last day</p></div>
+        <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{week}</p><p className="mt-1 text-sm text-white/50">Last week{top ? ` · top version ${top.version}` : ""}</p></div>
       </div>
       <section className="mb-6 overflow-hidden rounded-2xl border border-white/10 bg-white/[0.025]">
         <div className="divide-y divide-white/[0.07]">
-          {stats.versions.map((v) => <div key={v.version} className="flex items-center justify-between gap-4 px-5 py-4 md:px-7">
+          {stats.versions.slice(0, 10).map((v) => <div key={v.version} className="flex items-center justify-between gap-4 px-5 py-4 md:px-7">
             <span className="font-medium">{v.version}</span>
-            <span className="text-sm text-white/50">{new Date(v.publishedAt).toLocaleDateString("ar-EG")}</span>
-            <span className="text-sm">كمبيوتر {v.desktop}{v.phone ? ` · تليفون ${v.phone}` : ""}</span>
+            <span className="text-sm text-white/50">{new Date(v.publishedAt).toLocaleDateString("en-US")}</span>
+            <span className="text-sm">Desktop {v.desktop}{v.phone ? ` · Phone ${v.phone}` : ""}</span>
           </div>)}
         </div>
       </section>
       <section className={card}>
-        <h3 className="mb-2 text-lg font-medium">بلاغات المشاكل</h3>
-        <p className="mb-4 text-sm leading-6 text-white/55">الردود بتتسجل في فورم Google. عرضها هنا مباشرة محتاج ربط حساب Google بالداشبورد، لسه ما اتعملش.</p>
-        <a href={FORM} target="_blank" rel="noreferrer" className="inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-black">افتح فورم البلاغات <ExternalLink size={15} /></a>
+        <h3 className="mb-2 text-lg font-medium">Problem reports</h3>
+        {stats.reports && stats.reports.length ? <div className="divide-y divide-white/[0.07]">{stats.reports.slice(0, 10).map((r, i) => <div key={i} className="py-4">
+          <p className="text-sm text-white/45">{new Date(r.at).toLocaleString("en-US")} · {r.platform}{r.version ? ` · v${r.version}` : ""}</p>
+          <p className="mt-1 whitespace-pre-wrap text-sm text-white/80">{r.problem}</p>
+          {r.steps && <p className="mt-1 whitespace-pre-wrap text-sm text-white/55">{r.steps}</p>}
+          {r.contact && <p className="mt-1 text-sm text-white/45">{r.contact}</p>}
+        </div>)}</div> : <p className="mb-4 text-sm leading-6 text-white/55">No reports yet. New Google Form responses will appear here.</p>}
+        <a href={FORM} target="_blank" rel="noreferrer" className="mt-2 inline-flex items-center gap-2 rounded-xl bg-white px-4 py-2.5 text-sm font-medium text-black">Open the report form <ExternalLink size={15} /></a>
       </section>
     </>}
   </div>;
