@@ -18,6 +18,22 @@ export function createAnonClient() {
   return createSupabaseClient(url, key);
 }
 
+// Server-side client carrying the request session cookies, for admin
+// route handlers that read tables under the signed-in admin's RLS policies
+// (for example synced Raff problem reports in contact_inquiries).
+export async function createSessionClient() {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
+  if (!url || !key) return null;
+  const cookieStore = await cookies();
+  return createServerClient(url, key, {
+    cookies: {
+      getAll() { return cookieStore.getAll(); },
+      setAll() {},
+    },
+  });
+}
+
 // Server-side admin check (FE-14, SEC-CTL-12): verifies the session from
 // the request cookies and the inbox_admins membership on the server, so the
 // admin gate no longer rests on the client-side query alone. Mirrors the

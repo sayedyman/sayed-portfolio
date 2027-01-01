@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { getServerAdminStatus } from "@/lib/supabase/server";
+import { createSessionClient, getServerAdminStatus } from "@/lib/supabase/server";
 
 type Asset = { name: string; download_count: number };
 type Release = { tag_name: string; published_at: string; assets: Asset[] };
@@ -35,9 +35,26 @@ export async function GET(request: Request) {
     phone: 0,
   }));
   const latestPhone = phoneReleases[0];
+  // Problem reports: Google Form responses are synced into
+  // contact_inquiries (budget marker "raff-report-sync", message = JSON)
+  // by the Raff reports sync job; read them under the admin session.
   let reports: unknown[] = [];
+  try {
+    const supabase = await createSessionClient();
+    if (supabase) {
+      const { data } = await supabase
+        .from("contact_inquiries")
+        .select("message,created_at")
+        .eq("budget", "raff-report-sync")
+        .order("created_at", { ascending: false })
+        .limit(50);
+      reports = (data ?? []).flatMap((row: { message: string }) => {
+        try { return [JSON.parse(row.message)]; } catch { return []; }
+      });
+    }
+  } catch {}
   const feed = process.env.RAFF_REPORTS_FEED_URL;
-  if (feed) { try { const r = await fetch(feed, { cache: "no-store" }); if (r.ok) reports = (await r.json()).reports ?? []; } catch {} }
+  if (!reports.length && feed) { try { const r = await fetch(feed, { cache: "no-store" }); if (r.ok) reports = (await r.json()).reports ?? []; } catch {} }
   return NextResponse.json({
     reports,
     versions,

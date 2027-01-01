@@ -83,7 +83,7 @@ export function InboxDashboard() {
       .order("created_at", { ascending: false })
       .limit(500);
     if (queryError) setError(queryError.message);
-    else setRows((data ?? []) as Inquiry[]);
+    else setRows(((data ?? []) as Inquiry[]).filter((r) => r.budget !== "raff-report-sync"));
     setLoading(false);
   }, [supabase]);
 
