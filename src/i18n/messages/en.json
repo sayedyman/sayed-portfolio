@@ -370,39 +370,43 @@
   "toggle": "Toggle theme"
  },
  "whoIWorkWith": {
+  "title": "Who I Work With",
+  "subtitle": "Not every business needs the same website. I design around what yours needs to achieve",
+  "specialty": "My specialty",
   "items": [
    {
-    "desc": "I design websites that clearly explain what your product does, why it matters, and how it helps users — so visitors understand the value and know what to do next",
-    "question": "Have a product worth explaining?",
     "title": "SaaS & Startups",
+    "question": "Have a product worth explaining?",
+    "desc": "Visitors land, don't get the product in seconds, and leave. I turn your features into a clear story with one obvious next step, so more of the right people start a trial or book a demo.",
     "tags": [
      "SaaS Websites",
      "Product Explanation",
      "Conversion Flows"
-    ]
+    ],
+    "cta": "See my product work"
    },
    {
-    "desc": "I design websites that showcase your services, work, and value while making it easy for potential clients to take the next step",
-    "question": "Need a website that represents your agency?",
     "title": "Agencies",
+    "question": "Need a website that represents your agency?",
+    "desc": "Your work is strong, but your site undersells it. I build agency sites that earn a client's trust before the first call.",
     "tags": [
      "Agency Websites",
      "Work Showcase",
      "Lead Generation"
-    ]
+    ],
+    "cta": "See the work"
    },
    {
-    "desc": "I design websites that clearly explain what your business offers, build trust with potential customers, and guide them toward the right next step",
+    "title": "Service Businesses",
     "question": "Need a digital presence that works for your business?",
-    "title": "Businesses",
+    "desc": "People find you, but don't inquire. I build a site that answers their questions, proves you're credible, and makes contacting you effortless.",
     "tags": [
      "Business Websites",
      "Trust Building",
-     "Customer Experience"
-    ]
+     "More Inquiries"
+    ],
+    "cta": "Start a project"
    }
-  ],
-  "title": "Who I Work With",
-  "subtitle": "Not every business needs the same website. I design around what your business needs to achieve"
+  ]
  }
 }

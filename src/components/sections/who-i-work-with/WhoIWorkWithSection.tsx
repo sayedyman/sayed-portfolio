@@ -6,6 +6,8 @@ import { Grid } from "@/components/layout/Grid";
 import { Section } from "@/components/layout/Section";
 import { SectionHeader } from "@/components/ui/SectionHeader";
 import { motion } from "framer-motion";
+import { Link } from "@/i18n/navigation";
+import { ArrowUpRight } from "lucide-react";
 import { staggerContainer, staggerItem } from "@/lib/design-system/motion";
 
 export function WhoIWorkWithSection() {
@@ -18,7 +20,11 @@ export function WhoIWorkWithSection() {
     question: string;
     desc: string;
     tags: string[];
+    cta: string;
   }[];
+  // Next step per audience: product/agency readers go to the work,
+  // service businesses go straight to contact.
+  const ctaHrefs = ["/#work", "/#work", "/contact"];
   return (
     <Section
       id="who-i-work-with"
@@ -43,40 +49,55 @@ export function WhoIWorkWithSection() {
         </Grid>
 
         <motion.div
-          className="grid grid-cols-1 md:grid-cols-3 gap-6 md:gap-6 lg:gap-8"
+          className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8"
           variants={staggerContainer}
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: "-10% 0px" }}
         >
-          {items.map((audience, i) => (
+          {items.map((audience, i) => {
+            // SaaS is the specialty, so its card carries the section:
+            // wider, taller, highlighted. The other two support it.
+            const hero = i === 0;
+            return (
             <motion.div
               key={String(i + 1).padStart(2, "0")}
               variants={staggerItem}
-              className="group relative flex flex-col border border-border/20 rounded-sm bg-secondary/20 p-5 md:px-6 md:py-8 transition-colors duration-300 hover:bg-secondary/40"
+              className={`group relative flex flex-col border rounded-sm p-5 md:px-6 md:py-8 transition-colors duration-300 ${
+                hero
+                  ? "lg:col-span-12 border-primary/50 bg-primary/[0.06] hover:bg-primary/[0.09] lg:p-10"
+                  : "lg:col-span-6 border-border/20 bg-secondary/20 hover:bg-secondary/40"
+              }`}
             >
-              {/* Number */}
-              <span className="text-xl md:text-2xl font-heading text-muted-foreground/50 mb-6">
-                {String(i + 1).padStart(2, "0")}
-              </span>
+              {/* Number + specialty badge */}
+              <div className="flex items-center justify-between mb-6">
+                <span className="text-xl md:text-2xl font-heading text-muted-foreground/50">
+                  {String(i + 1).padStart(2, "0")}
+                </span>
+                {hero && (
+                  <span className="px-3 py-1 rounded-full bg-primary text-primary-foreground text-xs font-heading font-medium">
+                    {t("specialty")}
+                  </span>
+                )}
+              </div>
 
               {/* Category title */}
-              <h3 className="text-xl md:text-2xl font-heading font-medium mb-3">
+              <h3 className={`font-heading font-medium mb-3 ${hero ? "text-2xl md:text-4xl" : "text-xl md:text-2xl"}`}>
                 {audience.title}
               </h3>
 
               {/* Problem / question */}
-              <p className="text-lg md:text-xl font-heading font-medium text-primary mb-4 leading-snug md:min-h-[3.5rem]">
+              <p className={`font-heading font-medium text-primary mb-4 leading-snug ${hero ? "text-xl md:text-3xl" : "text-lg md:text-xl"}`}>
                 {audience.question}
               </p>
 
-              {/* How I help */}
-              <p className="text-muted-foreground leading-relaxed mb-6 flex-1 md:min-h-[6.5rem]">
+              {/* Problem -> outcome */}
+              <p className={`text-muted-foreground leading-relaxed mb-6 flex-1 ${hero ? "md:text-lg max-w-xl" : ""}`}>
                 {audience.desc}
               </p>
 
               {/* Tags */}
-              <div className="flex flex-wrap gap-2">
+              <div className="flex flex-wrap gap-2 mb-6">
                 {audience.tags.map((tag) => (
                   <span
                     key={tag}
@@ -86,8 +107,18 @@ export function WhoIWorkWithSection() {
                   </span>
                 ))}
               </div>
+
+              {/* Next step */}
+              <Link
+                href={ctaHrefs[i]}
+                className="inline-flex items-center gap-1.5 font-heading font-medium text-foreground underline decoration-primary decoration-2 underline-offset-4 hover:text-primary transition-colors w-fit"
+              >
+                {audience.cta}
+                <ArrowUpRight className="size-4 rtl:-scale-x-100" aria-hidden />
+              </Link>
             </motion.div>
-          ))}
+            );
+          })}
         </motion.div>
       </Container>
     </Section>
