@@ -3,7 +3,7 @@ import { Container } from "@/components/layout/Container";
 import { CommandBlock } from "./CommandBlock";
 
 const INSTALL = "curl -fsSL https://raw.githubusercontent.com/sayedyman/RAFF/main/install.sh | sh";
-const APK = "https://raw.githubusercontent.com/sayedyman/RAFF/main/android/raff-android.apk";
+const APK = "https://github.com/sayedyman/RAFF/releases/download/android-v0.3.11/raff-android.apk";
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31IKC4Qn8pZyLtnfm4cfGIJi7aA/viewform";
 
 const copy = {

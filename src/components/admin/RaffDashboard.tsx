@@ -4,7 +4,7 @@ import { Download, ExternalLink, RefreshCw, Smartphone, Monitor } from "lucide-r
 
 type Version = { version: string; publishedAt: string; desktop: number; phone: number };
 type Report = { at: string; platform: string; problem: string; steps: string; version: string; contact: string };
-type Stats = { versions: Version[]; desktopTotal: number; phoneTotal: number; fetchedAt: string; reports?: Report[] };
+type Stats = { versions: Version[]; desktopTotal: number; desktopVersion?: string; phoneTotal: number; phoneCountedDownloads?: number; phoneBeforeCounting?: number; phoneVersion?: string; fetchedAt: string; reports?: Report[] };
 const FORM = "https://docs.google.com/forms/d/e/1FAIpQLScZcTpN1Gii1dDHAXwW0E_31IKC4Qn8pZyLtnfm4cfGIJi7aA/viewform";
 const KEY = "raff-download-snapshots";
 
@@ -51,8 +51,8 @@ export function RaffDashboard() {
     {error && <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/5 p-4 text-sm text-rose-200">{error}</p>}
     {!stats ? <p className="p-10 text-center text-sm text-white/45">Loading...</p> : <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">Desktop full installs (latest)</p></div>
-        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal || "—"}</p><p className="mt-1 text-sm text-white/50">Phone full installs (latest){stats.phoneTotal ? "" : " (APK is not on GitHub Releases yet)"}</p></div>
+        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">Desktop full installs{stats.desktopVersion ? ` (v${stats.desktopVersion})` : ""}</p></div>
+        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal}</p><p className="mt-1 text-sm text-white/50">Phone full installs{stats.phoneVersion ? ` (Android v${stats.phoneVersion})` : ""}{stats.phoneBeforeCounting ? `, incl. ${stats.phoneBeforeCounting} installed before counting started` : ""}</p></div>
         <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{today}</p><p className="mt-1 text-sm text-white/50">Last day</p></div>
         <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{week}</p><p className="mt-1 text-sm text-white/50">Last week{top ? ` · top version ${top.version}` : ""}</p></div>
       </div>
@@ -61,7 +61,7 @@ export function RaffDashboard() {
           {stats.versions.slice(0, 10).map((v) => <div key={v.version} className="flex items-center justify-between gap-4 px-5 py-4 md:px-7">
             <span className="font-medium">{v.version}</span>
             <span className="text-sm text-white/50">{new Date(v.publishedAt).toLocaleDateString("en-US")}</span>
-            <span className="text-sm">Desktop {v.desktop}{v.phone ? ` · Phone ${v.phone}` : ""}</span>
+            <span className="text-sm">Desktop {v.desktop}</span>
           </div>)}
         </div>
       </section>
