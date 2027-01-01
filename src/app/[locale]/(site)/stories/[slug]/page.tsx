@@ -12,6 +12,7 @@ import { storyPageMetadata } from "../seo";
 // Novels/chapters added in Sanity after a deploy must render on demand;
 // the [locale] layout sets dynamicParams=false, so opt back in here.
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const data = await getStoriesData();

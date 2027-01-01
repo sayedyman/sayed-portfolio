@@ -1,4 +1,5 @@
 import { groq } from 'next-sanity'
+import { cache } from 'react'
 import { client } from '../client'
 import { storiesQuote } from '@/data/stories'
 
@@ -127,12 +128,8 @@ const storiesQuery = groq`{
       seoTitle, seoTitleAr, seoDescription, seoDescriptionAr,
       "seoImage": seoImage.asset->url, "seoImageAr": seoImageAr.asset->url,
       "openerImage": openerImage.asset->url,
-      "pdf": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => pdf.asset->url, null),
+      "pdf": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => pdf.asset->url, null)
       // Coming-soon chapter text never leaves Sanity.
-      "body": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => body, null),
-      "bodyAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => bodyAr, null),
-      "techniques": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => techniques, null),
-      "techniquesAr": select(status == "available" => techniquesAr, null)
     },
     "characters": *[_type == "storyCharacter" && !(_id in path("drafts.**")) && story._ref == ^._id]
       | order(displayOrder asc, _createdAt asc) {
@@ -273,14 +270,42 @@ function mapSanity(raw: { page: Raw; author: Raw; stories: Raw[] }): StoriesData
   }
 }
 
-export async function getStoriesData(): Promise<StoriesData> {
+export const getStoriesData = cache(async (): Promise<StoriesData> => {
   try {
     const raw = await client.fetch(storiesQuery, {}, { next: { tags: ['story'], revalidate: 60 } })
     return mapSanity(raw)
   } catch {
     return emptyData()
   }
-}
+})
+
+// Chapter text is fetched only on the chapter page itself: the main
+// stories query used to carry every available chapter's full Arabic +
+// English body (~177kB) on every stories/novel/characters navigation.
+// Same availability gate, so locked text never leaves Sanity.
+const chapterBodyQuery = groq`*[_type == "storyChapter" && !(_id in path("drafts.**")) && story->slug.current == $slug && number == $num][0]{
+  "body": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => body, null),
+  "bodyAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => bodyAr, null),
+  "techniques": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => techniques, null),
+  "techniquesAr": select((status == "available" || (defined(releaseAt) && releaseAt <= now())) => techniquesAr, null)
+}`
+
+export const getChapterBody = cache(
+  async (slug: string, num: number): Promise<Pair> => {
+    try {
+      const raw = await client.fetch(
+        chapterBodyQuery,
+        { slug, num },
+        { next: { tags: ['story'], revalidate: 60 } }
+      )
+      const join = (body: unknown, tech: unknown) =>
+        [str(body), str(tech)].filter(Boolean).join('\n\n')
+      return { en: join(raw?.body, raw?.techniques), ar: join(raw?.bodyAr, raw?.techniquesAr) }
+    } catch {
+      return { en: '', ar: '' }
+    }
+  }
+)
 
 export async function getStoryData(slug: string): Promise<{ data: StoriesData; story: StoryData | null }> {
   const data = await getStoriesData()
@@ -294,13 +319,24 @@ export async function getStoryViewCounts(slugs: string[]): Promise<Record<string
     const { createAnonClient } = await import('@/lib/supabase/server')
     const supabase = createAnonClient()
     const counts: Record<string, number> = {}
-    for (const slug of slugs) {
-      const { count, error } = await supabase
-        .from('story_views')
-        .select('*', { count: 'exact', head: true })
-        .eq('slug', slug)
+    // Parallel + hard timeout: view counts only pick the featured hero,
+    // they must never stall the stories page navigation.
+    const results = await Promise.race([
+      Promise.all(
+        slugs.map((slug) =>
+          supabase
+            .from('story_views')
+            .select('*', { count: 'exact', head: true })
+            .eq('slug', slug)
+        )
+      ),
+      new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+    ])
+    if (!results) return null
+    for (let i = 0; i < slugs.length; i++) {
+      const { count, error } = results[i]
       if (error || count === null) return null
-      counts[slug] = count
+      counts[slugs[i]] = count
     }
     return counts
   } catch {

@@ -21,8 +21,10 @@ export default async function Home({
 }) {
   const { locale } = await params;
   setRequestLocale(locale);
-  const projects = await getFeaturedProjects()
-  const articles = await getAllArticles()
-  const testimonials = await getFeaturedTestimonials()
+  const [projects, articles, testimonials] = await Promise.all([
+    getFeaturedProjects(),
+    getAllArticles(),
+    getFeaturedTestimonials(),
+  ])
   return <HomeClient projects={projects} articles={articles} testimonials={testimonials} />
 }

@@ -2,7 +2,7 @@ import { notFound } from "next/navigation";
 import { Link } from "@/i18n/navigation";
 import { StoriesQuoteFooter } from "@/components/stories/StoryLanguage";
 import { ChapterReader } from "@/components/stories/ChapterReader";
-import { getStoriesData, getStoryData, loc } from "@/lib/sanity/queries/stories";
+import { getStoriesData, getStoryData, getChapterBody, loc } from "@/lib/sanity/queries/stories";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, localizedUrl } from "@/config/site";
 import { storyPageMetadata } from "../../seo";
@@ -10,6 +10,7 @@ import { storyPageMetadata } from "../../seo";
 // Novels/chapters added in Sanity after a deploy must render on demand;
 // the [locale] layout sets dynamicParams=false, so opt back in here.
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const data = await getStoriesData();
@@ -40,8 +41,11 @@ export async function generateMetadata({ params }: { params: Promise<{ locale: s
 export default async function ChapterPage({ params }: { params: Promise<{ locale: string; slug: string; chapter: string }> }) {
   const { locale, slug, chapter } = await params;
   const en = locale === "en";
-  const { story } = await getStoryData(slug);
   const num = Number(chapter.replace("chapter-", ""));
+  const [{ story }, body] = await Promise.all([
+    getStoryData(slug),
+    getChapterBody(slug, num),
+  ]);
   const ch = story?.chapters.find((c) => c.number === num);
   if (!story || !ch || ch.status !== "available") notFound();
   const next = story.chapters.find((c) => c.number === num + 1);
@@ -86,8 +90,8 @@ export default async function ChapterPage({ params }: { params: Promise<{ locale
           openerImage={ch.openerImage}
           openerAlt={en ? `Opener of ${ch.title.en}` : `افتتاحية ${ch.kicker.ar}: ${ch.title.ar}`}
           pdf={ch.pdf}
-          bodyAr={ch.body.ar}
-          bodyEn={ch.body.en}
+          bodyAr={body.ar}
+          bodyEn={body.en}
         />
         <nav className="mt-14 flex items-center justify-between gap-4 border-t border-black/10 dark:border-white/10 pt-8">
           <Link href={`/stories/${story.slug}`} className="rounded-xl border border-black/15 dark:border-white/15 px-6 py-3 transition hover:border-amber-500/60 hover:text-amber-800 dark:hover:text-amber-300">
