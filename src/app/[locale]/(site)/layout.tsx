@@ -57,7 +57,9 @@ export default function SiteLayout({
       <InteractiveElements />
       <div className="bg-grain" />
       <Navbar />
-      <main className="flex-1">
+      {/* overflow-x-clip: the page-transition slide must not widen the
+          document or shift the RTL viewport while it travels. */}
+      <main className="flex-1 overflow-x-clip">
         <PageTransitionShell>{children}</PageTransitionShell>
       </main>
       <Footer />
