@@ -45,14 +45,14 @@ export function RaffDashboard() {
     <div className="mb-8 flex flex-wrap items-end justify-between gap-5">
       <div><p className="mb-2 text-xs uppercase tracking-[0.22em] text-white/40">Raff</p>
       <h2 className="text-3xl font-medium md:text-4xl">Raff downloads</h2>
-      <p className="mt-2 text-sm text-white/50">Real GitHub numbers. Today and this week are counted from your dashboard visits, starting today.</p></div>
+      <p className="mt-2 text-sm text-white/50">Full installs of the latest version only. Delta updates and older versions are not counted in the totals.</p></div>
       <button onClick={() => void load(true)} disabled={refreshing} className="inline-flex items-center gap-2 rounded-lg border border-white/15 px-4 py-2.5 text-sm text-white/70 hover:bg-white/5 disabled:opacity-50"><RefreshCw size={15} className={refreshing ? "animate-spin" : ""} /> {refreshing ? "Refreshing..." : "Refresh"}</button>
     </div>
     {error && <p role="alert" className="mb-4 rounded-xl border border-rose-300/20 bg-rose-300/5 p-4 text-sm text-rose-200">{error}</p>}
     {!stats ? <p className="p-10 text-center text-sm text-white/45">Loading...</p> : <>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">Desktop downloads</p></div>
-        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal || "—"}</p><p className="mt-1 text-sm text-white/50">Phone downloads{stats.phoneTotal ? "" : " (APK is not on GitHub Releases yet)"}</p></div>
+        <div className={card}><Monitor className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.desktopTotal}</p><p className="mt-1 text-sm text-white/50">Desktop full installs (latest)</p></div>
+        <div className={card}><Smartphone className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{stats.phoneTotal || "—"}</p><p className="mt-1 text-sm text-white/50">Phone full installs (latest){stats.phoneTotal ? "" : " (APK is not on GitHub Releases yet)"}</p></div>
         <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{today}</p><p className="mt-1 text-sm text-white/50">Last day</p></div>
         <div className={card}><Download className="mb-3 text-white/40" size={20} /><p className="text-3xl font-medium">{week}</p><p className="mt-1 text-sm text-white/50">Last week{top ? ` · top version ${top.version}` : ""}</p></div>
       </div>

@@ -26,8 +26,8 @@ export async function GET(request: Request) {
   return NextResponse.json({
     reports,
     versions,
-    desktopTotal: versions.reduce((s, v) => s + v.desktop, 0),
-    phoneTotal: versions.reduce((s, v) => s + v.phone, 0),
+    desktopTotal: versions[0]?.desktop ?? 0,
+    phoneTotal: versions[0]?.phone ?? 0,
     fetchedAt: new Date().toISOString(),
   });
 }
