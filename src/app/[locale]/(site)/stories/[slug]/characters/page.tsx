@@ -11,6 +11,7 @@ import { storyPageMetadata } from "../../seo";
 // like chapters; coming-soon ones render as a question-mark card and
 // their name, descriptions and image never reach the site.
 export const dynamicParams = true;
+export const revalidate = 60;
 
 export async function generateStaticParams() {
   const data = await getStoriesData();

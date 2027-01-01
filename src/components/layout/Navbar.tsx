@@ -293,7 +293,7 @@ export function Navbar() {
               ? "mt-3 sm:mt-5 max-w-[960px] bg-background/80 backdrop-blur-md border border-border/40 shadow-sm rounded-2xl py-2 px-4 sm:px-6"
               : "mt-0 max-w-full pt-[max(env(safe-area-inset-top),1.5rem)] md:pt-[max(env(safe-area-inset-top),2rem)] pb-4 md:pb-6 lg:pb-8 px-0 bg-transparent border-transparent"
           }`}>
-            <Link href="/" prefetch={suppressLinkPrefetch ? false : undefined} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative shrink-0 h-[36px] md:h-[48px] w-[140px] lg:w-[150px] xl:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
+            <Link href="/" prefetch={suppressLinkPrefetch ? false : true} onClick={handleScroll} aria-label={t("logoHome")} className="z-50 relative shrink-0 h-[36px] md:h-[48px] w-[140px] lg:w-[150px] xl:w-[180px] ms-2 md:ms-4 flex items-center justify-start group">
               <Logo 
                 className="h-full w-auto max-w-full text-foreground group-hover:scale-[1.03] group-hover:opacity-90 touch-active transition-all duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] drop-shadow-md"
                 preserveAspectRatio="xMinYMid meet"
@@ -314,7 +314,7 @@ export function Navbar() {
                     // would otherwise fire a prefetch round in the new
                     // locale. Prefetch resumes normally 30s after the
                     // transition ends (see linkPrefetchCoolDown).
-                    prefetch={suppressLinkPrefetch ? false : undefined}
+                    prefetch={suppressLinkPrefetch || link.href.startsWith("/#") ? false : true}
                     onClick={(e) => {
                       handleScroll(e);
                       if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -342,7 +342,7 @@ export function Navbar() {
                 {t("otherLanguage")}
               </button>
               <ThemeToggle />
-              <Link href="/contact" prefetch={suppressLinkPrefetch ? false : undefined} passHref className="cursor-pointer">
+              <Link href="/contact" prefetch={suppressLinkPrefetch ? false : true} passHref className="cursor-pointer">
                 <motion.div
                   initial="idle"
                   whileHover="hover"
@@ -425,7 +425,7 @@ export function Navbar() {
                     <motion.div key={link.key} variants={linkVariants}>
                       <Link 
                         href={link.href} 
-                        prefetch={suppressLinkPrefetch ? false : undefined}
+                        prefetch={suppressLinkPrefetch || link.href.startsWith("/#") ? false : true}
                         onClick={(e) => {
                           handleMobileLinkClick(e);
                           if (link.href.startsWith("/#")) setManualActiveId(link.id);
@@ -459,7 +459,7 @@ export function Navbar() {
                     </div>
                   </motion.div>
                   <motion.div variants={linkVariants} className="flex flex-col gap-4 w-full">
-                    <Link href="/contact" prefetch={suppressLinkPrefetch ? false : undefined} passHref onClick={handleMobileLinkClick} className="w-full">
+                    <Link href="/contact" prefetch={suppressLinkPrefetch ? false : true} passHref onClick={handleMobileLinkClick} className="w-full">
                       <MagneticButton className="w-full justify-center px-8 py-4 text-xs font-semibold tracking-widest uppercase touch-active">
                         {t("menuCta")}
                       </MagneticButton>

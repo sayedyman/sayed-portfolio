@@ -5,6 +5,8 @@ import { StoryInline } from "@/components/stories/StoryMarkdown";
 import { getStoriesData, getFeaturedStory, loc } from "@/lib/sanity/queries/stories";
 import { storyPageMetadata } from "./seo";
 
+export const revalidate = 60;
+
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const { locale } = await params;
   const data = await getStoriesData();
